@@ -35,4 +35,5 @@
   </details>
 </section>
 {% endfor %}
+{% with aud='outbound', src='country', ins_case='' %}{% include "_insurance.html" %}{% endwith %}
 {% endblock %}

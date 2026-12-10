@@ -103,6 +103,10 @@
       {% endfor %}
     </section>
 
+    {% if svc.kind not in ('consular', 'document') %}
+    {% with aud='outbound', src='case', ins_case=case.id %}{% include "_insurance.html" %}{% endwith %}
+    {% endif %}
+
     {% if editable %}
     <form method="post" action="/cases/{{ case.id }}/submit">
       <input type="hidden" name="csrf_token" value="{{ csrf }}">

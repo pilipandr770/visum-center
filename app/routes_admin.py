@@ -1,6 +1,6 @@
 """Панель сотрудников: операторы обрабатывают дела, суперадмин дополнительно управляет сотрудниками
 и видит журнал. Клиентам панель не видна (404), каждое действие с делом пишется в журнал."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
@@ -8,10 +8,10 @@ from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from . import catalog, docgen, files, finplan, security
+from . import catalog, docgen, files, finplan, insurance, security
 from .db import SessionLocal, get_db
 from .models import (
-    DELIVERABLE_KIND, OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
+    DELIVERABLE_KIND, InsuranceClick, OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
     AuditLog, Case, CaseNote, Document, User,
 )
 from .routes_auth import EMAIL_RE
@@ -287,6 +287,20 @@ def audit_page(request: Request, page: int = 1, admin: User = Depends(require_ad
     ids = {r.user_id for r in rows if r.user_id}
     actors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
     return render(request, "admin/audit.html", user=admin, rows=rows, actors=actors, page=page)
+
+
+@router.get("/insurance")
+def insurance_stats(request: Request, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Переходы к страховщикам: для сверки с отчётом партнёрской сети."""
+    since = datetime.now(timezone.utc) - timedelta(days=30)
+    total = dict(db.execute(select(InsuranceClick.offer_key, func.count()).group_by(InsuranceClick.offer_key)).all())
+    recent = dict(db.execute(select(InsuranceClick.offer_key, func.count()).where(InsuranceClick.created_at >= since)
+                             .group_by(InsuranceClick.offer_key)).all())
+    by_source = db.execute(select(InsuranceClick.source, func.count()).where(InsuranceClick.created_at >= since)
+                           .group_by(InsuranceClick.source).order_by(func.count().desc())).all()
+    rows = [{"offer": o, "total": total.get(o["key"], 0), "recent": recent.get(o["key"], 0),
+             "affiliated": insurance.affiliated(o)} for o in insurance.OFFERS]
+    return render(request, "admin/insurance.html", user=admin, rows=rows, by_source=by_source)
 
 
 # ---------- документ-сервис: черновик от ИИ, правка, выдача DOCX ----------

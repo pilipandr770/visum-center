@@ -1,0 +1,19 @@
+{# Партнёрские страховки. Параметры: aud (outbound|incoming), src (откуда клик), ins_case (id дела или пусто) #}
+{% set ins = insurance_offers(aud) %}
+{% if ins %}
+<section class="card ins">
+  <div class="ins-head"><h2>{{ t('ins_title') }}</h2><span class="ins-ad">{{ t('ins_ad') }}</span></div>
+  <p class="muted">{{ t('ins_lead_' ~ aud) }}</p>
+  <div class="ins-list">
+    {% for o in ins %}
+    <div class="ins-item">
+      <b>{{ loc(o.title) }}</b>
+      <p>{{ loc(o.text) }}</p>
+      <a class="btn btn-ghost btn-sm" href="/go/insurance/{{ o.key }}?from={{ src }}{% if ins_case %}&amp;case={{ ins_case }}{% endif %}"
+         rel="sponsored nofollow noopener" target="_blank">{{ t('ins_go') }} {{ o.partner_name }} ↗</a>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="ins-note"><small>{{ t('ins_disclaimer') }}</small></p>
+</section>
+{% endif %}

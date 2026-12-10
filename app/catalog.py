@@ -195,6 +195,9 @@ def catalog_digest(lang: str) -> str:
     for g in CONSULAR_GROUPS:
         for it in g["items"]:
             lines.append(f"- {loc(g['name'], lang)}: {loc(it['title'], lang)} — {it['price']} €; /consular")
+    from .insurance import digest as insurance_digest  # поздний импорт: insurance сам импортирует catalog
+    if insurance_digest(lang):
+        lines.append(insurance_digest(lang))
     for g in DOCUMENT_GROUPS:
         for it in g["items"]:
             variants = ", ".join(f"{option_label(o, lang)} — {o['price']} €" for o in it.get("options", []))

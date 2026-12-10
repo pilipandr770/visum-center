@@ -314,5 +314,5 @@ def dialog_reply(history: list[dict], lang: str, channel: str) -> str:
     answer = public_rule_based(last, lang)
     if channel == "whatsapp":
         # в WhatsApp относительные пути не кликаются
-        answer = re.sub(r"(?<![\w.])(/(?:visa|consular|documents|prices|order)[\w/?=-]*)", config.PUBLIC_BASE_URL + r"\1", answer)
+        answer = re.sub(r"(?<![\w.])(/(?:visa|consular|documents|insurance|prices|order)[\w/?=-]*)", config.PUBLIC_BASE_URL + r"\1", answer)
     return answer

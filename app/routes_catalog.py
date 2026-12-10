@@ -3,16 +3,18 @@ import secrets
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import catalog
+from . import catalog, insurance
 from .db import get_db
-from .models import Case, User
+from .models import Case, InsuranceClick, User
 from .web import audit, csrf_guard, flash, optional_user, render, require_user
 
 router = APIRouter()
 
 MAX_TRAVELERS = 6
+INSURANCE_SOURCES = {"page", "country", "consular", "case"}
 
 
 @router.get("/visa")
@@ -39,6 +41,30 @@ def consular(request: Request, user: User | None = Depends(optional_user)):
 def documents(request: Request, user: User | None = Depends(optional_user)):
     return render(request, "documents.html", user=user, groups=catalog.DOCUMENT_GROUPS, services=catalog.CATALOG,
                   option_label=catalog.option_label)
+
+
+@router.get("/insurance")
+def insurance_page(request: Request, user: User | None = Depends(optional_user)):
+    return render(request, "insurance.html", user=user)
+
+
+@router.get("/go/insurance/{key}")
+def insurance_go(key: str, request: Request, case: str = "", user: User | None = Depends(optional_user),
+                 db: Session = Depends(get_db)):
+    """Посчитать переход и увести к страховщику. Адрес берётся только из каталога: не открытый редирект."""
+    offer = insurance.BY_KEY.get(key)
+    if offer is None:
+        raise HTTPException(status_code=404, detail="not found")
+    source = request.query_params.get("from", "")
+    source = source if source in INSURANCE_SOURCES else "other"
+    case_id = None
+    if case and user is not None:
+        case_id = db.scalar(select(Case.id).where(Case.id == case, Case.user_id == user.id))
+    click = InsuranceClick(offer_key=key, source=source, user_id=user.id if user else None, case_id=case_id)
+    db.add(click)
+    db.commit()
+    return RedirectResponse(insurance.target_url(offer, click.id), status_code=302,
+                            headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
 @router.get("/prices")

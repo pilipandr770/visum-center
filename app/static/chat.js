@@ -4,7 +4,7 @@
   var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
 
   // Внутренние ссылки вида /visa/india делаем кликабельными. Только пути этого сайта, текст — через textContent.
-  var LINK_RE = /(\/(?:visa|consular|documents|prices|order|cabinet|register)(?:\/[a-z0-9-]+)*(?:\?[a-z]+=[a-z0-9-]+)?)/g;
+  var LINK_RE = /(\/(?:visa|consular|documents|insurance|prices|order|cabinet|register)(?:\/[a-z0-9-]+)*(?:\?[a-z]+=[a-z0-9-]+)?)/g;
 
   function addMsg(log, role, text) {
     var div = document.createElement("div");

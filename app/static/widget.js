@@ -13,7 +13,7 @@
   var human = box.querySelector(".cw-human");
   var stateEl = box.querySelector(".cw-state");
   var d = box.dataset;
-  var LINK_RE = /(\/(?:visa|consular|documents|prices|order|cabinet|register|login)(?:\/[a-z0-9-]+)*(?:\?[a-z]+=[a-z0-9-]+)?)/g;
+  var LINK_RE = /(\/(?:visa|consular|documents|insurance|prices|order|cabinet|register|login)(?:\/[a-z0-9-]+)*(?:\?[a-z]+=[a-z0-9-]+)?)/g;
   var lastId = 0, status = "bot", loaded = false, timer = null, seen = {};
 
   function el(tag, cls, text) {

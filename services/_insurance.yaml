@@ -1,0 +1,26 @@
+# Страховки: только партнёрские ссылки (Tippgeber). Мы не консультируем, не сравниваем и не оформляем полисы,
+# поэтому разрешение § 34d GewO не нужно. Нельзя обещать клиентам скидки/кэшбэк из комиссии (§ 34d Abs. 1 S. 7 GewO).
+# Партнёрская ссылка Awin строится сама, когда в .env задан AWIN_AFFILIATE_ID и у партнёра есть awin_mid.
+partners:
+  hansemerkur:
+    name: HanseMerkur
+    awin_mid: 11705
+offers:
+  - key: hm-travel-health
+    audience: outbound
+    partner: hansemerkur
+    url: https://www.hansemerkur.de/reisekrankenversicherung
+    title: {ru: "Медицинская страховка для поездки за границу", de: "Auslandsreisekrankenversicherung", en: "Travel health insurance abroad"}
+    text: {ru: "Для поездок из Германии: лечение и перевозка на родину. Многие страны требуют её для визы.", de: "Für Reisen ab Deutschland: Behandlung und Rücktransport. Viele Länder verlangen sie für das Visum.", en: "For trips from Germany: treatment and repatriation. Many countries require it for the visa."}
+  - key: hm-trip-cancellation
+    audience: outbound
+    partner: hansemerkur
+    url: https://www.hansemerkur.de/reiseruecktrittsversicherung
+    title: {ru: "Страховка от отмены поездки", de: "Reiserücktrittsversicherung", en: "Trip cancellation insurance"}
+    text: {ru: "Если поездка сорвётся, например из-за болезни или отказа в визе (проверьте условия тарифа).", de: "Falls die Reise ausfällt, etwa wegen Krankheit oder Visumablehnung (Tarifbedingungen prüfen).", en: "If the trip falls through, e.g. due to illness or a visa refusal (check the policy terms)."}
+  - key: hm-visitor-visa
+    audience: incoming
+    partner: hansemerkur
+    url: https://www.hansemerkur.de/angebote/visum-plus-versicherung
+    title: {ru: "Страховка для гостей в Германии (для шенгенской визы)", de: "Versicherung für Gäste in Deutschland (Schengen-Visum)", en: "Insurance for guests visiting Germany (Schengen visa)"}
+    text: {ru: "Для родственников и друзей, которых вы приглашаете: медицинская страховка, которую требует посольство.", de: "Für eingeladene Verwandte und Freunde: die Reisekrankenversicherung, die die Botschaft verlangt.", en: "For relatives and friends you invite: the travel health insurance the embassy asks for."}

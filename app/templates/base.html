@@ -18,7 +18,7 @@
       {% if user and user.is_staff %}
         <a href="/admin">{{ t('nav_admin') }}</a>
         <a href="/admin/inbox">{{ t('nav_inbox') }} <i class="nav-badge" data-inbox-count hidden></i></a>
-        {% if user.is_admin %}<a href="/admin/staff">{{ t('nav_staff') }}</a><a href="/admin/audit">{{ t('nav_audit') }}</a>{% endif %}
+        {% if user.is_admin %}<a href="/admin/staff">{{ t('nav_staff') }}</a><a href="/admin/audit">{{ t('nav_audit') }}</a><a href="/admin/insurance">{{ t('nav_insurance') }}</a>{% endif %}
       {% else %}
         <a href="/visa">{{ t('nav_visa') }}</a>
         <a href="/consular">{{ t('nav_consular') }}</a>
@@ -103,6 +103,7 @@
       <a href="/visa">{{ t('nav_visa') }}</a>
       <a href="/consular">{{ t('nav_consular') }}</a>
       <a href="/documents">{{ t('nav_documents') }}</a>
+      <a href="/insurance">{{ t('nav_insurance') }}</a>
       <a href="/prices">{{ t('nav_prices') }}</a>
       <a href="/#faq">{{ t('nav_faq') }}</a>
     </div>

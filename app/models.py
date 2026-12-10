@@ -197,3 +197,15 @@ class ChatMessage(Base):
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
     author: Mapped[User | None] = relationship()
+
+
+class InsuranceClick(Base):
+    """Переход клиента к страховщику по партнёрской ссылке: для сверки комиссии. Без персональных данных, кроме user_id."""
+    __tablename__ = "insurance_clicks"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    offer_key: Mapped[str] = mapped_column(String(64), index=True)
+    source: Mapped[str] = mapped_column(String(32), default="")
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    case_id: Mapped[str | None] = mapped_column(ForeignKey("cases.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
