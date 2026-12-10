@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="narrow card">
+  <h1>{{ t('reg_title') }}</h1>
+  {% if error %}<div class="flash flash-err" role="alert">{{ t(error) }}</div>{% endif %}
+  <form method="post" action="/register" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next or '' }}">
+    <label>{{ t('field_name') }}
+      <input type="text" name="full_name" maxlength="200" autocomplete="name" value="{{ full_name or '' }}">
+    </label>
+    <label>{{ t('field_email') }}
+      <input type="email" name="email" maxlength="254" required autocomplete="email" value="{{ email or '' }}">
+    </label>
+    <label>{{ t('field_password') }}
+      <input type="password" name="password" minlength="10" maxlength="200" required autocomplete="new-password">
+      <small>{{ t('reg_password_hint') }}</small>
+    </label>
+    <label class="check">
+      <input type="checkbox" name="consent" value="1" required> <span>{{ t('reg_consent') }}</span>
+    </label>
+    <button class="btn btn-lg" type="submit">{{ t('reg_submit') }}</button>
+  </form>
+  <p>{{ t('reg_have') }} <a href="/login{% if next %}?next={{ next|urlencode }}{% endif %}">{{ t('nav_login') }}</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ loc(svc.title) }} · Visumcenter{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ loc(svc.title) }}</h1>
+  <p class="lead">{{ loc(svc.summary) }}</p>
+  <h2>{{ t('steps_title') }}</h2>
+  <ol class="steps">
+    {% for s in svc.steps %}<li>{{ loc(s) }}</li>{% endfor %}
+  </ol>
+  <h2>{{ t('case_docs') }}</h2>
+  <ul>
+    {% for d in svc.documents %}<li>{{ loc(d.label) }}{% if d.required %} <small>({{ t('required') }})</small>{% endif %}</li>{% endfor %}
+  </ul>
+  {% if user %}
+  <form method="post" action="/cases">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="service_key" value="{{ svc.key }}">
+    <button class="btn btn-lg" type="submit">{{ t('case_start') }}</button>
+  </form>
+  {% else %}
+  <a class="btn btn-lg" href="/register">{{ t('hero_cta') }}</a>
+  {% endif %}
+</section>
+{% endblock %}

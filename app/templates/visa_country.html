@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ loc(country.name) }} · Visumcenter{% endblock %}
+{% block content %}
+<p><a href="/visa">{{ t('visa_back') }}</a></p>
+<h1><span class="cc cc-lg">{{ country.iso }}</span> {{ loc(country.name) }}</h1>
+<p class="muted">{{ t('visa_price_note') }}</p>
+{% for p in products %}
+<section class="card product">
+  <div class="product-head">
+    <div>
+      <h2>{{ loc(p.product_title) }}</h2>
+      <p class="muted">{{ loc(p.details) }}</p>
+    </div>
+  </div>
+  {% if p.options and not p.price_on_request %}
+  <div class="options">
+    {% for o in p.options %}
+    <div class="option">
+      <div><small>{{ t('visa_term') }}</small><b>{{ option_label(o, lang) }}</b></div>
+      <div class="option-price">{{ o.price }} €</div>
+      <a class="btn" href="/order/{{ p.key }}?option={{ o.key }}">{{ t('visa_order') }}</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="options"><div class="option">
+    <div><b>{{ t('visa_on_request') }}</b><small>{{ t('order_on_request') }}</small></div>
+    <a class="btn btn-ghost" href="/order/{{ p.key }}">{{ t('visa_request') }}</a>
+  </div></div>
+  {% endif %}
+  <details>
+    <summary>{{ t('visa_docs') }} · {{ t('visa_steps') }}</summary>
+    <ul>{% for d in p.documents %}<li>{{ loc(d.label) }}{% if d.required %} <em class="req">*</em>{% endif %}</li>{% endfor %}</ul>
+    <ol class="steps">{% for s in p.steps %}<li>{{ loc(s) }}</li>{% endfor %}</ol>
+  </details>
+</section>
+{% endfor %}
+{% with aud='outbound', src='country', ins_case='' %}{% include "_insurance.html" %}{% endwith %}
+{% endblock %}

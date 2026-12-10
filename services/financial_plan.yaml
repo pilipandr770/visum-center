@@ -1,0 +1,50 @@
+key: financial-plan
+kind: document
+title:
+  ru: Финансовый план
+  de: Finanzplan
+  en: Financial plan
+summary:
+  ru: Прогноз рентабельности на 3 года и план ликвидности на 12 месяцев (Rentabilitäts- und Liquiditätsvorschau) с пояснениями — для банка, агентства по труду или своей проверки.
+  de: Rentabilitätsvorschau für 3 Jahre und Liquiditätsplan für 12 Monate mit Erläuterungen — für Bank, Agentur für Arbeit oder die eigene Planung.
+  en: Three-year profitability forecast and 12-month liquidity plan with explanations — for a bank, the employment agency or your own planning.
+fields:
+  - key: purpose
+    type: select
+    required: true
+    label: {ru: "Для чего нужен план", de: "Wofür brauchen Sie den Plan", en: "What is the plan for"}
+    choices:
+      - {value: gruendungszuschuss, label: {ru: "Gründungszuschuss (агентство по труду)", de: "Gründungszuschuss (Agentur für Arbeit)", en: "Start-up grant (employment agency)"}}
+      - {value: bank, label: {ru: "Кредит в банке", de: "Bankkredit", en: "Bank loan"}}
+      - {value: visa, label: {ru: "Виза/ВНЖ для самозанятости (§ 21 AufenthG)", de: "Aufenthaltstitel Selbstständigkeit (§ 21 AufenthG)", en: "Self-employment residence permit (§ 21 AufenthG)"}}
+      - {value: internal, label: {ru: "Для себя, планирование", de: "Eigene Planung", en: "Own planning"}}
+  - key: plan_language
+    type: select
+    required: true
+    label: {ru: "Язык плана", de: "Sprache des Plans", en: "Language of the plan"}
+    choices:
+      - {value: de, label: {ru: "Немецкий", de: "Deutsch", en: "German"}}
+      - {value: en, label: {ru: "Английский", de: "Englisch", en: "English"}}
+      - {value: ru, label: {ru: "Русский", de: "Russisch", en: "Russian"}}
+  - key: business_name
+    type: text
+    required: true
+    label: {ru: "Название бизнеса", de: "Name des Unternehmens", en: "Business name"}
+  - key: idea
+    type: textarea
+    required: true
+    label: {ru: "Коротко: чем занимается бизнес", de: "Kurz: was das Unternehmen macht", en: "Briefly: what the business does"}
+  - key: start_date
+    type: date
+    required: true
+    label: {ru: "Месяц старта", de: "Startmonat", en: "Start month"}
+include_form: finance
+documents:
+  - kind: extra
+    required: false
+    label: {ru: "Ваши расчёты, предложения поставщиков (если есть)", de: "Eigene Kalkulationen, Angebote (falls vorhanden)", en: "Your own calculations, supplier quotes (if any)"}
+steps:
+  - {ru: "Заполните цифры", de: "Zahlen eintragen", en: "Enter the figures"}
+  - {ru: "Мы считаем таблицы и пишем пояснения", de: "Wir rechnen die Tabellen und schreiben die Erläuterungen", en: "We calculate the tables and write the explanations"}
+  - {ru: "Сотрудник проверяет", de: "Ein Mitarbeiter prüft", en: "Our staff review it"}
+  - {ru: "Готовый DOCX в вашем кабинете", de: "Fertiges DOCX in Ihrem Bereich", en: "Finished DOCX in your area"}

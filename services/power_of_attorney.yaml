@@ -1,0 +1,59 @@
+key: power-of-attorney
+country: RU
+title:
+  ru: Доверенность для использования в России
+  de: Vollmacht zur Verwendung in Russland
+  en: "Power of attorney for use in Russia"
+summary:
+  ru: Подготовка данных и документов для доверенности и сопровождение записи на приём.
+  de: Vorbereitung der Angaben und Unterlagen für eine Vollmacht und Begleitung bei der Terminvereinbarung.
+  en: "Preparation of the details and documents for a power of attorney and help with booking the appointment."
+notes_internal: >
+  Консульские действия теперь только через посольство в Берлине — порядок записи и подачи
+  уточнить. Мы готовим пакет и сопровождаем, не заверяем и не консультируем по праву (RDG).
+fields:
+  - key: name_cyrillic
+    type: text
+    required: true
+    label: {ru: "ФИО доверителя кириллицей", de: "Name des Vollmachtgebers (kyrillisch)", en: "Name of the principal (Cyrillic)"}
+  - key: name_latin
+    type: text
+    required: true
+    label: {ru: "ФИО доверителя латиницей (как в паспорте)", de: "Name des Vollmachtgebers (lateinisch, wie im Pass)", en: "Name of the principal (Latin letters, as in passport)"}
+  - key: birth_date
+    type: date
+    required: true
+    label: {ru: "Дата рождения", de: "Geburtsdatum", en: "Date of birth"}
+  - key: address
+    type: textarea
+    required: true
+    label: {ru: "Адрес проживания", de: "Wohnanschrift", en: "Home address"}
+  - key: attorney_name
+    type: text
+    required: true
+    label: {ru: "ФИО доверенного лица", de: "Name der bevollmächtigten Person", en: "Name of the authorised person"}
+  - key: purpose
+    type: textarea
+    required: true
+    label: {ru: "Для чего нужна доверенность (кратко)", de: "Zweck der Vollmacht (kurz)", en: "Purpose of the power of attorney (briefly)"}
+  - key: validity
+    type: select
+    required: true
+    label: {ru: "Желаемый срок действия", de: "Gewünschte Gültigkeitsdauer", en: "Desired validity"}
+    choices:
+      - {value: "1y", label: {ru: "1 год", de: "1 Jahr", en: "1 year"}}
+      - {value: "3y", label: {ru: "3 года", de: "3 Jahre", en: "3 years"}}
+      - {value: "other", label: {ru: "Другой (укажите в чате)", de: "Andere (im Chat angeben)", en: "Other (state in chat)"}}
+documents:
+  - kind: passport_scan
+    required: true
+    label: {ru: "Скан паспорта доверителя", de: "Passscan des Vollmachtgebers", en: "Passport scan of the principal"}
+  - kind: attorney_passport
+    required: false
+    label: {ru: "Скан паспорта доверенного лица (если есть)", de: "Passscan der bevollmächtigten Person (falls vorhanden)", en: "Passport scan of the authorised person (if available)"}
+steps:
+  - {ru: "Заполните анкету", de: "Fragebogen ausfüllen", en: "Fill in the questionnaire"}
+  - {ru: "Загрузите документы", de: "Unterlagen hochladen", en: "Upload documents"}
+  - {ru: "Мы проверяем и готовим пакет", de: "Wir prüfen und bereiten das Paket vor", en: "We check and prepare the package"}
+  - {ru: "Запись и подача", de: "Termin und Einreichung", en: "Appointment and submission"}
+  - {ru: "Получение готового документа", de: "Erhalt des fertigen Dokuments", en: "Receive the finished document"}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Visumcenter Portal Assistant · Privacy Policy{% endblock %}
+{% block content %}
+<section class="narrow legal-text">
+  <h1>Visumcenter Portal Assistant: Privacy Policy</h1>
+  <p class="muted">Chrome extension · last updated 10 December 2026</p>
+
+  <h2>Who uses the extension</h2>
+  <p>The extension is a work tool for authorised staff of Visumcenter Frankfurt ({{ office.address }}). It is not intended for the general public. It only works with a personal access key that a staff member creates in the Visumcenter staff area.</p>
+
+  <h2>What the extension does</h2>
+  <p>When a staff member opens an official application form (for example a visa or travel authorisation portal) and clicks the extension button, the extension loads the data of the case the staff member selected from the Visumcenter server and enters it into the form fields of that page. The staff member checks the fields, solves any captcha, pays the official fee and submits the application personally. The extension never submits forms, never makes payments and never interacts with captchas.</p>
+
+  <h2>Data the extension handles</h2>
+  <ul>
+    <li><b>Settings:</b> the Visumcenter server address and the staff member's access key are stored locally in the browser (chrome.storage.local). They are not sent anywhere except to the Visumcenter server.</li>
+    <li><b>Case data:</b> personal data of the applicant (name, date of birth, passport details, contact details, travel details, answers to the application questions) and the applicant's uploaded documents are downloaded from the Visumcenter server over HTTPS only when the staff member opens a case, and only to be entered into the official form the staff member has opened. The extension does not store case data; it is discarded when the popup or the page is closed.</li>
+    <li>Every access to a case or document through the extension is recorded in the Visumcenter audit log with the staff member's account.</li>
+  </ul>
+
+  <h2>What the extension does not do</h2>
+  <ul>
+    <li>No analytics, tracking, advertising or cookies of its own.</li>
+    <li>No browsing history is read or collected. The extension only acts on the tab where the staff member clicks its button.</li>
+    <li>No data is sold or transferred to third parties. Data is entered only into the official form that the staff member opened in order to file the applicant's application, which is the purpose the applicant commissioned Visumcenter for.</li>
+    <li>No remote code is loaded; all code is contained in the extension package.</li>
+  </ul>
+
+  <h2>Legal basis and rights</h2>
+  <p>Applicant data is processed to perform the service contract with the applicant (Art. 6(1)(b) GDPR). The general privacy policy of Visumcenter, including the rights of data subjects and contact details, is available at <a href="/datenschutz">/datenschutz</a>. Contact: <a href="/impressum">Impressum</a>.</p>
+
+  <hr>
+  <h2>Kurzfassung auf Deutsch</h2>
+  <p>Die Erweiterung ist ein Arbeitswerkzeug für Mitarbeiter von Visumcenter Frankfurt. Sie lädt mit einem persönlichen Zugangsschlüssel die Daten des vom Mitarbeiter gewählten Falls vom Visumcenter-Server (HTTPS) und trägt sie in das offizielle Antragsformular ein, das der Mitarbeiter geöffnet hat. Captcha, Zahlung und Absenden erledigt der Mitarbeiter selbst. Gespeichert werden lokal nur Serveradresse und Schlüssel; Falldaten werden nicht gespeichert. Keine Analyse, kein Tracking, keine Weitergabe an Dritte. Jeder Zugriff wird protokolliert. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Allgemeine Datenschutzerklärung: <a href="/datenschutz">/datenschutz</a>.</p>
+</section>
+{% endblock %}

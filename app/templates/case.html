@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}{{ loc(svc.title) }} · Visumcenter{% endblock %}
+{% block content %}
+<div class="case-head">
+  <h1>{{ loc(svc.title) }}</h1>
+  <span class="badge badge-{{ case.status }}">{{ t('status_' ~ case.status) }}</span>
+</div>
+
+<p class="case-meta">
+  {% if case.order_ref %}{{ t('case_order') }} <code>{{ case.order_ref }}</code> · {% endif %}
+  {% if case.option_key and opt %}{{ t('case_option') }}: {{ option_label(opt, lang) }} · {% endif %}
+  {{ t('case_price') }}: <b>{{ (case.price_eur ~ ' €') if case.price_eur else t('visa_on_request') }}</b>
+  {% if case.paid_at %} · <span class="badge badge-ok">{{ t('pay_paid') }}</span>{% endif %}
+</p>
+<div class="progress" role="progressbar" aria-valuenow="{{ progress.percent }}" aria-valuemin="0" aria-valuemax="100">
+  <div class="progress-bar" data-percent="{{ progress.percent }}"></div>
+  <span>{{ t('case_progress') }}: {{ progress.percent }}%</span>
+</div>
+{% if case.status == 'needs_info' %}<p class="flash flash-warn">{{ t('case_needs_info') }}</p>{% endif %}
+{% if not editable %}<p class="flash flash-err">{{ t('case_locked') }}</p>{% endif %}
+<div class="case-layout">
+  <div class="case-main">
+    {% set sub = case.submission or {} %}
+    {% if sub.app_ref or sub.appt_at %}
+    <section class="card sub-client">
+      <h2>{{ t('case_sub') }}</h2>
+      <dl class="kv">
+        {% if sub.app_ref %}<dt>{{ t('case_sub_ref') }}</dt><dd><b>{{ sub.app_ref }}</b></dd>{% endif %}
+        {% if sub.submitted_on %}<dt>{{ t('case_sub_on') }}</dt><dd>{{ sub.submitted_on[8:10] }}.{{ sub.submitted_on[5:7] }}.{{ sub.submitted_on[:4] }}</dd>{% endif %}
+        {% if sub.decision_on and case.status != 'done' %}<dt>{{ t('case_sub_decision') }}</dt><dd>{{ sub.decision_on[8:10] }}.{{ sub.decision_on[5:7] }}.{{ sub.decision_on[:4] }}</dd>{% endif %}
+        {% if sub.appt_at %}<dt>{{ t('case_sub_appt') }}</dt><dd>{{ sub.appt_at[8:10] }}.{{ sub.appt_at[5:7] }}.{{ sub.appt_at[:4] }} {{ sub.appt_at[11:16] }}{% if sub.appt_place %}, {{ sub.appt_place }}{% endif %}</dd>{% endif %}
+      </dl>
+    </section>
+    {% endif %}
+    {% set ready = case.documents | selectattr('kind', 'equalto', 'deliverable') | list %}
+    {% if ready %}
+    <section class="card deliverable">
+      <h2>{{ t('case_deliverable') }}</h2>
+      {% for d in ready %}<p><a class="btn" href="/cases/{{ case.id }}/documents/{{ d.id }}">⬇ {{ d.original_name }}</a></p>{% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2>{{ t('case_form') }}</h2>
+      <form method="post" action="/cases/{{ case.id }}/answers" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% for f in svc.fields %}
+        {% if f.section %}<h3 class="form-section">{{ loc(f.section) }}</h3>{% endif %}
+        {% if f.intro %}<p class="form-intro">{{ loc(f.intro) }}</p>{% endif %}
+        <label{% if f.show_if %} data-show-field="{{ f.show_if.field }}" data-show-in="{{ f.show_if['in']|join('|') }}"{% endif %}>
+          {{ loc(f.label) }}{% if f.required %} <em class="req">*</em>{% endif %}
+          {% set val = values.get(f.key, '') %}
+          {% if f.type == 'select' %}
+            <select name="{{ f.key }}" {% if not editable %}disabled{% endif %}>
+              <option value="">{{ t('choose') }}</option>
+              {% for c in f.choices %}
+              <option value="{{ c.value }}" {% if val == c.value %}selected{% endif %}>{{ loc(c.label) }}</option>
+              {% endfor %}
+            </select>
+          {% elif f.type == 'textarea' %}
+            <textarea name="{{ f.key }}" rows="3" maxlength="2000" {% if not editable %}disabled{% endif %}>{{ val }}</textarea>
+          {% elif f.type == 'number' %}
+            <input type="text" inputmode="decimal" name="{{ f.key }}" maxlength="20" value="{{ val }}" {% if not editable %}disabled{% endif %}>
+          {% elif f.type == 'date' %}
+            <input type="date" name="{{ f.key }}" value="{{ val }}" {% if not editable %}disabled{% endif %}>
+          {% else %}
+            <input type="text" name="{{ f.key }}" maxlength="300" value="{{ val }}" {% if not editable %}disabled{% endif %}
+                   {% if f.sensitive %}autocomplete="off"{% endif %}>
+          {% endif %}
+          {% if f.help %}<small>{{ loc(f.help) }}</small>{% endif %}
+          {% if errors.get(f.key) %}<small class="err">{{ t('err_' ~ errors[f.key]) }}</small>{% endif %}
+        </label>
+        {% endfor %}
+        {% if editable %}<button class="btn" type="submit">{{ t('case_save') }}</button>{% endif %}
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('case_docs') }}</h2>
+      <p><small>{{ t('doc_formats') }}</small></p>
+      {% for d in svc.documents %}
+      {% set uploaded = case.documents | selectattr('kind', 'equalto', d.kind) | list %}
+      <div class="doc">
+        <div class="doc-title">{{ loc(d.label) }}{% if d.required %} <em class="req">*</em>{% endif %}</div>
+        {% if uploaded %}
+          {% set doc = uploaded[0] %}
+          <div class="doc-file">
+            <a href="/cases/{{ case.id }}/documents/{{ doc.id }}">{{ doc.original_name }}</a>
+            <small>({{ (doc.size / 1024)|round(0)|int }} KB)</small>
+            {% include "_doc_status.html" %}
+            {% if editable %}
+            <form method="post" action="/cases/{{ case.id }}/documents/{{ doc.id }}/delete" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ t('doc_delete') }}</button>
+            </form>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="doc-file"><small>{{ t('doc_none') }}</small></div>
+        {% endif %}
+        {% if editable %}
+        <form method="post" action="/cases/{{ case.id }}/documents" enctype="multipart/form-data" class="upload">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input type="hidden" name="kind" value="{{ d.kind }}">
+          <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+          <button class="btn btn-sm" type="submit">{{ t('doc_upload') }}</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% if chat_files %}
+      <div class="doc">
+        <div class="doc-title">{{ t('doc_chat_files') }}</div>
+        {% for doc in chat_files %}<div class="doc-file"><a href="/cases/{{ case.id }}/documents/{{ doc.id }}">{{ doc.original_name }}</a>
+          {% include "_doc_status.html" %}</div>{% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    {% if svc.kind not in ('consular', 'document') %}
+    {% with aud='outbound', src='case', ins_case=case.id %}{% include "_insurance.html" %}{% endwith %}
+    {% endif %}
+
+    {% if needs_payment %}
+    <form method="post" action="/cases/{{ case.id }}/pay" class="pay-box">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <p>{{ t('pay_hint') }}</p>
+      <button class="btn btn-lg" type="submit">{{ t('pay_button') }} {{ pay_total }} €</button>
+      <small class="muted">{{ t('pay_secure') }}</small>
+    </form>
+    {% elif editable %}
+    <form method="post" action="/cases/{{ case.id }}/submit">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="btn btn-lg" type="submit" {% if not progress.complete %}disabled{% endif %}>{{ t('case_submit') }}</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <aside class="card chat chat-case" id="chat" data-mode="case" data-endpoint="/api/cases/{{ case.id }}/chat"
+         data-last="{{ last_id }}" data-error="{{ t('chat_error') }}" data-staff-label="{{ t('chat_staff') }}"
+         data-file-error="{{ t('chat_file_error') }}" data-sending="{{ t('chat_file_sending') }}">
+    <div class="chat-head">{{ t('case_chat') }}
+      <small class="chat-state" data-bot="{{ t('chat_case_hint') }}" data-staffmode="{{ t('chat_with_staff') }}">{{ t('chat_with_staff') if case.chat_with_staff else t('chat_case_hint') }}</small></div>
+    <div class="chat-log" aria-live="polite">
+      {% for m in messages %}<div class="msg msg-{{ m.role }}" data-id="{{ m.id }}">{% if m.role == 'staff' %}<span class="msg-who">{{ t('chat_staff') }}</span>{% endif %}{% if not (m.doc and m.text == '📎 ' ~ m.doc.name) %}{{ m.text }}{% endif %}{% if m.doc %}<a class="msg-doc" href="{{ m.doc.url }}">📎 {{ m.doc.name }}</a>{% endif %}</div>{% endfor %}
+    </div>
+    <div class="chat-tools">
+      <button class="cw-human chat-handoff" type="button" data-endpoint="/api/cases/{{ case.id }}/chat/handoff" {% if case.chat_with_staff %}hidden{% endif %}>{{ t('cw_human') }}</button>
+    </div>
+    {% if editable %}
+    <form class="chat-file" data-endpoint="/api/cases/{{ case.id }}/chat/file" enctype="multipart/form-data">
+      <label class="btn btn-ghost btn-sm chat-attach" title="{{ t('chat_attach') }}">📎 {{ t('chat_attach') }}
+        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" hidden></label>
+      <select name="kind" aria-label="{{ t('chat_attach_kind') }}">
+        <option value="">{{ t('chat_attach_auto') }}</option>
+        {% for d in svc.documents %}<option value="{{ d.kind }}">{{ loc(d.label) }}</option>{% endfor %}
+      </select>
+    </form>
+    {% endif %}
+    <form class="chat-form" autocomplete="off">
+      <input type="text" maxlength="2000" required placeholder="{{ t('chat_placeholder') }}" aria-label="{{ t('chat_placeholder') }}">
+      <button class="btn" type="submit">{{ t('chat_send') }}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

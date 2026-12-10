@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('consular_title') }} · Visumcenter{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>{{ t('consular_title') }}</h1>
+  <p class="lead">{{ t('consular_lead') }}</p>
+</section>
+{% for g in groups %}
+<section class="card price-group">
+  <h2>{{ loc(g.name) }}</h2>
+  {% for it in g['items'] %}
+  <div class="price-row">
+    <span>{{ loc(it.title) }}</span>
+    <b>{{ it.price }} €</b>
+    <a class="btn btn-sm" href="/order/{{ it.key }}">{{ t('visa_request') }}</a>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% with aud='incoming', src='consular', ins_case='' %}{% include "_insurance.html" %}{% endwith %}
+{% endblock %}

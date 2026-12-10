@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}{{ case.id[:8] }} · {{ loc(svc.title) }}{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block head %}{% if is_doc and case.draft_state == 'generating' %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
+{% block content %}
+<p><a href="/admin">{{ t('adm_back') }}</a></p>
+<div class="case-head">
+  <h1>{{ loc(svc.title) }} <code class="case-id">{{ case.id[:8] }}</code></h1>
+  <span class="badge badge-{{ case.status }}">{{ t('status_' ~ case.status) }}</span>
+</div>
+
+<div class="case-layout">
+  <div class="case-main">
+    <section class="card">
+      <h2>{{ t('adm_case_client') }}</h2>
+      <dl class="kv">
+        <dt>{{ t('adm_name') }}</dt><dd>{{ client.full_name or '—' }}</dd>
+        <dt>{{ t('field_email') }}</dt><dd><a href="mailto:{{ client.email }}">{{ client.email }}</a></dd>
+        <dt>{{ t('adm_case_created') }}</dt><dd>{{ fmt_dt(case.created_at) }}</dd>
+        <dt>{{ t('adm_case_submitted') }}</dt><dd>{{ fmt_dt(case.submitted_at) or '—' }}</dd>
+        <dt>{{ t('case_progress') }}</dt><dd>{{ progress.percent }}%</dd>
+        <dt>{{ t('case_order') }}</dt><dd>{{ case.order_ref or '—' }}</dd>
+        <dt>{{ t('case_option') }}</dt><dd>{{ case.option_key or '—' }}</dd>
+        <dt>{{ t('case_price') }}</dt><dd>{{ (case.price_eur ~ ' €') if case.price_eur else t('visa_on_request') }}</dd>
+        <dt>{{ t('adm_payment') }}</dt><dd>{% if case.paid_at %}<span class="badge badge-ok">{{ t('pay_paid') }}</span> {{ fmt_dt(case.paid_at) }} <small class="muted">{{ case.payment_ref }}</small>{% elif case.price_eur %}{{ t('adm_unpaid') }}{% else %}—{% endif %}</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_answers') }}</h2>
+      <dl class="kv">
+        {% for f in svc.fields if active(f, case.answers or {}) %}
+        {% set v = (case.answers or {}).get(f.key, '') %}
+        {% if f.section %}<dt class="kv-section">{{ loc(f.section) }}</dt><dd></dd>{% endif %}
+        <dt>{{ loc(f.label) }}{% if f.required %} <em class="req">*</em>{% endif %}</dt>
+        <dd>
+          {% if f.type == 'select' and v %}
+            {% for c in f.choices if c.value == v %}{{ loc(c.label) }}{% endfor %}
+          {% else %}{{ v or '—' }}{% endif %}
+        </dd>
+        {% endfor %}
+      </dl>
+    </section>
+
+    <section class="card" id="docs">
+      <h2>{{ t('adm_docs') }}</h2>
+      {% for d in svc.documents %}
+      {% set uploaded = case.documents | selectattr('kind', 'equalto', d.kind) | list %}
+      <div class="doc">
+        <div class="doc-title">{{ loc(d.label) }}{% if d.required %} <em class="req">*</em>{% endif %}</div>
+        {% if uploaded %}{% set doc = uploaded[0] %}
+          <div class="doc-file"><a href="/admin/cases/{{ case.id }}/documents/{{ doc.id }}">{{ t('adm_download') }}: {{ doc.original_name }}</a>
+            <small>{{ (doc.size / 1024)|round(0)|int }} KB · {{ fmt_dt(doc.created_at) }}</small>
+            {% include "_doc_status.html" %}</div>
+          <div class="doc-review">
+              <form method="post" action="/admin/cases/{{ case.id }}/documents/{{ doc.id }}/review" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="decision" value="accept">
+                <button class="btn btn-sm btn-ghost" type="submit" {% if doc.review == 'accepted' %}disabled{% endif %}>✓ {{ t('adm_doc_accept') }}</button>
+              </form>
+              <form method="post" action="/admin/cases/{{ case.id }}/documents/{{ doc.id }}/review" class="doc-reject">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="decision" value="reject">
+                <input type="text" name="note" maxlength="1000" required placeholder="{{ t('adm_doc_reject_ph') }}">
+                <button class="btn btn-sm btn-danger" type="submit">{{ t('adm_doc_reject') }}</button>
+              </form>
+            </div>
+        {% else %}<div class="doc-file"><small>{{ t('doc_none') }}</small></div>{% endif %}
+      </div>
+      {% endfor %}
+      {% for doc in chat_files %}
+      <div class="doc">
+        <div class="doc-title">{{ t('doc_chat_files') }}</div>
+        <div class="doc-file"><a href="/admin/cases/{{ case.id }}/documents/{{ doc.id }}">{{ t('adm_download') }}: {{ doc.original_name }}</a>
+          <small>{{ fmt_dt(doc.created_at) }}</small> {% include "_doc_status.html" %}</div>
+        <form method="post" action="/admin/cases/{{ case.id }}/documents/{{ doc.id }}/review" class="doc-reject">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="decision" value="assign">
+          <select name="kind" required>{% for d in svc.documents %}<option value="{{ d.kind }}">{{ loc(d.label) }}</option>{% endfor %}</select>
+          <button class="btn btn-sm btn-ghost" type="submit">{{ t('adm_doc_assign') }}</button>
+        </form>
+      </div>
+      {% endfor %}
+    </section>
+
+    {% if sub_on %}
+    <section class="card" id="submission">
+      <h2>{{ t('adm_sub') }}</h2>
+      {% if sub_guide.name %}
+      <p class="sub-portal"><b>{{ sub_guide.name }}</b>
+        {% if sub_guide.url %} · <a href="{{ sub_guide.url }}" target="_blank" rel="noopener noreferrer">{{ t('adm_sub_open') }} ↗</a>{% endif %}</p>
+      <ol class="steps sub-steps">{% for s in sub_guide.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+      {% endif %}
+      <p class="muted"><small>{{ t('adm_sub_manual') }}</small></p>
+
+      <h3>{{ t('adm_sub_data') }}</h3>
+      <div class="copy-list">
+        {% for f in sub_fields %}
+        <div class="copy-row">
+          <span class="copy-label">{{ f.label }}</span>
+          <code class="copy-value">{{ f.value or '—' }}</code>
+          {% if f.value %}<button class="btn btn-ghost btn-sm" type="button" data-copy="{{ f.value }}" data-done="{{ t('adm_copied') }}">{{ t('adm_copy') }}</button>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <p><a class="btn btn-ghost" href="/admin/cases/{{ case.id }}/package.zip">⬇ {{ t('adm_sub_zip') }}</a></p>
+
+      <h3>{{ t('adm_sub_track') }}</h3>
+      <form method="post" action="/admin/cases/{{ case.id }}/submission" class="form sub-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label>{{ t('adm_sub_ref') }}<input type="text" name="app_ref" maxlength="64" value="{{ sub.app_ref }}"></label>
+        <label class="check"><input type="checkbox" name="fee_paid" value="1" {% if sub.fee_paid %}checked{% endif %}> {{ t('adm_sub_fee') }}</label>
+        <div class="sub-grid">
+          <label>{{ t('adm_sub_on') }}<input type="date" name="submitted_on" value="{{ sub.submitted_on or today }}"></label>
+          <label>{{ t('adm_sub_decision') }}<input type="date" name="decision_on" value="{{ sub.decision_on or sub_default_decision }}"></label>
+          <label>{{ t('adm_sub_followup') }}<input type="date" name="followup_on" value="{{ sub.followup_on }}"></label>
+        </div>
+        {% if sub_guide.appointment or sub.appt_at %}
+        <div class="sub-grid">
+          <label>{{ t('adm_sub_appt') }}<input type="datetime-local" name="appt_at" value="{{ sub.appt_at }}"></label>
+          <label>{{ t('adm_sub_place') }}<input type="text" name="appt_place" maxlength="200" value="{{ sub.appt_place }}"></label>
+        </div>
+        {% endif %}
+        <label class="check"><input type="checkbox" name="notify" value="1" checked> {{ t('adm_sub_notify') }}</label>
+        <button class="btn" type="submit">{{ t('adm_sub_save') }}</button>
+      </form>
+
+      <h3>{{ t('adm_sub_result') }}</h3>
+      {% for d in deliverables %}<p class="doc-file">✓ <a href="/admin/cases/{{ case.id }}/documents/{{ d.id }}">{{ d.original_name }}</a> <small>{{ fmt_dt(d.created_at) }}</small></p>{% endfor %}
+      <form method="post" action="/admin/cases/{{ case.id }}/result" enctype="multipart/form-data" class="upload">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+        <button class="btn" type="submit">{{ t('adm_sub_result_btn') }}</button>
+      </form>
+      <small class="muted">{{ t('adm_sub_result_hint') }}</small>
+    </section>
+    {% endif %}
+
+    {% if is_doc %}
+    <section class="card" id="draft">
+      <h2>{{ t('adm_draft') }}</h2>
+      <div class="fin-kpis">
+        <span>{{ t('adm_fin_need') }}: <b>{{ finplan.eur(fin.need) }}</b></span>
+        <span>{{ t('adm_fin_gap') }}: <b class="{{ 'neg' if fin.gap < 0 }}">{{ finplan.eur(fin.gap) }}</b></span>
+        <span>{{ t('adm_fin_min') }}: <b class="{{ 'neg' if fin.min_balance < 0 }}">{{ finplan.eur(fin.min_balance) }}</b></span>
+        <span>{{ t('adm_fin_be') }}: <b>{{ fin.break_even_year or '—' }}</b></span>
+      </div>
+      {% if case.draft_state == 'generating' %}
+        <p class="flash flash-warn">{{ t('adm_draft_generating') }}</p>
+      {% elif case.draft_state == 'failed' %}
+        <p class="flash flash-err">{{ t('adm_draft_failed') }}</p>
+      {% endif %}
+      <form method="post" action="/admin/cases/{{ case.id }}/draft/generate" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn {{ 'btn-ghost' if case.draft else '' }}" type="submit" {% if case.draft_state == 'generating' %}disabled{% endif %}>
+          {{ t('adm_draft_regen') if case.draft else t('adm_draft_gen') }}</button>
+      </form>
+      {% if case.draft is not none %}
+      <form method="post" action="/admin/cases/{{ case.id }}/draft" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <textarea name="draft" rows="24" class="draft-text">{{ case.draft }}</textarea>
+        <small>{{ t('adm_draft_hint') }}</small>
+        <div class="filter-btns">
+          <button class="btn btn-ghost" type="submit">{{ t('adm_draft_save') }}</button>
+          <a class="btn btn-ghost" href="/admin/cases/{{ case.id }}/draft.docx">{{ t('adm_draft_preview') }}</a>
+        </div>
+      </form>
+      <form method="post" action="/admin/cases/{{ case.id }}/deliver">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn" type="submit">{{ t('adm_deliver') }}</button>
+        <small>{{ t('adm_deliver_hint') }}</small>
+      </form>
+      {% endif %}
+      {% for d in deliverables %}
+        <p class="doc-file">{{ t('adm_delivered_file') }}: <a href="/admin/cases/{{ case.id }}/documents/{{ d.id }}">{{ d.original_name }}</a> <small>{{ fmt_dt(d.created_at) }}</small></p>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="card" id="notes">
+      <h2>{{ t('adm_notes') }}</h2>
+      {% for n in case.notes %}
+        <div class="note {{ 'note-client' if n.to_client else 'note-internal' }}">
+          <div class="note-meta">{{ (n.author.full_name or n.author.email) if n.author else '—' }} · {{ fmt_dt(n.created_at) }}
+            · <b>{{ t('adm_note_client') if n.to_client else t('adm_note_internal') }}</b></div>
+          <div class="note-body">{{ n.body }}</div>
+        </div>
+      {% else %}<p class="muted">{{ t('adm_no_notes') }}</p>{% endfor %}
+      <form method="post" action="/admin/cases/{{ case.id }}/notes" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <textarea name="body" rows="3" maxlength="4000" required placeholder="{{ t('adm_note_ph') }}"></textarea>
+        <label class="check"><input type="checkbox" name="to_client" value="1"> {{ t('adm_note_to_chat') }}</label>
+        <button class="btn" type="submit">{{ t('adm_note_btn') }}</button>
+      </form>
+    </section>
+
+    <section class="card chat staff-case-chat" id="chat" data-mode="staff" data-endpoint="/admin/cases/{{ case.id }}/chat"
+             data-last="{{ last_id }}" data-error="{{ t('chat_error') }}" data-staff-label="{{ t('chat_staff') }}">
+      <div class="chat-head">{{ t('adm_chat') }}
+        <small class="chat-state" data-bot="{{ t('adm_chat_bot') }}" data-staffmode="{{ t('adm_chat_staffmode') }}">{{ t('adm_chat_staffmode') if case.chat_with_staff else t('adm_chat_bot') }}</small></div>
+      {% if waiting %}<p class="flash flash-warn">{{ t('adm_chat_waiting') }}</p>{% endif %}
+      <div class="chat-log" aria-live="polite">
+        {% for m in messages %}<div class="msg msg-{{ m.role }}" data-id="{{ m.id }}">{% if m.role == 'staff' %}<span class="msg-who">{{ m.author or t('chat_staff') }}</span>{% endif %}{% if not (m.doc and m.text == '📎 ' ~ m.doc.name) %}{{ m.text }}{% endif %}{% if m.doc %}<a class="msg-doc" href="{{ m.doc.url }}">📎 {{ m.doc.name }}</a>{% endif %}</div>{% endfor %}
+      </div>
+      <form class="chat-form" autocomplete="off">
+        <input type="text" maxlength="4000" required placeholder="{{ t('adm_chat_ph') }}" aria-label="{{ t('adm_chat_ph') }}">
+        <button class="btn" type="submit">{{ t('chat_send') }}</button>
+      </form>
+      {% if case.chat_with_staff %}
+      <form method="post" action="/admin/cases/{{ case.id }}/chat/bot" class="chat-bot-back">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn btn-ghost btn-sm" type="submit">{{ t('adm_chat_to_bot') }}</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="case-side">
+    <section class="card">
+      <h2>{{ t('adm_actions') }}</h2>
+      {% if progress.missing_fields or progress.missing_docs %}
+        <p class="flash flash-err">{{ t('adm_missing') }}: {{ progress.missing_fields|length + progress.missing_docs|length }}</p>
+      {% endif %}
+      <form method="post" action="/admin/cases/{{ case.id }}/status" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label>{{ t('adm_status_to') }}
+          <select name="status" required>
+            {% for s in operator_statuses if s != case.status %}<option value="{{ s }}">{{ t('status_' ~ s) }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>{{ t('adm_status_msg') }}
+          <textarea name="message" rows="3" maxlength="4000"></textarea>
+          <small>{{ t('adm_status_msg_hint') }}</small>
+        </label>
+        <button class="btn" type="submit">{{ t('adm_status_btn') }}</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_assign') }}</h2>
+      <p>{{ (case.assignee.full_name or case.assignee.email) if case.assignee else t('adm_nobody') }}</p>
+      {% if user.is_admin %}
+      <form method="post" action="/admin/cases/{{ case.id }}/assign" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <select name="assignee">
+          <option value="">{{ t('adm_unassign') }}</option>
+          {% for s in staff_list %}<option value="{{ s.id }}" {% if case.assigned_to == s.id %}selected{% endif %}>{{ s.full_name or s.email }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-ghost" type="submit">{{ t('adm_assign_btn') }}</button>
+      </form>
+      {% elif case.assigned_to != user.id %}
+      <form method="post" action="/admin/cases/{{ case.id }}/assign">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="assignee" value="{{ user.id }}">
+        <button class="btn btn-ghost" type="submit">{{ t('adm_assign_me') }}</button>
+      </form>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_history') }}</h2>
+      <ul class="history">
+        {% for h in history %}
+        <li><small>{{ fmt_dt(h.created_at) }}</small>
+          {{ h.action }}{% if h.detail %} <code>{{ h.detail }}</code>{% endif %}
+          {% if h.user_id and h.user_id in actors %}<small>{{ actors[h.user_id].full_name or actors[h.user_id].email }}</small>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

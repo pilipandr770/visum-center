@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="narrow card">
+  <h1>{{ t('login_title') }}</h1>
+  {% if error %}<div class="flash flash-err" role="alert">{{ t(error) }}</div>{% endif %}
+  <form method="post" action="/login" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next or '' }}">
+    <label>{{ t('field_email') }}
+      <input type="email" name="email" maxlength="254" required autocomplete="email" value="{{ email or '' }}">
+    </label>
+    <label>{{ t('field_password') }}
+      <input type="password" name="password" maxlength="200" required autocomplete="current-password">
+    </label>
+    <button class="btn btn-lg" type="submit">{{ t('login_submit') }}</button>
+  </form>
+  <p>{{ t('login_no') }} <a href="/register{% if next %}?next={{ next|urlencode }}{% endif %}">{{ t('nav_register') }}</a></p>
+</section>
+{% endblock %}

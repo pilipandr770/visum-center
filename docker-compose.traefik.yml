@@ -1,0 +1,51 @@
+# Вариант для сервера, где 80/443 уже держит общий Traefik (сеть traefik, certresolver letsencrypt).
+# Запуск: docker compose -f docker-compose.traefik.yml up -d --build
+# Порт приложения наружу не открыт, база доступна только внутри проекта.
+name: visum-center
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://visum:${POSTGRES_PASSWORD}@db:5432/visum
+    # Traefik приходит из docker-сети; без этого все клиенты выглядели бы как один IP для ограничителей
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    volumes: [appdata:/data]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [default, traefik]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik
+      - traefik.http.routers.visumcenter.rule=Host(`${DOMAIN:?задайте DOMAIN в .env}`)
+      - traefik.http.routers.visumcenter.entrypoints=websecure
+      - traefik.http.routers.visumcenter.tls.certresolver=letsencrypt
+      - traefik.http.services.visumcenter.loadbalancer.server.port=8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: visum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: visum
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U visum -d visum"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+networks:
+  # стандартные пулы Docker на общем сервере заняты, поэтому подсеть задана явно
+  default:
+    ipam:
+      config: [{subnet: "${VC_SUBNET:-10.89.10.0/24}"}]
+  traefik:
+    external: true
+volumes: {appdata: {}, pgdata: {}}

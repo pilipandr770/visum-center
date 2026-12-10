@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm_staff_title') }} · Visumcenter{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<h1>{{ t('adm_staff_title') }}</h1>
+<div class="table-wrap card">
+<table class="table">
+  <thead><tr><th>{{ t('adm_name') }}</th><th>{{ t('field_email') }}</th><th>{{ t('adm_role') }}</th><th>{{ t('adm_active') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for p in people %}
+  <tr>
+    <td>{{ p.full_name or '—' }}</td>
+    <td>{{ p.email }}</td>
+    {% if p.id == user.id %}
+      <td>{{ t('role_' ~ p.role) }}</td><td>✓</td><td><small>{{ t('adm_you') }}</small></td>
+    {% else %}
+    <td colspan="3">
+      <form method="post" action="/admin/staff/{{ p.id }}" class="row-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <select name="role">
+          {% for r in ['operator', 'admin', 'client'] %}<option value="{{ r }}" {% if p.role == r %}selected{% endif %}>{{ t('role_' ~ r) }}</option>{% endfor %}
+        </select>
+        <label class="check"><input type="checkbox" name="active" value="1" {% if p.is_active %}checked{% endif %}> {{ t('adm_active') }}</label>
+        <button class="btn btn-ghost btn-sm" type="submit">{{ t('adm_save') }}</button>
+      </form>
+    </td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<section class="card narrow-card">
+  <h2>{{ t('adm_staff_new') }}</h2>
+  <form method="post" action="/admin/staff" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>{{ t('adm_name') }}<input type="text" name="full_name" maxlength="200"></label>
+    <label>{{ t('field_email') }}<input type="email" name="email" maxlength="254" required autocomplete="off"></label>
+    <label>{{ t('field_password') }}<input type="password" name="password" minlength="12" maxlength="200" required autocomplete="new-password">
+      <small>{{ t('adm_staff_pw_hint') }}</small></label>
+    <label>{{ t('adm_role') }}
+      <select name="role">{% for r in roles %}<option value="{{ r }}">{{ t('role_' ~ r) }}</option>{% endfor %}</select>
+    </label>
+    <button class="btn" type="submit">{{ t('adm_staff_new') }}</button>
+  </form>
+</section>
+{% endblock %}

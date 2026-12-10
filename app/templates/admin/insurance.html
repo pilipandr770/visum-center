@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm_ins_title') }} · Visumcenter{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<h1>{{ t('adm_ins_title') }}</h1>
+<p class="muted">{{ t('adm_ins_lead') }}</p>
+<div class="table-wrap card">
+<table class="table">
+  <thead><tr><th>{{ t('adm_ins_offer') }}</th><th>{{ t('adm_ins_partner') }}</th><th>{{ t('adm_ins_30d') }}</th><th>{{ t('adm_ins_total') }}</th><th>{{ t('adm_ins_link') }}</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td>{{ loc(r.offer.title) }}<br><small><a href="{{ r.offer.url }}" rel="noopener" target="_blank">{{ r.offer.url }}</a></small></td>
+    <td>{{ r.offer.partner_name }}</td>
+    <td><b>{{ r.recent }}</b></td>
+    <td>{{ r.total }}</td>
+    <td>{% if r.affiliated %}<span class="badge badge-done">{{ t('adm_ins_aff_on') }}</span>{% else %}<span class="badge badge-needs_info">{{ t('adm_ins_aff_off') }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if by_source %}
+<h2>{{ t('adm_ins_sources') }}</h2>
+<ul>{% for s, n in by_source %}<li>{{ t('adm_ins_src_' ~ (s or 'none')) }}: <b>{{ n }}</b></li>{% endfor %}</ul>
+{% endif %}
+<p class="muted"><small>{{ t('adm_ins_howto') }}</small></p>
+{% endblock %}

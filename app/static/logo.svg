@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 44" role="img" aria-label="Visumcenter">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4fb1f3"/><stop offset="1" stop-color="#1e6cd3"/>
+    </linearGradient>
+  </defs>
+  <!-- временный знак; заменить файлом логотипа клиента -->
+  <path d="M2 6 L30 21 L2 38 L10 21 Z" fill="url(#g)"/>
+  <path d="M14 4 C26 10 34 15 40 21 C33 19 25 17 18 16 Z" fill="#102a52"/>
+  <text x="48" y="29" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing=".5">
+    <tspan fill="#102a52">VISUM</tspan><tspan fill="#4fb1f3">CENTER</tspan>
+  </text>
+</svg>

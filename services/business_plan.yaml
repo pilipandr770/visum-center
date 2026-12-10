@@ -1,0 +1,99 @@
+key: business-plan
+kind: document
+title:
+  ru: Бизнес-план
+  de: Businessplan
+  en: Business plan
+summary:
+  ru: Бизнес-план для Gründungszuschuss, банка, визы самозанятого (§ 21 AufenthG) или инвестора. Вы отвечаете на вопросы анкеты, мы готовим текст и финансовую часть, сотрудник проверяет и передаёт готовый DOCX.
+  de: Businessplan für Gründungszuschuss, Bank, Visum für Selbstständige (§ 21 AufenthG) oder Investoren. Sie beantworten den Fragebogen, wir erstellen Text und Finanzteil, ein Mitarbeiter prüft und übergibt das fertige DOCX.
+  en: Business plan for the start-up grant (Gründungszuschuss), a bank, a self-employment visa (§ 21 AufenthG) or investors. You answer the questionnaire, we write the text and the financial part, our staff review it and hand over the finished DOCX.
+notes_internal: >
+  Черновик пишет ИИ по анкете, финансовые таблицы считает программа (app/finplan.py).
+  Для Gründungszuschuss нужна ещё fachkundige Stellungnahme (IHK/HWK/Steuerberater) — мы её не выдаём.
+fields:
+  - key: purpose
+    type: select
+    required: true
+    label: {ru: "Для чего нужен план", de: "Wofür brauchen Sie den Plan", en: "What is the plan for"}
+    choices:
+      - {value: gruendungszuschuss, label: {ru: "Gründungszuschuss (агентство по труду)", de: "Gründungszuschuss (Agentur für Arbeit)", en: "Start-up grant (employment agency)"}}
+      - {value: bank, label: {ru: "Кредит в банке", de: "Bankkredit", en: "Bank loan"}}
+      - {value: visa, label: {ru: "Виза/ВНЖ для самозанятости (§ 21 AufenthG)", de: "Aufenthaltstitel Selbstständigkeit (§ 21 AufenthG)", en: "Self-employment residence permit (§ 21 AufenthG)"}}
+      - {value: investor, label: {ru: "Инвестор или партнёр", de: "Investor oder Partner", en: "Investor or partner"}}
+      - {value: internal, label: {ru: "Для себя, планирование", de: "Eigene Planung", en: "Own planning"}}
+  - key: plan_language
+    type: select
+    required: true
+    label: {ru: "Язык плана", de: "Sprache des Plans", en: "Language of the plan"}
+    choices:
+      - {value: de, label: {ru: "Немецкий", de: "Deutsch", en: "German"}}
+      - {value: en, label: {ru: "Английский", de: "Englisch", en: "English"}}
+      - {value: ru, label: {ru: "Русский", de: "Russisch", en: "Russian"}}
+  - key: business_name
+    type: text
+    required: true
+    label: {ru: "Название бизнеса (можно рабочее)", de: "Name des Unternehmens (auch Arbeitstitel)", en: "Business name (working title is fine)"}
+  - key: founder
+    type: text
+    required: true
+    label: {ru: "Основатель(и): имя, роль", de: "Gründer/in: Name, Rolle", en: "Founder(s): name, role"}
+  - key: legal_form
+    type: select
+    required: true
+    label: {ru: "Правовая форма", de: "Rechtsform", en: "Legal form"}
+    choices:
+      - {value: einzel, label: {ru: "Einzelunternehmen / фрилансер", de: "Einzelunternehmen / Freiberufler", en: "Sole proprietorship / freelancer"}}
+      - {value: gbr, label: {ru: "GbR", de: "GbR", en: "GbR (partnership)"}}
+      - {value: ug, label: {ru: "UG (haftungsbeschränkt)", de: "UG (haftungsbeschränkt)", en: "UG (limited liability)"}}
+      - {value: gmbh, label: {ru: "GmbH", de: "GmbH", en: "GmbH"}}
+      - {value: unknown, label: {ru: "Ещё не решил(а)", de: "Noch offen", en: "Not decided yet"}}
+  - key: location
+    type: text
+    required: true
+    label: {ru: "Город и место работы (офис, онлайн, магазин…)", de: "Ort und Standort (Büro, online, Laden…)", en: "City and premises (office, online, shop…)"}
+  - key: start_date
+    type: date
+    required: true
+    label: {ru: "Планируемая дата старта", de: "Geplanter Start", en: "Planned start date"}
+  - key: idea
+    type: textarea
+    required: true
+    label: {ru: "Идея бизнеса: что вы делаете и какую проблему решаете", de: "Geschäftsidee: was Sie anbieten und welches Problem Sie lösen", en: "Business idea: what you offer and which problem it solves"}
+  - key: offer
+    type: textarea
+    required: true
+    label: {ru: "Товары/услуги и цены", de: "Produkte/Leistungen und Preise", en: "Products/services and prices"}
+  - key: customers
+    type: textarea
+    required: true
+    label: {ru: "Кто ваши клиенты", de: "Wer sind Ihre Kunden", en: "Who your customers are"}
+  - key: competition
+    type: textarea
+    required: true
+    label: {ru: "Конкуренты и чем вы лучше", de: "Wettbewerb und Ihr Vorteil", en: "Competitors and your advantage"}
+  - key: marketing
+    type: textarea
+    required: true
+    label: {ru: "Как найдёте клиентов (маркетинг, каналы продаж)", de: "Wie Sie Kunden gewinnen (Marketing, Vertrieb)", en: "How you will win customers (marketing, sales channels)"}
+  - key: qualification
+    type: textarea
+    required: true
+    label: {ru: "Ваш опыт и квалификация", de: "Ihre Erfahrung und Qualifikation", en: "Your experience and qualifications"}
+  - key: risks
+    type: textarea
+    required: false
+    label: {ru: "Риски и как вы с ними справитесь", de: "Risiken und wie Sie damit umgehen", en: "Risks and how you will handle them"}
+include_form: finance
+documents:
+  - kind: cv
+    required: false
+    label: {ru: "Резюме основателя (если есть)", de: "Lebenslauf (falls vorhanden)", en: "CV (if available)"}
+  - kind: extra
+    required: false
+    label: {ru: "Другие материалы: предложения, договоры, расчёты", de: "Weitere Unterlagen: Angebote, Verträge, Kalkulationen", en: "Other material: quotes, contracts, calculations"}
+steps:
+  - {ru: "Заполните анкету и цифры", de: "Fragebogen und Zahlen ausfüllen", en: "Fill in the questionnaire and figures"}
+  - {ru: "Мы считаем финансовый план и пишем текст", de: "Wir rechnen den Finanzplan und schreiben den Text", en: "We calculate the financial plan and write the text"}
+  - {ru: "Сотрудник проверяет и при необходимости уточняет", de: "Ein Mitarbeiter prüft und fragt bei Bedarf nach", en: "Our staff review it and ask if anything is unclear"}
+  - {ru: "Готовый DOCX в вашем кабинете", de: "Fertiges DOCX in Ihrem Bereich", en: "Finished DOCX in your area"}

@@ -1,0 +1,41 @@
+# Куда и как сотрудник подаёт заявку. Только для панели сотрудников (по-русски).
+# Ключ: country (из каталога) или kind для групп услуг; services — уточнения для отдельных услуг.
+# decision_days — через сколько дней обычно приходит решение (для напоминания «проверить статус»).
+countries:
+  usa: {name: "CBP — ESTA", url: "https://esta.cbp.dhs.gov/", decision_days: 3,
+        steps: ["Новая заявка → индивидуальная", "Загрузить фото страницы паспорта", "Перенести данные анкеты", "Оплатить сбор картой офиса", "Записать номер заявки (Application Number)"]}
+  uk: {name: "GOV.UK — ETA", url: "https://www.gov.uk/eta", decision_days: 3,
+       steps: ["Подать через приложение UK ETA или сайт", "Скан паспорта и фото лица клиента", "Перенести данные анкеты", "Оплатить сбор", "Записать номер (GWF/reference)"]}
+  india: {name: "Indian Visa Online — e-Visa", url: "https://indianvisaonline.gov.in/evisa/", decision_days: 4,
+          steps: ["Apply here for e-Visa", "Перенести данные анкеты (2 страницы)", "Загрузить фото и скан паспорта", "Оплатить сбор", "Записать Application ID"]}
+  vietnam: {name: "Vietnam National e-Visa", url: "https://evisa.gov.vn/", decision_days: 4,
+            steps: ["Apply for e-Visa", "Фото и скан паспорта", "Перенести данные анкеты", "Оплатить сбор", "Записать registration code"]}
+  saudi-arabia: {name: "MOFA — Saudi e-Visa", url: "https://visa.mofa.gov.sa/", decision_days: 2,
+                 steps: ["Туристическая e-виза", "Перенести данные анкеты", "Страховка включается в оплату", "Оплатить", "Записать номер заявки"]}
+  thailand: {name: "Thai e-Visa", url: "https://www.thaievisa.go.th/", decision_days: 10,
+             steps: ["Создать аккаунт заявителя или войти в аккаунт офиса", "Выбрать тип визы", "Загрузить документы из пакета", "Оплатить сбор", "Записать номер заявки"]}
+  egypt: {name: "Egypt e-Visa", url: "https://www.visa2egypt.gov.eg/eVisa/", decision_days: 7,
+          steps: ["Apply → выбрать тип въезда", "Перенести данные анкеты", "Скан паспорта", "Оплатить", "Записать номер заявки"]}
+  kenya: {name: "Kenya eTA", url: "https://www.etakenya.go.ke/", decision_days: 3,
+          steps: ["Apply for eTA", "Фото, скан паспорта, бронь жилья и билеты", "Перенести данные анкеты", "Оплатить", "Записать номер заявки"]}
+  cambodia: {name: "Cambodia e-Visa", url: "https://www.evisa.gov.kh/", decision_days: 3,
+             steps: ["Apply → тип визы", "Фото и скан паспорта", "Перенести данные анкеты", "Оплатить", "Записать номер заявки"]}
+  australia: {name: "ImmiAccount — eVisitor 651", url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651", decision_days: 3,
+              steps: ["Войти в ImmiAccount офиса", "Новая заявка eVisitor (651)", "Перенести данные анкеты", "Сбора нет", "Записать TRN"]}
+  new-zealand: {name: "Immigration NZ — NZeTA", url: "https://www.immigration.govt.nz/new-zealand-visas/visas/visa/nzeta", decision_days: 3,
+                steps: ["Приложение NZeTA или сайт", "Фото лица и скан паспорта", "Перенести данные анкеты", "Оплатить сбор и IVL", "Записать номер заявки"]}
+  china: {name: "NIA — карта прибытия", url: "https://www.nia.gov.cn/", decision_days: 1,
+          steps: ["Онлайн-карта прибытия (NIA)", "Перенести данные анкеты и рейса", "Сохранить подтверждение / QR-код", "Загрузить его клиенту как результат"]}
+  uzbekistan: {name: "Консульство Узбекистана", url: "", decision_days: 10, appointment: true,
+               steps: ["Анкета и пакет документов из ZIP", "Запись на приём или отправка по почте", "Оплатить консульский сбор", "Записать номер/квитанцию"]}
+  belarus: {name: "Консульство Беларуси", url: "", decision_days: 10, appointment: true,
+            steps: ["Анкета и пакет документов из ZIP", "Запись на приём", "Оплатить консульский сбор", "Записать номер/квитанцию"]}
+  russia: {name: "Генконсульство РФ во Франкфурте", url: "https://frankfurt.kdmid.ru/", decision_days: 20, appointment: true,
+           steps: ["Подготовить анкету/заявление по данным дела", "Записаться на приём через kdmid.ru", "Распечатать пакет из ZIP, подписать у клиента", "Подать в консульстве, оплатить сбор", "Записать номер квитанции"]}
+services:
+  ru-evisa: {name: "Единая электронная виза РФ", url: "https://electronic-visa.kdmid.ru/", decision_days: 4, appointment: false,
+             steps: ["Новая анкета на электронную визу", "Фото и скан паспорта", "Перенести данные анкеты", "Оплатить сбор", "Записать номер заявки"]}
+  ru-consular-visa: {name: "Анкета на визу РФ (visa.kdmid.ru)", url: "https://visa.kdmid.ru/", decision_days: 10, appointment: true,
+                     steps: ["Заполнить электронную анкету по данным дела", "Распечатать анкету, подпись клиента", "Подать пакет в визовый центр/консульство", "Оплатить сбор", "Записать номер анкеты"]}
+  th-tdac: {name: "Thailand Digital Arrival Card", url: "https://tdac.immigration.go.th/", decision_days: 1,
+            steps: ["Заполнить TDAC по данным анкеты и рейса", "Сохранить подтверждение / QR-код", "Загрузить его клиенту как результат"]}

@@ -1,0 +1,122 @@
+key: ru-consular-visa
+country: RU
+title:
+  ru: Консульская виза в Россию (частная, туристическая, деловая)
+  de: Konsularvisum für Russland (privat, touristisch, geschäftlich)
+  en: "Consular visa for Russia (private, tourist, business)"
+summary:
+  ru: Для поездок дольше электронной визы или по приглашению. Готовим пакет документов и анкету, ведём дело до подачи.
+  de: Für längere Reisen oder Einladungen. Wir bereiten Unterlagen und Antrag vor und begleiten den Vorgang bis zur Einreichung.
+  en: "For longer trips or invitations. We prepare the documents and application and accompany the process up to submission."
+notes_internal: >
+  Анкета заполняется на visa.kdmid.ru, печатается и подписывается; для туристической визы нужно приглашение,
+  для частной — приглашение от родственников/знакомых. Консульство во Франкфурте и Бонне закрыто,
+  приём теперь через посольство в Берлине — порядок подачи уточнить у клиента/на сайте посольства.
+fields:
+  - {use: person}
+  - key: name_cyrillic
+    type: text
+    required: false
+    label: {ru: "ФИО кириллицей (если есть в других документах)", de: "Name in kyrillischer Schrift (falls in anderen Dokumenten vorhanden)", en: "Name in Cyrillic (if used in other documents)"}
+  - key: ru_citizenship_ever
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Было ли у вас когда-либо гражданство России или СССР?", de: "Hatten Sie je die russische oder sowjetische Staatsangehörigkeit?", en: "Have you ever held Russian or USSR citizenship?"}
+  - {use: passport}
+  - {use: contact}
+  - {use: marital}
+  - {use: employment}
+  - key: purpose
+    section: {ru: "Поездка в Россию", de: "Reise nach Russland", en: "Trip to Russia"}
+    type: select
+    required: true
+    label: {ru: "Цель поездки", de: "Reisezweck", en: "Purpose of travel"}
+    choices:
+      - {value: "private", label: {ru: "Частная (к родственникам/знакомым)", de: "Privat (Besuch bei Verwandten/Bekannten)", en: "Private (visiting relatives/friends)"}}
+      - {value: "tourist", label: {ru: "Туристическая", de: "Touristisch", en: "Tourism"}}
+      - {value: "business", label: {ru: "Деловая", de: "Geschäftlich", en: "Business"}}
+  - key: entries
+    type: select
+    required: true
+    label: {ru: "Кратность", de: "Anzahl der Einreisen", en: "Number of entries"}
+    choices:
+      - {value: "single", label: {ru: "Однократная", de: "Einmalig", en: "Single"}}
+      - {value: "double", label: {ru: "Двукратная", de: "Zweimalig", en: "Double"}}
+      - {value: "multiple", label: {ru: "Многократная", de: "Mehrfach", en: "Multiple"}}
+  - key: arrival_date
+    type: date
+    required: true
+    label: {ru: "Дата въезда", de: "Einreisedatum", en: "Entry date"}
+  - key: departure_date
+    type: date
+    required: true
+    label: {ru: "Дата выезда", de: "Ausreisedatum", en: "Exit date"}
+  - key: inviter_name
+    type: text
+    required: true
+    label: {ru: "Кто приглашает (ФИО или организация)", de: "Einladende Person oder Organisation", en: "Inviting person or organisation"}
+  - key: inviter_relation
+    type: text
+    required: false
+    label: {ru: "Кем приходится приглашающий", de: "Verhältnis zur einladenden Person", en: "Relationship to the inviting person"}
+  - key: inviter_address
+    type: textarea
+    required: true
+    label: {ru: "Адрес приглашающего / место пребывания в России", de: "Adresse der einladenden Person / Aufenthaltsort in Russland", en: "Address of the inviting person / place of stay in Russia"}
+  - key: invitation_number
+    type: text
+    required: false
+    label: {ru: "Номер приглашения или туристического подтверждения (если уже есть)", de: "Nummer der Einladung bzw. Touristenbestätigung (falls vorhanden)", en: "Invitation or tourist confirmation number (if you have it)"}
+  - key: places_to_visit
+    type: text
+    required: true
+    label: {ru: "Города, которые посетите", de: "Orte, die Sie besuchen", en: "Cities you will visit"}
+  - key: visited_before
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Были ли вы в России раньше?", de: "Waren Sie schon in Russland?", en: "Have you been to Russia before?"}
+  - key: visited_before_details
+    type: text
+    required: true
+    show_if: {field: visited_before, in: ["yes"]}
+    label: {ru: "Даты последних поездок за 3 года", de: "Daten der Reisen der letzten 3 Jahre", en: "Dates of trips in the last 3 years"}
+  - key: ru_relatives
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Есть ли у вас родственники в России?", de: "Haben Sie Verwandte in Russland?", en: "Do you have relatives in Russia?"}
+  - key: ru_relatives_details
+    type: textarea
+    required: true
+    show_if: {field: ru_relatives, in: ["yes"]}
+    label: {ru: "ФИО, дата рождения, кем приходится, адрес", de: "Name, Geburtsdatum, Beziehung, Adresse", en: "Name, date of birth, relationship, address"}
+  - key: countries_visited
+    type: textarea
+    required: false
+    label: {ru: "Страны, где вы были за последние 10 лет (с годами)", de: "Länder der letzten 10 Jahre (mit Jahr)", en: "Countries visited in the last 10 years (with years)"}
+  - key: insurance_policy
+    type: text
+    required: false
+    label: {ru: "Медицинская страховка на поездку: компания и номер полиса (если уже есть)", de: "Reisekrankenversicherung: Gesellschaft und Policennummer (falls vorhanden)", en: "Travel medical insurance: company and policy number (if you have one)"}
+  - {use: security_basic}
+documents:
+  - kind: passport_scan
+    required: true
+    label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}
+  - kind: photo
+    required: true
+    label: {ru: "Фото для визы", de: "Visumfoto", en: "Visa photo"}
+  - kind: invitation
+    required: true
+    label: {ru: "Приглашение", de: "Einladung", en: "Invitation"}
+  - kind: insurance
+    required: false
+    label: {ru: "Медицинская страховка (если требуется)", de: "Reisekrankenversicherung (falls erforderlich)", en: "Travel health insurance (if required)"}
+steps:
+  - {ru: "Заполните анкету", de: "Fragebogen ausfüllen", en: "Fill in the questionnaire"}
+  - {ru: "Загрузите документы и приглашение", de: "Unterlagen und Einladung hochladen", en: "Upload documents and invitation"}
+  - {ru: "Мы проверяем комплектность", de: "Wir prüfen die Vollständigkeit", en: "We check completeness"}
+  - {ru: "Печать и подпись анкеты, подача", de: "Ausdruck, Unterschrift, Einreichung", en: "Printout, signature, submission"}
+  - {ru: "Получение паспорта с визой", de: "Rückgabe des Passes mit Visum", en: "Passport returned with visa"}

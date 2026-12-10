@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-in">
+    <h1 class="hero-title">{{ t('hero_title_1') }}<span>{{ t('hero_title_2') }}</span></h1>
+    <p class="lead">{{ t('hero_text') }}</p>
+    <a class="btn btn-lg" href="{{ '/cabinet' if user else '/register' }}">{{ t('hero_cta') }} →</a>
+    <ul class="stats">
+      <li><b>{{ office.since }}</b><small>{{ t('stat_since_label') }}</small></li>
+      <li><b>60.000+</b><small>{{ t('stat_orders') }}</small></li>
+      <li><b>Frankfurt</b><small>{{ t('stat_office_label') }}</small></li>
+    </ul>
+
+    <aside class="card hero-ask">
+      <div>
+        <h2>{{ t('landing_ask_title') }}</h2>
+        <p>{{ t('landing_ask_text') }}</p>
+      </div>
+      <div class="hero-ask-btns">
+        <button class="btn btn-lg" type="button" data-open-chat>{{ t('landing_ask_chat') }}</button>
+        {% if wa_number %}<a class="btn btn-lg btn-wa" href="https://wa.me/{{ wa_number }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>{{ t('steps_title') }}</h2>
+  <ol class="num-steps">
+    <li><span>01</span><div><h3>{{ t('step1') }}</h3></div></li>
+    <li><span>02</span><div><h3>{{ t('step2') }}</h3></div></li>
+    <li><span>03</span><div><h3>{{ t('step3') }}</h3></div></li>
+  </ol>
+</section>
+
+<section class="section section-muted" id="leistungen">
+  <div class="wrap">
+    <h2>{{ t('landing_countries') }}</h2>
+    <div class="country-grid">
+      {% for c in countries %}{% set mp = min_price(c) %}
+      <a class="country-card" href="/visa/{{ c.key }}">
+        <span class="cc">{{ c.iso }}</span>
+        <span class="country-name">{{ loc(c.name) }}</span>
+        <span class="country-price">{% if mp %}{{ t('visa_from') }} {{ mp }} €{% else %}{{ t('visa_on_request') }}{% endif %}</span>
+      </a>
+      {% endfor %}
+      <a class="country-card country-card-more" href="/visa"><span class="country-name">{{ t('landing_all_countries') }}</span></a>
+    </div>
+    <article class="card service-card consular-teaser">
+      <h3>{{ t('consular_title') }}</h3>
+      <p>{{ t('landing_consular_text') }}</p>
+      <a class="link-arrow" href="/consular">{{ t('services_more') }} →</a>
+    </article>
+  </div>
+</section>
+
+<section class="section wrap" id="preise">
+  <h2>{{ t('prices_title') }}</h2>
+  <p class="lead">{{ t('prices_lead') }}</p>
+  <a class="btn btn-ghost" href="/prices">{{ t('prices_page_title') }} →</a>
+</section>
+
+<section class="section wrap" id="faq">
+  <h2>{{ t('faq_title') }}</h2>
+  <details><summary>{{ t('faq_q1') }}</summary><p>{{ t('faq_a1') }}</p></details>
+  <details><summary>{{ t('faq_q2') }}</summary><p>{{ t('faq_a2') }}</p></details>
+  <details><summary>{{ t('faq_q3') }}</summary><p>{{ t('faq_a3') }}</p></details>
+</section>
+
+<section class="section wrap" id="kontakt">
+  <div class="contact-band">
+    <div>
+      <h2>{{ t('contact_title') }}</h2>
+      <p>{{ office.address }}</p>
+      <p>{{ t('contact_hours') }}: {{ loc(office.hours) }}</p>
+      <p>{{ office.email }}</p>
+    </div>
+    <div class="contact-actions">
+      <a class="btn btn-lg btn-light" href="tel:{{ office.phone|replace(' ', '') }}">☎ {{ office.phone }}</a>
+      <a class="btn btn-lg btn-outline-light" href="tel:{{ office.express|replace(' ', '') }}">{{ t('contact_express') }}: {{ office.express }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

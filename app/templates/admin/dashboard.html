@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm_title') }} · Visumcenter{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<h1>{{ t('adm_title') }}</h1>
+
+<div class="kpis">
+  <a class="kpi" href="/admin?status=review"><b>{{ counts.get('review', 0) }}</b><span>{{ t('adm_kpi_review') }}</span></a>
+  <a class="kpi kpi-accent" href="/admin?status=review&who=none"><b>{{ unassigned }}</b><span>{{ t('adm_kpi_unassigned') }}</span></a>
+  <a class="kpi" href="/admin?who=me"><b>{{ mine_open }}</b><span>{{ t('adm_kpi_mine') }}</span></a>
+  <a class="kpi" href="/admin?status=needs_info"><b>{{ counts.get('needs_info', 0) }}</b><span>{{ t('adm_kpi_needs_info') }}</span></a>
+  <a class="kpi" href="/admin?status=filling"><b>{{ counts.get('draft', 0) + counts.get('collecting', 0) }}</b><span>{{ t('adm_kpi_filling') }}</span></a>
+  <a class="kpi" href="/admin?status=submitted"><b>{{ counts.get('submitted', 0) }}</b><span>{{ t('adm_kpi_submitted') }}</span></a>
+</div>
+
+{% if followups %}
+<section class="card followups">
+  <h2>{{ t('adm_followups') }}</h2>
+  <ul>{% for c in followups %}<li><a href="/admin/cases/{{ c.id }}#submission"><code>{{ c.id[:8] }}</code> {{ c.user.full_name or c.user.email }}</a>
+    · {{ loc(services[c.service_key].title) if c.service_key in services else c.service_key }} · {{ t('adm_sub_ref') }}: <b>{{ c.submission.app_ref or '—' }}</b></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<form class="filters card" method="get" action="/admin">
+  <label>{{ t('adm_filter_status') }}
+    <select name="status">
+      <option value="queue" {% if f.status == 'queue' %}selected{% endif %}>{{ t('adm_queue') }}</option>
+      <option value="filling" {% if f.status == 'filling' %}selected{% endif %}>{{ t('adm_filling') }} ({{ counts.get('draft', 0) + counts.get('collecting', 0) }})</option>
+      <option value="all" {% if f.status == 'all' %}selected{% endif %}>{{ t('adm_all') }}</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if f.status == s %}selected{% endif %}>{{ t('status_' ~ s) }} ({{ counts.get(s, 0) }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>{{ t('adm_filter_service') }}
+    <select name="service">
+      <option value="">{{ t('adm_all_services') }}</option>
+      {% for key, s in services.items() %}<option value="{{ key }}" {% if f.service == key %}selected{% endif %}>{{ loc(s.title) }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{{ t('adm_filter_who') }}
+    <select name="who">
+      <option value="all" {% if f.who == 'all' %}selected{% endif %}>{{ t('adm_who_all') }}</option>
+      <option value="me" {% if f.who == 'me' %}selected{% endif %}>{{ t('adm_who_me') }}</option>
+      <option value="none" {% if f.who == 'none' %}selected{% endif %}>{{ t('adm_who_none') }}</option>
+    </select>
+  </label>
+  <label class="grow">{{ t('adm_search') }}
+    <input type="search" name="q" value="{{ f.q }}" maxlength="100" placeholder="{{ t('adm_search_ph') }}">
+  </label>
+  <div class="filter-btns">
+    <button class="btn" type="submit">{{ t('adm_apply') }}</button>
+    <a class="btn btn-ghost" href="/admin">{{ t('adm_reset') }}</a>
+  </div>
+</form>
+
+<p class="muted">{{ t('adm_found') }}: {{ total }}</p>
+{% if cases %}
+<div class="table-wrap card">
+<table class="table">
+  <thead><tr>
+    <th>{{ t('adm_col_case') }}</th><th>{{ t('adm_col_client') }}</th><th>{{ t('adm_col_service') }}</th>
+    <th>{{ t('adm_col_status') }}</th><th>{{ t('adm_col_price') }}</th><th>{{ t('adm_col_progress') }}</th><th>{{ t('adm_col_assignee') }}</th><th>{{ t('adm_col_updated') }}</th>
+  </tr></thead>
+  <tbody>
+  {% for c in cases %}
+    <tr>
+      <td><a href="/admin/cases/{{ c.id }}"><code>{{ c.id[:8] }}</code></a>{% if waiting(c) %} <span class="badge badge-needs_info" title="{{ t('adm_chat_waiting') }}">💬</span>{% endif %}</td>
+      <td><a href="/admin/cases/{{ c.id }}">{{ c.user.full_name or '—' }}</a><small>{{ c.user.email }}</small></td>
+      <td>{{ loc(services[c.service_key].title) if c.service_key in services else c.service_key }}{% if c.order_ref %}<small>{{ t('case_order') }} {{ c.order_ref }}</small>{% endif %}</td>
+      <td><span class="badge badge-{{ c.status }}">{{ t('status_' ~ c.status) }}</span></td>
+      <td>{{ (c.price_eur ~ ' €') if c.price_eur else '—' }}</td>
+      <td>{{ progress(c).percent }}%</td>
+      <td>{{ (c.assignee.full_name or c.assignee.email) if c.assignee else t('adm_nobody') }}</td>
+      <td>{{ fmt_dt(c.updated_at) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a class="btn btn-ghost" href="?status={{ f.status }}&service={{ f.service }}&who={{ f.who }}&q={{ f.q|urlencode }}&page={{ page - 1 }}">{{ t('adm_prev') }}</a>{% endif %}
+  <span>{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-ghost" href="?status={{ f.status }}&service={{ f.service }}&who={{ f.who }}&q={{ f.q|urlencode }}&page={{ page + 1 }}">{{ t('adm_next') }}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="card">{{ t('adm_empty') }}</p>
+{% endif %}
+{% endblock %}

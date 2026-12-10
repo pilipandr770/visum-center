@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ t('footer_impressum') if page == 'impressum' else t('footer_privacy') }}</h1>
+  <p class="flash flash-err">{{ t('legal_todo') }}</p>
+</section>
+{% endblock %}

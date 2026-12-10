@@ -1,0 +1,35 @@
+# Российские консульские и документальные услуги. Источник: www.visumcenter.de/ru/preise (10.12.2026).
+# Заказываются запросом: бот или оператор уточняет объём, затем дело ведётся как обычно.
+groups:
+  - key: apostille
+    name: {ru: Апостиль, de: Apostille, en: "Apostille"}
+    items:
+      - {code: APO-RU, title: {ru: "Апостиль для российских документов", de: "Apostille für russische Dokumente", en: "Apostille for Russian documents"}, price: 249, form: apostille_ru}
+      - {code: APO-DE, title: {ru: "Апостиль для немецких документов по почте", de: "Apostille für deutsche Dokumente per Post", en: "Apostille for German documents by post"}, price: 69, form: apostille_de}
+      - {code: APO-DE-EXPRESS, title: {ru: "Срочный апостиль для немецких документов", de: "Express-Apostille für deutsche Dokumente", en: "Express apostille for German documents"}, price: 125, form: apostille_de}
+  - key: certification
+    name: {ru: Заверение и доверенности, de: Beglaubigung und Vollmachten, en: "Certification and powers of attorney"}
+    items:
+      - {code: POA, title: {ru: "Доверенность — подготовка и организация заверения", de: "Vollmacht – Vorbereitung und Beglaubigung", en: "Power of attorney – preparation and certification"}, price: 299, service: power-of-attorney}
+      - {code: POA-ASSETS, title: {ru: "Доверенность на распоряжение счетами и имуществом", de: "Vollmacht über Konten und Vermögen", en: "Power of attorney for accounts and assets"}, price: 299, form: poa_assets}
+      - {code: CERT-TRANSLATION, title: {ru: "Заверение имеющегося перевода", de: "Beglaubigung einer vorhandenen Übersetzung", en: "Certification of an existing translation"}, price: 49, form: translation_cert}
+      - {code: TRANSLATION, title: {ru: "Заверенный перевод", de: "Beglaubigte Übersetzung", en: "Certified translation"}, price: 50, form: translation}
+  - key: citizenship
+    name: {ru: Гражданство, de: Staatsangehörigkeit, en: "Citizenship"}
+    items:
+      - {code: CIT-EXIT, title: {ru: "Выход из российского гражданства", de: "Austritt aus der russischen Staatsangehörigkeit", en: "Renunciation of Russian citizenship"}, price: 1405, form: citizenship_exit}
+      - {code: CIT-CHECK, title: {ru: "Проверка наличия российского гражданства", de: "Prüfung der russischen Staatsangehörigkeit", en: "Verification of Russian citizenship"}, price: 239, form: citizenship_check}
+  - key: passport
+    name: {ru: Загранпаспорт, de: Reisepass, en: "Passport"}
+    items:
+      - {code: PASS-ADULT, title: {ru: "Загранпаспорт на 10 лет — взрослый", de: "10-Jahres-Pass – Erwachsene", en: "10-year passport – adults"}, price: 299, form: ru_passport_adult}
+      - {code: PASS-CHILD, title: {ru: "Загранпаспорт на 10 лет — дети до 14 лет", de: "10-Jahres-Pass – Kinder bis 14 Jahre", en: "10-year passport – children under 14"}, price: 239, form: ru_passport_child}
+  - key: civil
+    name: {ru: Справки, de: Bescheinigungen, en: "Certificates"}
+    items:
+      - {code: MARRIAGE-CERT, title: {ru: "Справка о брачной правоспособности или семейном положении", de: "Ehefähigkeits- oder Familienstandsbescheinigung", en: "Certificate of no impediment or marital status"}, price: 149, form: marriage_cert}
+      - {code: LIFE-CERT, title: {ru: "Справка о личной явке (пенсионные вопросы)", de: "Lebensbescheinigung (Rentenangelegenheiten)", en: "Life certificate (pension matters)"}, price: 65, form: life_cert}
+  - key: resettlement
+    name: {ru: Программа переселения, de: Umsiedlungsprogramm, en: "Resettlement programme"}
+    items:
+      - {code: RESETTLE, title: {ru: "Программа переселения в Россию", de: "Umsiedlungsprogramm nach Russland", en: "Resettlement programme to Russia"}, price: 299, form: resettlement}

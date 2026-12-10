@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm_inbox') }} · Visumcenter{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<h1>{{ t('adm_inbox') }}</h1>
+<div class="inbox-tabs" data-inbox-list>
+  <a class="btn {{ '' if f.view == 'open' else 'btn-ghost' }}" href="/admin/inbox?view=open&channel={{ f.channel }}">{{ t('adm_inbox_open') }}{% if waiting %} · {{ waiting }}{% endif %}</a>
+  <a class="btn {{ '' if f.view == 'mine' else 'btn-ghost' }}" href="/admin/inbox?view=mine&channel={{ f.channel }}">{{ t('adm_who_me') }}</a>
+  <a class="btn {{ '' if f.view == 'all' else 'btn-ghost' }}" href="/admin/inbox?view=all&channel={{ f.channel }}">{{ t('adm_inbox_all') }}</a>
+  <span class="grow"></span>
+  <a class="chip {{ 'on' if not f.channel }}" href="/admin/inbox?view={{ f.view }}">{{ t('adm_all_channels') }}</a>
+  <a class="chip {{ 'on' if f.channel == 'web' }}" href="/admin/inbox?view={{ f.view }}&channel=web">{{ t('adm_ch_web') }}</a>
+  <a class="chip {{ 'on' if f.channel == 'whatsapp' }}" href="/admin/inbox?view={{ f.view }}&channel=whatsapp">WhatsApp</a>
+</div>
+
+{% if convs %}
+<div class="card conv-list">
+  {% for c in convs %}{% set m = last.get(c.id) %}
+  <a class="conv-row{% if c.status == 'waiting' or c.unread %} conv-hot{% endif %}" href="/admin/inbox/{{ c.id }}">
+    <span class="ch ch-{{ c.channel }}">{{ 'WA' if c.channel == 'whatsapp' else 'WEB' }}</span>
+    <span class="conv-who">
+      <b>{% if c.user %}{{ c.user.full_name or c.user.email }}{% elif c.contact_name %}{{ c.contact_name }}{% else %}{{ t('adm_anon') }}{% endif %}</b>
+      <small>{% if c.wa_id %}+{{ c.wa_id }}{% elif c.user %}{{ c.user.email }}{% else %}#{{ c.id[:6] }}{% endif %}</small>
+    </span>
+    <span class="conv-last">{% if m %}{{ m.body[:110] }}{% endif %}</span>
+    <span class="conv-meta">
+      <span class="badge conv-{{ c.status }}">{{ t('conv_' ~ c.status) }}</span>
+      <small>{{ fmt_dt(c.last_message_at) }}{% if c.assignee %} · {{ c.assignee.full_name or c.assignee.email }}{% endif %}</small>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="card muted">{{ t('adm_inbox_empty') }}</p>
+{% endif %}
+{% endblock %}

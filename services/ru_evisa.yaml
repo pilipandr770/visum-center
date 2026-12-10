@@ -1,0 +1,88 @@
+key: ru-evisa
+country: RU
+title:
+  ru: Электронная виза в Россию
+  de: Elektronisches Visum für Russland
+  en: "Electronic visa for Russia"
+summary:
+  ru: Быстрая виза онлайн для короткой поездки (по правилам портала МИД РФ — до 16 дней). Мы проверяем данные и фото и ведём заявку.
+  de: Schnelles Online-Visum für kurze Reisen (laut Portal des russischen Außenministeriums bis zu 16 Tage). Wir prüfen Daten und Foto und begleiten den Antrag.
+  en: "Fast online visa for short trips (up to 16 days according to the Russian Foreign Ministry portal). We check your data and photo and accompany the application."
+notes_internal: >
+  Источник полей — лист "Поля анкеты" (МИД РФ: только фото и скан паспорта; срок 16 дней — сторонний источник).
+  Проверить на evisa.kdmid.ru: список допустимых гражданств, точные поля, параметры фото, сбор.
+  10.12.2026: анкета расширена общими блоками (личные данные, паспорт, контакты, работа) — сверить с живой формой портала.
+fields:
+  - {use: person}
+  - key: name_cyrillic
+    type: text
+    required: false
+    label: {ru: "ФИО кириллицей (если есть в других документах)", de: "Name in kyrillischer Schrift (falls in anderen Dokumenten vorhanden)", en: "Name in Cyrillic (if used in other documents)"}
+  - key: ru_citizenship_ever
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Было ли у вас когда-либо гражданство России или СССР?", de: "Hatten Sie je die russische oder sowjetische Staatsangehörigkeit?", en: "Have you ever held Russian or USSR citizenship?"}
+    help: {ru: "Гражданам России электронная виза не выдаётся — сотрудник уточнит порядок.", de: "Russische Staatsangehörige erhalten kein E-Visum — wir klären das persönlich.", en: "Russian citizens cannot get an e-visa — we will clarify this with you personally."}
+  - {use: passport}
+  - {use: contact}
+  - {use: employment}
+  - key: ru_purpose
+    type: select
+    required: true
+    section: {ru: "Поездка в Россию", de: "Reise nach Russland", en: "Trip to Russia"}
+    label: {ru: "Цель поездки", de: "Reisezweck", en: "Purpose of the trip"}
+    choices:
+      - {value: tourism, label: {ru: "Туризм", de: "Tourismus", en: "Tourism"}}
+      - {value: guest, label: {ru: "Гостевая (к родственникам, друзьям)", de: "Privatbesuch (Verwandte, Freunde)", en: "Guest visit (relatives, friends)"}}
+      - {value: business, label: {ru: "Деловая", de: "Geschäftlich", en: "Business"}}
+      - {value: humanitarian, label: {ru: "Гуманитарная (культура, спорт, наука)", de: "Humanitär (Kultur, Sport, Wissenschaft)", en: "Humanitarian (culture, sport, science)"}}
+  - key: arrival_date
+    type: date
+    required: true
+    label: {ru: "Дата въезда в Россию", de: "Einreisedatum nach Russland", en: "Date of entry to Russia"}
+  - key: departure_date
+    type: date
+    required: true
+    label: {ru: "Дата выезда", de: "Ausreisedatum", en: "Exit date"}
+  - key: entry_point
+    type: text
+    required: true
+    label: {ru: "Пункт въезда (аэропорт или пограничный пункт)", de: "Einreisepunkt (Flughafen oder Grenzübergang)", en: "Entry point (airport or border crossing)"}
+  - key: accommodation
+    type: textarea
+    required: true
+    label: {ru: "Где остановитесь: город, отель или адрес", de: "Unterkunft: Stadt, Hotel oder Adresse", en: "Accommodation: city, hotel or address"}
+  - key: host_details
+    type: textarea
+    required: true
+    show_if: {field: ru_purpose, in: [guest, business, humanitarian]}
+    label: {ru: "Кто принимает: имя или организация, адрес, телефон", de: "Gastgeber: Name oder Organisation, Adresse, Telefon", en: "Host: name or organisation, address, phone"}
+  - key: visited_before
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Были ли вы в России раньше?", de: "Waren Sie schon in Russland?", en: "Have you been to Russia before?"}
+  - key: visited_before_details
+    type: text
+    required: true
+    show_if: {field: visited_before, in: ["yes"]}
+    label: {ru: "Когда был последний въезд и по какой визе", de: "Letzte Einreise und mit welchem Visum", en: "Last entry and with which visa"}
+  - key: insurance_policy
+    type: text
+    required: false
+    label: {ru: "Медицинская страховка на поездку: компания и номер полиса (если уже есть)", de: "Reisekrankenversicherung: Gesellschaft und Policennummer (falls vorhanden)", en: "Travel medical insurance: company and policy number (if you have one)"}
+    help: {ru: "Страховка, действующая в России, нужна для визы. Если её нет, поможем оформить.", de: "Eine in Russland gültige Versicherung ist für das Visum nötig. Wir helfen, falls Sie keine haben.", en: "Insurance valid in Russia is required for the visa. We can help if you have none."}
+documents:
+  - kind: passport_scan
+    required: true
+    label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}
+  - kind: photo
+    required: true
+    label: {ru: "Цифровое фото", de: "Digitales Foto", en: "Digital photo"}
+steps:
+  - {ru: "Заполните анкету", de: "Fragebogen ausfüllen", en: "Fill in the questionnaire"}
+  - {ru: "Загрузите скан паспорта и фото", de: "Passscan und Foto hochladen", en: "Upload passport scan and photo"}
+  - {ru: "Мы проверяем данные", de: "Wir prüfen die Daten", en: "We check the data"}
+  - {ru: "Подача заявки на портале", de: "Einreichung auf dem Portal", en: "Submission on the portal"}
+  - {ru: "Получение визы", de: "Erhalt des Visums", en: "Receive the visa"}

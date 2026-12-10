@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ t('docs_title') }} · Visumcenter{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>{{ t('docs_title') }}</h1>
+  <p class="lead">{{ t('docs_lead') }}</p>
+</section>
+{% for g in groups %}
+<h2>{{ loc(g.name) }}</h2>
+{% for it in g['items'] %}{% set p = services[it.key] %}
+<section class="card product">
+  <div class="product-head">
+    <div>
+      <h2>{{ loc(p.title) }}</h2>
+      <p>{{ loc(p.summary) }}</p>
+      <p class="muted">{{ loc(p.details) }}</p>
+    </div>
+  </div>
+  <div class="options">
+    {% for o in p.options %}
+    <div class="option">
+      <div><small>{{ t('visa_term') }}</small><b>{{ option_label(o, lang) }}</b></div>
+      <div class="option-price">{{ o.price }} €</div>
+      <a class="btn" href="/order/{{ p.key }}?option={{ o.key }}">{{ t('docs_order') }}</a>
+    </div>
+    {% endfor %}
+  </div>
+  <details>
+    <summary>{{ t('visa_steps') }}</summary>
+    <ol class="steps">{% for s in p.steps %}<li>{{ loc(s) }}</li>{% endfor %}</ol>
+  </details>
+</section>
+{% endfor %}
+{% endfor %}
+<p class="muted">{{ t('docs_note') }}</p>
+{% endblock %}
