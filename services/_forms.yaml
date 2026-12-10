@@ -96,3 +96,157 @@ finance:
       required: true
       label: {ru: "Сколько вам нужно на жизнь в месяц (Privatentnahme), €", de: "Privatentnahme pro Monat, €", en: "Owner's drawings per month, €"}
   documents: []
+
+# ---------- ESTA (США). Сверено с полями esta.cbp.dhs.gov (тексты формы, 10.12.2026) ----------
+esta:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {key: social_media, type: textarea, required: false,
+       label: {ru: "Соцсети за последние 5 лет: платформа и имя пользователя", de: "Soziale Medien der letzten 5 Jahre: Plattform und Benutzername", en: "Social media in the last 5 years: platform and username"},
+       help: {ru: "Например: Instagram — anna.m. Если соцсетей нет, оставьте пустым.", de: "Z. B.: Instagram — anna.m. Wenn keine, leer lassen.", en: "E.g. Instagram — anna.m. Leave empty if none."}}
+    - {use: parents}
+    - {use: employment}
+    - {key: transit, type: select, choices: yes_no, required: true, section: {ru: "Поездка в США", de: "Reise in die USA", en: "Trip to the USA"},
+       label: {ru: "Вы летите через США транзитом в другую страну?", de: "Reisen Sie im Transit durch die USA in ein anderes Land?", en: "Is your travel to the US in transit to another country?"}}
+    - {key: arrival_date, type: date, required: true, label: {ru: "Планируемая дата въезда", de: "Geplantes Einreisedatum", en: "Planned entry date"}}
+    - {key: us_contact, type: textarea, required: false, show_if: {field: transit, in: ["no"]},
+       label: {ru: "Контакт в США (человек или фирма): имя, адрес, телефон — если есть", de: "Kontakt in den USA (Person oder Firma): Name, Adresse, Telefon — falls vorhanden", en: "U.S. point of contact (person or company): name, address, phone — if any"}}
+    - {key: accommodation, type: textarea, required: true, show_if: {field: transit, in: ["no"]},
+       label: {ru: "Адрес в США (отель или адрес: улица, город, штат)", de: "Adresse in den USA (Hotel oder Adresse: Straße, Stadt, Bundesstaat)", en: "Address while in the U.S. (hotel or street, city, state)"}}
+    - {use: emergency}
+    - {key: q_health, type: select, choices: yes_no, required: true, section: {ru: "Вопросы безопасности (как в официальной форме)", de: "Sicherheitsfragen (wie im offiziellen Formular)", en: "Eligibility questions (as in the official form)"},
+       label: {ru: "1) Есть ли у вас физическое или психическое расстройство, зависимость от наркотиков или опасное инфекционное заболевание (туберкулёз, холера и т. п.)?", de: "1) Haben Sie eine körperliche oder psychische Störung, eine Drogenabhängigkeit oder eine gefährliche Infektionskrankheit (Tuberkulose, Cholera u. ä.)?", en: "1) Do you have a physical or mental disorder, are you a drug abuser or addict, or do you have a serious communicable disease (tuberculosis, cholera etc.)?"}}
+    - {key: q_crime, type: select, choices: yes_no, required: true,
+       label: {ru: "2) Вас когда-либо арестовывали или осуждали за преступление, причинившее серьёзный ущерб имуществу или вред человеку?", de: "2) Wurden Sie je wegen einer Straftat festgenommen oder verurteilt, die schweren Sach- oder Personenschaden verursacht hat?", en: "2) Have you ever been arrested or convicted for a crime that resulted in serious damage to property or serious harm to another person?"}}
+    - {key: q_drugs, type: select, choices: yes_no, required: true,
+       label: {ru: "3) Нарушали ли вы когда-либо закон о хранении, употреблении или распространении наркотиков?", de: "3) Haben Sie je gegen Gesetze über Besitz, Konsum oder Verbreitung illegaler Drogen verstoßen?", en: "3) Have you ever violated any law related to possessing, using or distributing illegal drugs?"}}
+    - {key: q_terror, type: select, choices: yes_no, required: true,
+       label: {ru: "4) Участвуете или участвовали ли вы в терроризме, шпионаже, диверсиях или геноциде?", de: "4) Sind oder waren Sie an Terrorismus, Spionage, Sabotage oder Völkermord beteiligt?", en: "4) Do you seek to engage in or have you ever engaged in terrorist activities, espionage, sabotage or genocide?"}}
+    - {key: q_fraud, type: select, choices: yes_no, required: true,
+       label: {ru: "5) Предоставляли ли вы когда-либо ложные сведения, чтобы получить визу или въезд в США (для себя или других)?", de: "5) Haben Sie je falsche Angaben gemacht, um ein US-Visum oder die Einreise zu erhalten (für sich oder andere)?", en: "5) Have you ever committed fraud or misrepresented yourself or others to obtain a U.S. visa or entry?"}}
+    - {key: q_work, type: select, choices: yes_no, required: true,
+       label: {ru: "6) Ищете ли вы работу в США или работали ли там без разрешения?", de: "6) Suchen Sie Arbeit in den USA oder haben Sie dort ohne Erlaubnis gearbeitet?", en: "6) Are you seeking employment in the U.S. or were you previously employed there without permission?"}}
+    - {key: q_refused, type: select, choices: yes_no, required: true,
+       label: {ru: "7) Вам когда-либо отказывали в визе США или во въезде в США на границе?", de: "7) Wurde Ihnen je ein US-Visum oder die Einreise an der Grenze verweigert?", en: "7) Have you ever been denied a U.S. visa or refused admission at a U.S. port of entry?"}}
+    - {key: q_refused_details, type: text, required: true, show_if: {field: q_refused, in: ["yes"]},
+       label: {ru: "Когда и где отказали", de: "Wann und wo", en: "When and where"}}
+    - {key: q_overstay, type: select, choices: yes_no, required: true,
+       label: {ru: "8) Оставались ли вы когда-либо в США дольше разрешённого срока?", de: "8) Haben Sie sich je länger als erlaubt in den USA aufgehalten?", en: "8) Have you ever stayed in the U.S. longer than the admission period granted to you?"}}
+    - {key: q_countries, type: select, choices: yes_no, required: true,
+       label: {ru: "9) Были ли вы после 1 марта 2011 года на Кубе, в Иране, Ираке, Ливии, Северной Корее, Сомали, Судане, Сирии или Йемене?", de: "9) Waren Sie seit dem 1. März 2011 in Kuba, Iran, Irak, Libyen, Nordkorea, Somalia, Sudan, Syrien oder Jemen?", en: "9) Have you been to Cuba, Iran, Iraq, Libya, North Korea, Somalia, Sudan, Syria or Yemen on or after 1 March 2011?"}}
+    - {key: q_countries_details, type: textarea, required: true, show_if: {field: q_countries, in: ["yes"]},
+       label: {ru: "Страна, даты (с — по) и цель поездки", de: "Land, Zeitraum und Reisezweck", en: "Country, dates (from–to) and purpose"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Цветной скан страницы паспорта с данными", de: "Farbscan der Datenseite des Passes", en: "Colour scan of the passport data page"}}
+    - {kind: photo, required: false, label: {ru: "Фото лица (селфи на светлом фоне)", de: "Gesichtsfoto (heller Hintergrund)", en: "Face photo (light background)"}}
+
+# ---------- Индия, e-виза. Поля по форме indianvisaonline.gov.in (разделы анкеты заявителя) ----------
+india_evisa:
+  fields:
+    - {use: person}
+    - {key: religion, type: text, required: true, label: {ru: "Религия (или «нет»)", de: "Religion (oder „keine“)", en: "Religion (or \"none\")"}}
+    - {key: visible_marks, type: text, required: true, label: {ru: "Особые приметы (или «нет»)", de: "Besondere Kennzeichen (oder „keine“)", en: "Visible identification marks (or \"none\")"}}
+    - {key: education, type: select, required: true, label: {ru: "Образование", de: "Bildungsabschluss", en: "Educational qualification"},
+       choices: [{value: below_matric, label: {ru: "Ниже среднего", de: "Ohne Schulabschluss", en: "Below matriculation"}}, {value: matric, label: {ru: "Среднее (школа)", de: "Schulabschluss", en: "Matriculation"}},
+                 {value: higher_secondary, label: {ru: "Среднее специальное / Abitur", de: "Abitur / Berufsausbildung", en: "Higher secondary"}}, {value: graduate, label: {ru: "Высшее (бакалавр)", de: "Hochschulabschluss (Bachelor)", en: "Graduate"}},
+                 {value: post_graduate, label: {ru: "Высшее (магистр и выше)", de: "Master oder höher", en: "Post graduate"}}, {value: professional, label: {ru: "Профессиональное", de: "Berufsqualifikation", en: "Professional"}}]}
+    - {key: lived_two_years, type: select, choices: yes_no, required: true,
+       label: {ru: "Вы живёте в Германии не меньше 2 лет?", de: "Leben Sie seit mindestens 2 Jahren in Deutschland?", en: "Have you lived in Germany for at least 2 years?"}}
+    - {use: passport}
+    - {use: contact}
+    - {use: parents}
+    - {use: parents_details}
+    - {use: marital}
+    - {key: pakistan_heritage, type: select, choices: yes_no, required: true,
+       label: {ru: "Были ли вы, ваши родители или бабушки и дедушки гражданами Пакистана?", de: "Waren Sie, Ihre Eltern oder Großeltern pakistanische Staatsangehörige?", en: "Were you, your parents or grandparents ever Pakistani nationals?"}}
+    - {use: employment}
+    - {key: military_service, type: select, choices: yes_no, required: true,
+       label: {ru: "Служили ли вы в армии, полиции или спецслужбах?", de: "Waren Sie bei Militär, Polizei oder Sicherheitsbehörden?", en: "Have you served in the military, police or security organisations?"}}
+    - {key: military_details, type: text, required: true, show_if: {field: military_service, in: ["yes"]},
+       label: {ru: "Организация, звание, место службы", de: "Organisation, Rang, Ort", en: "Organisation, rank, place of posting"}}
+    - {key: arrival_date, type: date, required: true, section: {ru: "Поездка в Индию", de: "Reise nach Indien", en: "Trip to India"}, label: {ru: "Ожидаемая дата прибытия", de: "Erwartetes Ankunftsdatum", en: "Expected date of arrival"}}
+    - {key: port_arrival, type: text, required: true, label: {ru: "Аэропорт или порт прибытия (например, Delhi)", de: "Ankunftsflughafen oder -hafen (z. B. Delhi)", en: "Port of arrival (e.g. Delhi)"}}
+    - {key: port_exit, type: text, required: true, label: {ru: "Аэропорт или порт выезда", de: "Ausreiseflughafen oder -hafen", en: "Port of exit"}}
+    - {key: places_to_visit, type: textarea, required: true, label: {ru: "Какие города и места посетите", de: "Welche Orte Sie besuchen", en: "Places you will visit"}}
+    - {key: accommodation, type: textarea, required: false, label: {ru: "Забронирован отель или тур? Название и адрес", de: "Hotel oder Reise gebucht? Name und Adresse", en: "Hotel or tour booked? Name and address"}}
+    - {key: visited_before, type: select, choices: yes_no, required: true, label: {ru: "Были ли вы в Индии раньше?", de: "Waren Sie schon in Indien?", en: "Have you visited India before?"}}
+    - {key: visited_before_details, type: textarea, required: true, show_if: {field: visited_before, in: ["yes"]},
+       label: {ru: "Где останавливались, какие города, номер и тип последней визы, где и когда выдана", de: "Adresse, besuchte Städte, Nummer und Art des letzten Visums, Ort und Datum der Ausstellung", en: "Address, cities visited, last visa number and type, place and date of issue"}}
+    - {key: refused_before, type: select, choices: yes_no, required: true,
+       label: {ru: "Отказывали ли вам когда-либо в визе в Индию или в её продлении?", de: "Wurde Ihnen je ein indisches Visum oder eine Verlängerung verweigert?", en: "Has permission to visit or extend a stay in India ever been refused?"}}
+    - {key: refused_before_details, type: text, required: true, show_if: {field: refused_before, in: ["yes"]}, label: {ru: "Когда, кем, номер дела", de: "Wann, von wem, Aktenzeichen", en: "When, by whom, reference"}}
+    - {key: countries_visited, type: textarea, required: true, label: {ru: "Страны, где вы были за последние 10 лет", de: "Länder, die Sie in den letzten 10 Jahren besucht haben", en: "Countries visited in the last 10 years"}}
+    - {key: saarc_visited, type: select, choices: yes_no, required: true,
+       label: {ru: "Были ли вы за последние 3 года в странах SAARC (Афганистан, Бангладеш, Бутан, Мальдивы, Непал, Пакистан, Шри-Ланка)?", de: "Waren Sie in den letzten 3 Jahren in SAARC-Ländern (Afghanistan, Bangladesch, Bhutan, Malediven, Nepal, Pakistan, Sri Lanka)?", en: "Have you visited SAARC countries (Afghanistan, Bangladesh, Bhutan, Maldives, Nepal, Pakistan, Sri Lanka) in the last 3 years?"}}
+    - {key: saarc_details, type: text, required: true, show_if: {field: saarc_visited, in: ["yes"]}, label: {ru: "Страна, год, сколько раз", de: "Land, Jahr, Anzahl", en: "Country, year, number of visits"}}
+    - {key: ref_india, type: textarea, required: true, section: {ru: "Контакты для справки", de: "Referenzen", en: "References"},
+       label: {ru: "Контакт в Индии: имя, адрес, телефон (можно отель)", de: "Referenz in Indien: Name, Adresse, Telefon (Hotel möglich)", en: "Reference in India: name, address, phone (hotel is fine)"}}
+    - {key: ref_home, type: textarea, required: true, label: {ru: "Контакт в Германии (не родственник в поездке): имя, адрес, телефон", de: "Referenz in Deutschland (nicht mitreisend): Name, Adresse, Telefon", en: "Reference in Germany (not travelling with you): name, address, phone"}}
+    - {key: q_arrested, type: select, choices: yes_no, required: true, section: {ru: "Вопросы безопасности (как в официальной форме)", de: "Sicherheitsfragen (wie im offiziellen Formular)", en: "Security questions (as in the official form)"},
+       label: {ru: "Вас когда-либо арестовывали, преследовали или осуждали в какой-либо стране?", de: "Wurden Sie je in einem Land festgenommen, strafrechtlich verfolgt oder verurteilt?", en: "Have you ever been arrested, prosecuted or convicted by a court of law of any country?"}}
+    - {key: q_deported, type: select, choices: yes_no, required: true,
+       label: {ru: "Вам когда-либо отказывали во въезде в какую-либо страну или депортировали?", de: "Wurde Ihnen je die Einreise in ein Land verweigert oder wurden Sie abgeschoben?", en: "Have you ever been refused entry to or deported from any country?"}}
+    - {key: q_trafficking, type: select, choices: yes_no, required: true,
+       label: {ru: "Участвовали ли вы в торговле людьми, наркотиками, насилии над детьми или женщинами, экономических преступлениях или финансовом мошенничестве?", de: "Waren Sie an Menschen- oder Drogenhandel, Gewalt gegen Kinder oder Frauen, Wirtschaftsdelikten oder Finanzbetrug beteiligt?", en: "Have you ever been engaged in human trafficking, drug trafficking, child abuse, crimes against women, economic offences or financial fraud?"}}
+    - {key: q_terror, type: select, choices: yes_no, required: true,
+       label: {ru: "Участвовали ли вы в киберпреступлениях, терроризме, диверсиях, шпионаже, геноциде или политических убийствах?", de: "Waren Sie an Cyberkriminalität, Terrorismus, Sabotage, Spionage, Völkermord oder politischen Morden beteiligt?", en: "Have you ever been engaged in cyber crime, terrorist activities, sabotage, espionage, genocide or political killing?"}}
+    - {key: q_views, type: select, choices: yes_no, required: true,
+       label: {ru: "Высказывали ли вы публично взгляды, оправдывающие терроризм?", de: "Haben Sie je öffentlich Ansichten geäußert, die Terrorismus rechtfertigen?", en: "Have you ever expressed views that justify or glorify terrorist violence?"}}
+    - {key: q_asylum, type: select, choices: yes_no, required: true,
+       label: {ru: "Просили ли вы когда-либо убежища в какой-либо стране?", de: "Haben Sie je in einem Land Asyl beantragt?", en: "Have you sought asylum (political or otherwise) in any country?"}}
+    - {key: security_details, type: textarea, required: false,
+       label: {ru: "Если на какой-то вопрос ответили «Да», опишите подробности", de: "Falls Sie eine Frage mit „Ja“ beantwortet haben, Einzelheiten", en: "If you answered \"Yes\" to any question, give details"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными (PDF)", de: "Scan der Datenseite des Passes (PDF)", en: "Scan of the passport data page (PDF)"}}
+    - {kind: photo, required: true, label: {ru: "Фото: квадратное, белый фон, лицо анфас", de: "Foto: quadratisch, weißer Hintergrund, frontal", en: "Photo: square, white background, frontal"}}
+india_business:
+  fields:
+    - {use: india_evisa}
+    - {key: india_company, type: textarea, required: true, section: {ru: "Деловая поездка", de: "Geschäftsreise", en: "Business trip"},
+       label: {ru: "Индийская компания: название, адрес, телефон, сайт", de: "Indisches Unternehmen: Name, Adresse, Telefon, Website", en: "Indian company: name, address, phone, website"}}
+    - {key: own_company, type: textarea, required: true, label: {ru: "Ваша компания: название, адрес, телефон, сайт", de: "Ihr Unternehmen: Name, Adresse, Telefon, Website", en: "Your company: name, address, phone, website"}}
+    - {key: business_purpose, type: textarea, required: true, label: {ru: "Цель поездки (переговоры, монтаж оборудования, выставка и т. п.)", de: "Zweck (Verhandlungen, Montage, Messe usw.)", en: "Purpose (meetings, equipment installation, trade fair etc.)"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными (PDF)", de: "Scan der Datenseite des Passes (PDF)", en: "Scan of the passport data page (PDF)"}}
+    - {kind: photo, required: true, label: {ru: "Фото: квадратное, белый фон, лицо анфас", de: "Foto: quadratisch, weißer Hintergrund, frontal", en: "Photo: square, white background, frontal"}}
+    - {kind: business_card, required: true, label: {ru: "Визитная карточка", de: "Visitenkarte", en: "Business card"}}
+    - {kind: invitation, required: true, label: {ru: "Приглашение от индийской компании", de: "Einladung des indischen Unternehmens", en: "Invitation from the Indian company"}}
+
+# ---------- Вьетнам, e-виза. Поля по форме evisa.gov.vn ----------
+vietnam_evisa:
+  fields:
+    - {use: person}
+    - {key: religion, type: text, required: true, label: {ru: "Религия (или «нет»)", de: "Religion (oder „keine“)", en: "Religion (or \"none\")"}}
+    - {key: vn_other_passports_used, type: select, choices: yes_no, required: true,
+       label: {ru: "Въезжали ли вы во Вьетнам по другому паспорту?", de: "Sind Sie mit einem anderen Pass nach Vietnam eingereist?", en: "Have you ever used other passports to enter Viet Nam?"}}
+    - {key: vn_law_violation, type: select, choices: yes_no, required: true,
+       label: {ru: "Нарушали ли вы когда-либо законы Вьетнама?", de: "Haben Sie je gegen vietnamesische Gesetze verstoßen?", en: "Have you ever violated Vietnamese laws or regulations?"}}
+    - {use: passport}
+    - {use: contact}
+    - {use: emergency}
+    - {use: employment}
+    - {key: vn_purpose, type: select, required: true, section: {ru: "Поездка во Вьетнам", de: "Reise nach Vietnam", en: "Trip to Viet Nam"},
+       label: {ru: "Цель поездки", de: "Reisezweck", en: "Purpose of entry"},
+       choices: [{value: tourism, label: {ru: "Туризм", de: "Tourismus", en: "Tourism"}}, {value: visiting_relatives, label: {ru: "Навестить родственников", de: "Verwandtenbesuch", en: "Visiting relatives"}},
+                 {value: business, label: {ru: "Деловая поездка", de: "Geschäftlich", en: "Business"}}, {value: other, label: {ru: "Другое", de: "Sonstiges", en: "Other"}}]}
+    - {key: arrival_date, type: date, required: true, label: {ru: "Дата въезда", de: "Einreisedatum", en: "Intended date of entry"}}
+    - {key: departure_date, type: date, required: true, label: {ru: "Дата выезда", de: "Ausreisedatum", en: "Exit date"}}
+    - {key: entry_checkpoint, type: text, required: true, label: {ru: "Аэропорт или погранпункт въезда (например, Tan Son Nhat)", de: "Einreiseflughafen / Grenzübergang (z. B. Tan Son Nhat)", en: "Entry airport / checkpoint (e.g. Tan Son Nhat)"}}
+    - {key: exit_checkpoint, type: text, required: true, label: {ru: "Аэропорт или погранпункт выезда", de: "Ausreiseflughafen / Grenzübergang", en: "Exit airport / checkpoint"}}
+    - {key: accommodation, type: textarea, required: true, label: {ru: "Адрес во Вьетнаме: отель или адрес, провинция/город", de: "Adresse in Vietnam: Hotel oder Adresse, Provinz/Stadt", en: "Address in Viet Nam: hotel or address, province/city"}}
+    - {key: vn_visited_last_year, type: select, choices: yes_no, required: true, label: {ru: "Были ли вы во Вьетнаме за последний год?", de: "Waren Sie im letzten Jahr in Vietnam?", en: "Have you been to Viet Nam in the last year?"}}
+    - {key: vn_visited_details, type: text, required: true, show_if: {field: vn_visited_last_year, in: ["yes"]}, label: {ru: "Даты и цель", de: "Zeitraum und Zweck", en: "Dates and purpose"}}
+    - {key: vn_relatives, type: select, choices: yes_no, required: true, label: {ru: "Живут ли во Вьетнаме ваши родственники?", de: "Leben Verwandte von Ihnen in Vietnam?", en: "Do you have relatives currently residing in Viet Nam?"}}
+    - {key: vn_relatives_details, type: textarea, required: true, show_if: {field: vn_relatives, in: ["yes"]},
+       label: {ru: "Имя, дата рождения, гражданство, кем приходится, адрес", de: "Name, Geburtsdatum, Staatsangehörigkeit, Beziehung, Adresse", en: "Name, date of birth, nationality, relationship, address"}}
+    - {key: children_in_passport, type: select, choices: yes_no, required: true, label: {ru: "Вписаны ли в ваш паспорт дети до 14 лет, которые едут с вами?", de: "Reisen Kinder unter 14 mit, die in Ihrem Pass eingetragen sind?", en: "Are children under 14 included in your passport travelling with you?"}}
+    - {key: children_details, type: textarea, required: true, show_if: {field: children_in_passport, in: ["yes"]}, label: {ru: "Имя, пол, дата рождения каждого ребёнка", de: "Name, Geschlecht, Geburtsdatum jedes Kindes", en: "Name, sex, date of birth of each child"}}
+    - {key: trip_budget_usd, type: number, required: false, section: {ru: "Расходы", de: "Kosten", en: "Expenses"}, label: {ru: "Примерный бюджет поездки, USD", de: "Ungefähres Reisebudget, USD", en: "Intended expenses, USD"}}
+    - {key: has_insurance, type: select, choices: yes_no, required: true, label: {ru: "Есть ли у вас туристическая страховка?", de: "Haben Sie eine Reiseversicherung?", en: "Do you have travel insurance?"}}
+    - {key: expenses_by, type: select, required: true, label: {ru: "Кто оплачивает поездку", de: "Wer trägt die Reisekosten", en: "Who covers the trip expenses"},
+       choices: [{value: self, label: {ru: "Я сам(а)", de: "Ich selbst", en: "Myself"}}, {value: organization, label: {ru: "Организация или фирма", de: "Organisation oder Firma", en: "An agency or organisation"}}]}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Фото 4×6, анфас, без очков, белый фон", de: "Foto 4×6, frontal, ohne Brille, weißer Hintergrund", en: "Photo 4×6, frontal, no glasses, white background"}}

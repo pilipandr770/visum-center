@@ -11,7 +11,7 @@ from datetime import date, timedelta
 import yaml
 
 from . import config, files
-from .catalog import loc
+from .catalog import active, loc
 from .models import CHAT_KIND, DELIVERABLE_KIND, Case
 
 FIELDS = ("app_ref", "fee_paid", "submitted_on", "decision_on", "followup_on", "appt_at", "appt_place")
@@ -52,7 +52,7 @@ def fmt_value(f: dict, value: str) -> str:
 def portal_fields(svc: dict, answers: dict) -> list[dict]:
     """Поля анкеты в порядке услуги: подпись по-русски, значение для копирования (даты ДД.ММ.ГГГГ, выбор — по-английски)."""
     return [{"key": f["key"], "label": loc(f["label"], "ru"), "value": fmt_value(f, str(answers.get(f["key"], "") or ""))}
-            for f in svc["fields"]]
+            for f in svc["fields"] if active(f, answers)]
 
 
 def state(case: Case) -> dict:

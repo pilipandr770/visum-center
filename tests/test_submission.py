@@ -103,3 +103,33 @@ def test_drafts_and_clients_visible_to_staff(make_session):
     page = admin.c.get(f"/admin/clients?q={email}").text
     assert email in page and "Китай" in page
     assert s.c.get("/admin/clients").status_code == 404
+
+
+def test_official_forms_conditions():
+    from app import catalog
+    esta = CATALOG["us-esta"]
+    keys = [f["key"] for f in esta["fields"]]
+    assert {"father_name", "mother_name", "emergency_name", "q_countries", "social_media"} <= set(keys)
+    base = {f["key"]: ("no" if f["type"] == "select" else "x") for f in esta["fields"] if f.get("required")}
+    base.update(other_names="no", other_citizenship="no", other_passports="no", occupation="retired", transit="no",
+                q_refused="no", q_countries="no", sex="m", birth_date="1990-01-01", passport_issue_date="2020-01-01",
+                passport_expiry_date="2030-01-01", arrival_date="2027-01-01")
+    for f in esta["fields"]:
+        if f["type"] == "select" and f["key"] not in base:
+            base[f["key"]] = "no"
+    clean, errors = catalog.validate_answers(esta, base, "ru")
+    assert not errors, errors
+    assert "employer_name" not in clean and "q_countries_details" not in clean  # скрытые поля не нужны
+    assert catalog.progress(esta, clean, [])["missing_fields"] == []
+    clean2, errors2 = catalog.validate_answers(esta, {**base, "q_countries": "yes", "q_countries_details": ""}, "ru")
+    assert errors2 == {"q_countries_details": "required"}
+    assert "business_card" in [d["kind"] for d in CATALOG["in-e-business"]["documents"]]
+    assert any(f.get("section") for f in CATALOG["vn-evisa-single"]["fields"])
+
+
+def test_form_page_sections_and_conditions(make_session):
+    s = make_session()
+    s.register(f"f-{uuid.uuid4().hex[:8]}@example.com")
+    r = s.post_form("/order/us-esta", {"option": "standard", "travelers": "1"}, token_from="/order/us-esta")
+    html = s.c.get(r.headers["location"]).text
+    assert 'class="form-section"' in html and 'data-show-field="q_countries"' in html

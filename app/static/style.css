@@ -464,3 +464,10 @@ img { max-width: 100%; height: auto; }
   .copy-row { grid-template-columns: 1fr auto; }
   .copy-label { grid-column: 1 / -1; }
 }
+
+/* разделы длинной анкеты */
+.form-section { margin: 22px 0 4px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 1.05rem; }
+.form > .form-section:first-of-type { margin-top: 4px; padding-top: 0; border-top: 0; }
+.form-intro { margin: 0 0 6px; color: var(--muted-strong); font-size: .92rem; }
+.form label[hidden] { display: none; }
+.kv .kv-section { grid-column: 1 / -1; margin-top: 10px; font-weight: 600; color: var(--text); }

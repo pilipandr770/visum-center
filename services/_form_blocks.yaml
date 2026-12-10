@@ -1,0 +1,92 @@
+# Общие блоки анкет по официальным формам (ESTA, e-визы Индии, Вьетнама и др.).
+# Подключаются в _forms.yaml или services/*.yaml строкой {use: имя_блока}. Ключи полей — общие для всех стран,
+# поэтому ответы, ИИ-заполнение из паспорта и экран «Подача» работают одинаково.
+# show_if: поле показывается и требуется, только если другое поле выше имеет одно из значений.
+person:
+  fields:
+    - {key: last_name_latin, type: text, required: true, section: {ru: "Личные данные", de: "Persönliche Angaben", en: "Personal details"},
+       label: {ru: "Фамилия (латиницей, как в паспорте)", de: "Nachname (lateinisch, wie im Pass)", en: "Surname (Latin letters, as in passport)"}}
+    - {key: first_name_latin, type: text, required: true, label: {ru: "Имя (латиницей, как в паспорте)", de: "Vorname(n) (lateinisch, wie im Pass)", en: "Given name(s) (Latin letters, as in passport)"}}
+    - {key: other_names, type: select, choices: yes_no, required: true,
+       label: {ru: "Были ли у вас другие фамилии или имена (девичья фамилия, прежнее имя)?", de: "Hatten Sie andere Namen (Geburtsname, früherer Name)?", en: "Have you had any other names (maiden name, former name)?"}}
+    - {key: other_names_list, type: textarea, required: true, show_if: {field: other_names, in: ["yes"]},
+       label: {ru: "Другие фамилии и имена", de: "Andere Namen", en: "Other names"}}
+    - {key: sex, type: select, required: true, label: {ru: "Пол", de: "Geschlecht", en: "Sex"},
+       choices: [{value: m, label: {ru: "Мужской", de: "Männlich", en: "Male"}}, {value: f, label: {ru: "Женский", de: "Weiblich", en: "Female"}}]}
+    - {key: birth_date, type: date, required: true, label: {ru: "Дата рождения", de: "Geburtsdatum", en: "Date of birth"}}
+    - {key: birth_place, type: text, required: true, label: {ru: "Город рождения", de: "Geburtsort", en: "City of birth"}}
+    - {key: birth_country, type: text, required: true, label: {ru: "Страна рождения", de: "Geburtsland", en: "Country of birth"}}
+    - {key: citizenship, type: text, required: true, label: {ru: "Гражданство по паспорту", de: "Staatsangehörigkeit laut Pass", en: "Citizenship as in passport"}}
+    - {key: other_citizenship, type: select, choices: yes_no, required: true,
+       label: {ru: "Есть или было ли другое гражданство?", de: "Haben oder hatten Sie eine weitere Staatsangehörigkeit?", en: "Do you have or have you had any other citizenship?"}}
+    - {key: other_citizenship_details, type: textarea, required: true, show_if: {field: other_citizenship, in: ["yes"]},
+       label: {ru: "Какое гражданство, с какого года, как получено (по рождению, от родителей, натурализация)", de: "Welche, seit wann, wie erworben (Geburt, Eltern, Einbürgerung)", en: "Which, since when, how acquired (birth, parents, naturalisation)"}}
+    - {key: national_id, type: text, required: false, sensitive: true,
+       label: {ru: "Номер удостоверения личности (Personalausweis), если есть", de: "Personalausweisnummer, falls vorhanden", en: "National ID card number, if any"}}
+passport:
+  fields:
+    - {key: passport_number, type: text, required: true, sensitive: true, section: {ru: "Паспорт", de: "Reisepass", en: "Passport"},
+       label: {ru: "Номер паспорта", de: "Passnummer", en: "Passport number"}}
+    - {key: passport_issue_date, type: date, required: true, label: {ru: "Дата выдачи", de: "Ausstellungsdatum", en: "Date of issue"}}
+    - {key: passport_expiry_date, type: date, required: true, label: {ru: "Действителен до", de: "Gültig bis", en: "Valid until"}}
+    - {key: passport_authority, type: text, required: true, label: {ru: "Кем выдан (орган или город выдачи)", de: "Ausstellende Behörde / Ort", en: "Issuing authority / place of issue"}}
+    - {key: other_passports, type: select, choices: yes_no, required: true,
+       label: {ru: "Есть ли другие действующие паспорта или ID-карты других стран?", de: "Haben Sie weitere gültige Pässe oder Ausweise anderer Staaten?", en: "Do you hold other valid passports or ID cards of other countries?"}}
+    - {key: other_passports_details, type: textarea, required: true, show_if: {field: other_passports, in: ["yes"]},
+       label: {ru: "Страна, номер, срок действия", de: "Staat, Nummer, gültig bis", en: "Country, number, expiry"}}
+contact:
+  fields:
+    - {key: phone, type: text, required: true, section: {ru: "Контакты и адрес", de: "Kontakt und Adresse", en: "Contact and address"},
+       label: {ru: "Мобильный телефон с кодом страны", de: "Mobiltelefon mit Ländervorwahl", en: "Mobile phone with country code"}}
+    - {key: home_address, type: textarea, required: true, label: {ru: "Адрес проживания (улица, дом, индекс, город, страна)", de: "Wohnanschrift (Straße, Nr., PLZ, Ort, Land)", en: "Home address (street, no., postcode, city, country)"}}
+parents:
+  fields:
+    - {key: father_name, type: text, required: true, section: {ru: "Родители", de: "Eltern", en: "Parents"},
+       intro: {ru: "Если кого-то из родителей вы не знаете, напишите UNKNOWN.", de: "Wenn Sie einen Elternteil nicht kennen, schreiben Sie UNKNOWN.", en: "If you do not know a parent, write UNKNOWN."},
+       label: {ru: "Отец: имя и фамилия латиницей", de: "Vater: Vor- und Nachname", en: "Father: first and last name"}}
+    - {key: mother_name, type: text, required: true, label: {ru: "Мать: имя и фамилия латиницей (девичья фамилия)", de: "Mutter: Vor- und Nachname (Geburtsname)", en: "Mother: first and last name (maiden name)"}}
+parents_details:
+  fields:
+    - {key: father_nationality, type: text, required: true, label: {ru: "Гражданство отца (и прежнее, если было)", de: "Staatsangehörigkeit des Vaters (und frühere)", en: "Father's nationality (and previous, if any)"}}
+    - {key: father_birth_place, type: text, required: true, label: {ru: "Место рождения отца (город, страна)", de: "Geburtsort des Vaters (Ort, Land)", en: "Father's place of birth (city, country)"}}
+    - {key: mother_nationality, type: text, required: true, label: {ru: "Гражданство матери (и прежнее, если было)", de: "Staatsangehörigkeit der Mutter (und frühere)", en: "Mother's nationality (and previous, if any)"}}
+    - {key: mother_birth_place, type: text, required: true, label: {ru: "Место рождения матери (город, страна)", de: "Geburtsort der Mutter (Ort, Land)", en: "Mother's place of birth (city, country)"}}
+marital:
+  fields:
+    - {key: marital_status, type: select, required: true, label: {ru: "Семейное положение", de: "Familienstand", en: "Marital status"},
+       choices: [{value: single, label: {ru: "Не в браке", de: "Ledig", en: "Single"}}, {value: married, label: {ru: "В браке", de: "Verheiratet", en: "Married"}},
+                 {value: divorced, label: {ru: "В разводе", de: "Geschieden", en: "Divorced"}}, {value: widowed, label: {ru: "Вдова / вдовец", de: "Verwitwet", en: "Widowed"}}]}
+    - {key: spouse_name, type: text, required: true, show_if: {field: marital_status, in: [married]}, label: {ru: "Супруг(а): имя и фамилия", de: "Ehepartner: Vor- und Nachname", en: "Spouse: first and last name"}}
+    - {key: spouse_nationality, type: text, required: true, show_if: {field: marital_status, in: [married]}, label: {ru: "Гражданство супруга(и)", de: "Staatsangehörigkeit des Ehepartners", en: "Spouse's nationality"}}
+    - {key: spouse_birth_place, type: text, required: true, show_if: {field: marital_status, in: [married]}, label: {ru: "Место рождения супруга(и) (город, страна)", de: "Geburtsort des Ehepartners (Ort, Land)", en: "Spouse's place of birth (city, country)"}}
+employment:
+  fields:
+    - {key: occupation, type: select, required: true, section: {ru: "Работа или учёба", de: "Beruf oder Ausbildung", en: "Work or studies"},
+       label: {ru: "Занятость", de: "Tätigkeit", en: "Occupation"},
+       choices: [{value: employed, label: {ru: "Работаю по найму", de: "Angestellt", en: "Employed"}}, {value: self_employed, label: {ru: "Свой бизнес / фриланс", de: "Selbstständig", en: "Self-employed"}},
+                 {value: student, label: {ru: "Учусь", de: "In Ausbildung / Studium", en: "Student"}}, {value: retired, label: {ru: "На пенсии", de: "Rentner(in)", en: "Retired"}},
+                 {value: homemaker, label: {ru: "Домохозяйка / домохозяин", de: "Hausfrau / Hausmann", en: "Homemaker"}}, {value: unemployed, label: {ru: "Не работаю", de: "Ohne Beschäftigung", en: "Unemployed"}}]}
+    - {key: job_title, type: text, required: true, show_if: {field: occupation, in: [employed, self_employed, student]},
+       label: {ru: "Должность или профессия (для учёбы — специальность)", de: "Position oder Beruf (bei Studium: Fach)", en: "Job title or profession (for studies: subject)"}}
+    - {key: employer_name, type: text, required: true, show_if: {field: occupation, in: [employed, self_employed, student]},
+       label: {ru: "Название работодателя, фирмы или учебного заведения", de: "Arbeitgeber, Firma oder Hochschule/Schule", en: "Employer, company or school"}}
+    - {key: employer_address, type: textarea, required: true, show_if: {field: occupation, in: [employed, self_employed, student]},
+       label: {ru: "Адрес работы или учёбы", de: "Adresse des Arbeitgebers / der Schule", en: "Address of employer / school"}}
+    - {key: employer_phone, type: text, required: false, show_if: {field: occupation, in: [employed, self_employed, student]},
+       label: {ru: "Телефон работы или учёбы", de: "Telefon des Arbeitgebers / der Schule", en: "Phone of employer / school"}}
+    - {key: previous_occupation, type: text, required: false, show_if: {field: occupation, in: [retired, homemaker, unemployed]},
+       label: {ru: "Последняя работа (должность и работодатель), если была", de: "Letzte Tätigkeit (Position und Arbeitgeber), falls vorhanden", en: "Last job (title and employer), if any"}}
+emergency:
+  fields:
+    - {key: emergency_name, type: text, required: true, section: {ru: "Контакт на случай ЧП", de: "Notfallkontakt", en: "Emergency contact"},
+       label: {ru: "Имя и фамилия", de: "Vor- und Nachname", en: "First and last name"}}
+    - {key: emergency_relation, type: text, required: true, label: {ru: "Кем вам приходится", de: "Beziehung zu Ihnen", en: "Relationship to you"}}
+    - {key: emergency_phone, type: text, required: true, label: {ru: "Телефон с кодом страны", de: "Telefon mit Vorwahl", en: "Phone with country code"}}
+    - {key: emergency_email, type: text, required: false, label: {ru: "E-mail", de: "E-Mail", en: "Email"}}
+    - {key: emergency_address, type: textarea, required: false, label: {ru: "Адрес", de: "Adresse", en: "Address"}}
+trip_dates:
+  fields:
+    - {key: arrival_date, type: date, required: true, section: {ru: "Поездка", de: "Reise", en: "Trip"}, label: {ru: "Дата въезда", de: "Einreisedatum", en: "Entry date"}}
+    - {key: departure_date, type: date, required: true, label: {ru: "Дата выезда", de: "Ausreisedatum", en: "Exit date"}}
+    - {key: accommodation, type: textarea, required: true, label: {ru: "Где остановитесь: отель или адрес, город", de: "Unterkunft: Hotel oder Adresse, Ort", en: "Accommodation: hotel or address, city"}}
+    - {key: flight_number, type: text, required: false, label: {ru: "Рейс прилёта (если уже известен)", de: "Ankunftsflug (falls bekannt)", en: "Arrival flight (if known)"}}

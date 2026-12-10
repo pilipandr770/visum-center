@@ -28,8 +28,9 @@
     <section class="card">
       <h2>{{ t('adm_answers') }}</h2>
       <dl class="kv">
-        {% for f in svc.fields %}
+        {% for f in svc.fields if active(f, case.answers or {}) %}
         {% set v = (case.answers or {}).get(f.key, '') %}
+        {% if f.section %}<dt class="kv-section">{{ loc(f.section) }}</dt><dd></dd>{% endif %}
         <dt>{{ loc(f.label) }}{% if f.required %} <em class="req">*</em>{% endif %}</dt>
         <dd>
           {% if f.type == 'select' and v %}

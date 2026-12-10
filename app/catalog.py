@@ -18,6 +18,37 @@ def loc(value, lang: str):
     return value
 
 
+YES_NO = [{"value": "no", "label": {"ru": "Нет", "de": "Nein", "en": "No"}},
+          {"value": "yes", "label": {"ru": "Да", "de": "Ja", "en": "Yes"}}]
+
+
+def active(f: dict, answers: dict) -> bool:
+    """Поле с show_if показывается и требуется, только если другое поле имеет одно из значений."""
+    cond = f.get("show_if")
+    if not cond:
+        return True
+    return str(answers.get(cond["field"], "") or "") in [str(v) for v in cond["in"]]
+
+
+def expand_fields(fields: list, forms: dict, path, depth: int = 0) -> list[dict]:
+    """Развернуть {use: блок} — общие блоки анкеты из _forms.yaml; choices: yes_no — «Да/Нет»."""
+    out: list[dict] = []
+    for f in fields:
+        if "use" in f:
+            if depth > 5 or f["use"] not in forms:
+                raise ValueError(f"{path}: нет блока анкеты {f['use']}")
+            block = expand_fields(forms[f["use"]]["fields"], forms, path, depth + 1)
+            if f.get("section") and block:
+                block = [dict(block[0], section=f["section"])] + block[1:]
+            out += block
+            continue
+        f = dict(f)
+        if f.get("choices") == "yes_no":
+            f["choices"] = YES_NO
+        out.append(f)
+    return out
+
+
 def _validate(svc: dict, path) -> None:
     for key in ("key", "title", "summary", "fields", "documents"):
         if key not in svc:
@@ -31,6 +62,8 @@ def _validate(svc: dict, path) -> None:
         seen.add(f["key"])
         if f["type"] == "select" and not f.get("choices"):
             raise ValueError(f"{path}: у select {f['key']} нет choices")
+        if f.get("show_if") and f["show_if"]["field"] not in seen:
+            raise ValueError(f"{path}: show_if поля {f['key']} ссылается на {f['show_if']['field']}, которого нет выше")
 
 
 def _load_yaml(name: str):
@@ -59,11 +92,14 @@ DEFAULT_STEPS = {
 def load_catalog() -> tuple[dict[str, dict], list[dict], list[dict]]:
     """Вернуть (все заказываемые услуги по ключу, страны с продуктами, группы консульских услуг)."""
     catalog: dict[str, dict] = {}
-    forms = _load_yaml("_forms.yaml") or {}
+    forms = {**(_load_yaml("_form_blocks.yaml") or {}), **(_load_yaml("_forms.yaml") or {})}
+    for name, form in forms.items():
+        form["fields"] = expand_fields(form.get("fields", []), forms, f"_forms.yaml:{name}")
     for path in sorted(config.SERVICES_DIR.glob("*.yaml")):
         if path.name.startswith("_"):
             continue
         svc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        svc["fields"] = expand_fields(svc["fields"], forms, path)
         if svc.get("include_form"):
             # общий блок полей (например, цифры финплана) дописывается в конец анкеты
             svc["fields"] = list(svc["fields"]) + list(forms[svc["include_form"]]["fields"])
@@ -230,6 +266,8 @@ def validate_answers(svc: dict, raw: dict[str, str], lang: str) -> tuple[dict, d
     errors: dict[str, str] = {}
     for f in svc["fields"]:
         key = f["key"]
+        if not active(f, {**raw, **cleaned}):
+            continue  # скрытое условное поле: ответ не нужен и не сохраняется
         value = (raw.get(key) or "").strip()
         max_len = 2000 if f["type"] == "textarea" else 300
         if len(value) > max_len:
@@ -260,7 +298,7 @@ def validate_answers(svc: dict, raw: dict[str, str], lang: str) -> tuple[dict, d
 
 def progress(svc: dict, answers: dict, documents) -> dict:
     """Готовность дела: обязательные поля и документы."""
-    req_fields = [f["key"] for f in svc["fields"] if f.get("required")]
+    req_fields = [f["key"] for f in svc["fields"] if f.get("required") and active(f, answers)]
     req_docs = [d["kind"] for d in svc["documents"] if d.get("required")]
     uploaded = {d.kind for d in documents}
     missing_fields = [k for k in req_fields if not answers.get(k)]

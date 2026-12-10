@@ -44,7 +44,9 @@
       <form method="post" action="/cases/{{ case.id }}/answers" class="form">
         <input type="hidden" name="csrf_token" value="{{ csrf }}">
         {% for f in svc.fields %}
-        <label>
+        {% if f.section %}<h3 class="form-section">{{ loc(f.section) }}</h3>{% endif %}
+        {% if f.intro %}<p class="form-intro">{{ loc(f.intro) }}</p>{% endif %}
+        <label{% if f.show_if %} data-show-field="{{ f.show_if.field }}" data-show-in="{{ f.show_if['in']|join('|') }}"{% endif %}>
           {{ loc(f.label) }}{% if f.required %} <em class="req">*</em>{% endif %}
           {% set val = values.get(f.key, '') %}
           {% if f.type == 'select' %}

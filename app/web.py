@@ -61,6 +61,7 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
         "csrf": security.csrf_token(request.session),
         "t": lambda key: i18n.translate(lang, key),
         "loc": lambda value: catalog.loc(value, lang),
+        "active": catalog.active,
         "office": config.OFFICE,
         "flash": request.session.pop("flash", None),
         "now_year": datetime.now().year,

@@ -12,7 +12,7 @@ countries:
         title: {ru: "ESTA для туристических и деловых поездок", de: "ESTA für Urlaubs- und Geschäftsreisen", en: "ESTA for holiday and business trips"}
         details: {ru: "Действие 2 года · многократный въезд · до 90 дней за визит", de: "Gültig 2 Jahre · mehrfache Einreise · bis 90 Tage pro Aufenthalt", en: "Valid 2 years · multiple entry · up to 90 days per stay"}
         options: [{key: standard, days: 3, price: 79}, {key: express, days: 1, price: 89}]
-        form: travel_basic
+        form: esta
   - key: uk
     flag: "🇬🇧"
     name: {ru: Великобритания, de: Großbritannien, en: United Kingdom}
@@ -32,19 +32,19 @@ countries:
         title: {ru: "Туристическая e-виза на 30 дней", de: "E-Touristenvisum 30 Tage", en: "30-day e-tourist visa"}
         details: {ru: "30 дней с первого въезда · многократный въезд · подача за 120–4 дня до въезда", de: "30 Tage ab Ersteinreise · mehrfache Einreise · Antrag 120 bis 4 Tage vor Einreise", en: "30 days from first entry · multiple entry · apply 120 to 4 days before entry"}
         options: [{key: standard, days: 7, price: 99}, {key: express, days: 3, price: 139}]
-        form: travel_basic
+        form: india_evisa
       - code: IN-E-TOURIST-1Y
         kind: evisa
         title: {ru: "Туристическая e-виза на 1 год", de: "E-Touristenvisum 1 Jahr", en: "1-year e-tourist visa"}
         details: {ru: "Действие 1 год · многократный въезд", de: "Gültig 1 Jahr · mehrfache Einreise", en: "Valid 1 year · multiple entry"}
         options: [{key: standard, days: 7, price: 119}, {key: express, days: 3, price: 149}]
-        form: travel_basic
+        form: india_evisa
       - code: IN-E-BUSINESS
         kind: evisa
         title: {ru: "Деловая e-виза", de: "E-Geschäftsvisum", en: "E-business visa"}
         details: {ru: "Для деловых поездок, нужна визитка и приглашение", de: "Für Geschäftsreisen, Visitenkarte und Einladung nötig", en: "For business trips, business card and invitation required"}
         price_on_request: true
-        form: travel_basic
+        form: india_business
   - key: russia
     flag: "🇷🇺"
     name: {ru: Россия, de: Russland, en: Russia}
@@ -90,13 +90,13 @@ countries:
         title: {ru: "E-виза, однократный въезд", de: "E-Visum, einmalige Einreise", en: "E-visa, single entry"}
         details: {ru: "До 90 дней · однократный въезд", de: "Bis 90 Tage · einmalige Einreise", en: "Up to 90 days · single entry"}
         options: [{key: standard, days: 10, price: 79}, {key: express, days: 7, price: 99}]
-        form: travel_basic
+        form: vietnam_evisa
       - code: VN-EVISA-MULTI
         kind: evisa
         title: {ru: "E-виза, многократный въезд", de: "E-Visum, mehrfache Einreise", en: "E-visa, multiple entry"}
         details: {ru: "До 90 дней · многократный въезд · туризм или бизнес", de: "Bis 90 Tage · mehrfache Einreise · Tourismus oder Geschäft", en: "Up to 90 days · multiple entry · tourism or business"}
         options: [{key: standard, days: 10, price: 109}]
-        form: travel_basic
+        form: vietnam_evisa
   - key: thailand
     flag: "🇹🇭"
     name: {ru: Таиланд, de: Thailand, en: Thailand}

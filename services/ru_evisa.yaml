@@ -11,58 +11,32 @@ summary:
 notes_internal: >
   Источник полей — лист "Поля анкеты" (МИД РФ: только фото и скан паспорта; срок 16 дней — сторонний источник).
   Проверить на evisa.kdmid.ru: список допустимых гражданств, точные поля, параметры фото, сбор.
+  10.12.2026: анкета расширена общими блоками (личные данные, паспорт, контакты, работа) — сверить с живой формой портала.
 fields:
-  - key: last_name_latin
-    type: text
-    required: true
-    label: {ru: "Фамилия (латиницей, как в паспорте)", de: "Nachname (lateinisch, wie im Pass)", en: "Surname (Latin letters, as in passport)"}
-  - key: first_name_latin
-    type: text
-    required: true
-    label: {ru: "Имя (латиницей, как в паспорте)", de: "Vorname (lateinisch, wie im Pass)", en: "First name (Latin letters, as in passport)"}
+  - {use: person}
   - key: name_cyrillic
     type: text
     required: false
     label: {ru: "ФИО кириллицей (если есть в других документах)", de: "Name in kyrillischer Schrift (falls in anderen Dokumenten vorhanden)", en: "Name in Cyrillic (if used in other documents)"}
-    help: {ru: "Нужно, чтобы сверить написание имени в разных документах.", de: "Zum Abgleich der Schreibweise in verschiedenen Dokumenten.", en: "To match the spelling across different documents."}
-  - key: birth_date
-    type: date
+  - key: ru_citizenship_ever
+    type: select
+    choices: yes_no
     required: true
-    label: {ru: "Дата рождения", de: "Geburtsdatum", en: "Date of birth"}
-  - key: birth_place
-    type: text
-    required: true
-    label: {ru: "Место рождения (город, страна)", de: "Geburtsort (Stadt, Land)", en: "Place of birth (city, country)"}
-  - key: citizenship
-    type: text
-    required: true
-    label: {ru: "Гражданство по паспорту", de: "Staatsangehörigkeit laut Pass", en: "Citizenship as in passport"}
-  - key: other_citizenship
+    label: {ru: "Было ли у вас когда-либо гражданство России или СССР?", de: "Hatten Sie je die russische oder sowjetische Staatsangehörigkeit?", en: "Have you ever held Russian or USSR citizenship?"}
+    help: {ru: "Гражданам России электронная виза не выдаётся — сотрудник уточнит порядок.", de: "Russische Staatsangehörige erhalten kein E-Visum — wir klären das persönlich.", en: "Russian citizens cannot get an e-visa — we will clarify this with you personally."}
+  - {use: passport}
+  - {use: contact}
+  - {use: employment}
+  - key: ru_purpose
     type: select
     required: true
-    label: {ru: "Есть ли другое гражданство", de: "Weitere Staatsangehörigkeit", en: "Other citizenship"}
-    help: {ru: "Если есть российское гражданство, правила въезда другие — сотрудник уточнит порядок.", de: "Bei russischer Staatsangehörigkeit gelten andere Einreiseregeln — wir klären das persönlich.", en: "Different entry rules apply to Russian citizens — we will clarify this with you personally."}
+    section: {ru: "Поездка в Россию", de: "Reise nach Russland", en: "Trip to Russia"}
+    label: {ru: "Цель поездки", de: "Reisezweck", en: "Purpose of the trip"}
     choices:
-      - {value: "no", label: {ru: "Нет", de: "Nein", en: "No"}}
-      - {value: "russian", label: {ru: "Да, российское", de: "Ja, russische", en: "Yes, Russian"}}
-      - {value: "other", label: {ru: "Да, другое", de: "Ja, andere", en: "Yes, other"}}
-  - key: passport_number
-    type: text
-    required: true
-    sensitive: true
-    label: {ru: "Номер паспорта", de: "Passnummer", en: "Passport number"}
-  - key: passport_issue_date
-    type: date
-    required: true
-    label: {ru: "Дата выдачи паспорта", de: "Ausstellungsdatum des Passes", en: "Passport issue date"}
-  - key: passport_expiry_date
-    type: date
-    required: true
-    label: {ru: "Паспорт действителен до", de: "Pass gültig bis", en: "Passport valid until"}
-  - key: phone
-    type: text
-    required: true
-    label: {ru: "Телефон", de: "Telefon", en: "Phone"}
+      - {value: tourism, label: {ru: "Туризм", de: "Tourismus", en: "Tourism"}}
+      - {value: guest, label: {ru: "Гостевая (к родственникам, друзьям)", de: "Privatbesuch (Verwandte, Freunde)", en: "Guest visit (relatives, friends)"}}
+      - {value: business, label: {ru: "Деловая", de: "Geschäftlich", en: "Business"}}
+      - {value: humanitarian, label: {ru: "Гуманитарная (культура, спорт, наука)", de: "Humanitär (Kultur, Sport, Wissenschaft)", en: "Humanitarian (culture, sport, science)"}}
   - key: arrival_date
     type: date
     required: true
@@ -77,8 +51,28 @@ fields:
     label: {ru: "Пункт въезда (аэропорт или пограничный пункт)", de: "Einreisepunkt (Flughafen oder Grenzübergang)", en: "Entry point (airport or border crossing)"}
   - key: accommodation
     type: textarea
+    required: true
+    label: {ru: "Где остановитесь: город, отель или адрес", de: "Unterkunft: Stadt, Hotel oder Adresse", en: "Accommodation: city, hotel or address"}
+  - key: host_details
+    type: textarea
+    required: true
+    show_if: {field: ru_purpose, in: [guest, business, humanitarian]}
+    label: {ru: "Кто принимает: имя или организация, адрес, телефон", de: "Gastgeber: Name oder Organisation, Adresse, Telefon", en: "Host: name or organisation, address, phone"}
+  - key: visited_before
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Были ли вы в России раньше?", de: "Waren Sie schon in Russland?", en: "Have you been to Russia before?"}
+  - key: visited_before_details
+    type: text
+    required: true
+    show_if: {field: visited_before, in: ["yes"]}
+    label: {ru: "Когда был последний въезд и по какой визе", de: "Letzte Einreise und mit welchem Visum", en: "Last entry and with which visa"}
+  - key: insurance_policy
+    type: text
     required: false
-    label: {ru: "Где остановитесь (адрес или отель)", de: "Unterkunft (Adresse oder Hotel)", en: "Accommodation (address or hotel)"}
+    label: {ru: "Медицинская страховка на поездку: компания и номер полиса (если уже есть)", de: "Reisekrankenversicherung: Gesellschaft und Policennummer (falls vorhanden)", en: "Travel medical insurance: company and policy number (if you have one)"}
+    help: {ru: "Страховка, действующая в России, нужна для визы. Если её нет, поможем оформить.", de: "Eine in Russland gültige Versicherung ist für das Visum nötig. Wir helfen, falls Sie keine haben.", en: "Insurance valid in Russia is required for the visa. We can help if you have none."}
 documents:
   - kind: passport_scan
     required: true
