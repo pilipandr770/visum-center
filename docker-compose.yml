@@ -5,7 +5,8 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://visum:${POSTGRES_PASSWORD}@db:5432/visum
     volumes: [appdata:/data]
-    depends_on: [db]
+    depends_on:
+      db: {condition: service_healthy}
     restart: unless-stopped
   db:
     image: postgres:16
@@ -14,6 +15,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: visum
     volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U visum -d visum"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
   caddy:
     image: caddy:2
