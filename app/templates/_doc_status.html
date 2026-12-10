@@ -1,0 +1,9 @@
+{# Значки состояния файла: решение сотрудника и проверка ИИ. Переменная doc. #}
+{% if doc.review == 'accepted' %}<span class="badge badge-done">✓ {{ t('doc_accepted') }}</span>
+{% elif doc.review == 'rejected' %}<span class="badge badge-needs_info">{{ t('doc_rejected') }}</span>
+  <small class="err doc-why">{{ doc.review_note }}</small>
+{% elif doc.ai_status == 'pending' %}<span class="badge">{{ t('doc_ai_pending') }}</span>
+{% elif doc.ai_status == 'ok' %}<span class="badge badge-ai">{{ t('doc_ai_ok') }}</span>
+{% elif doc.ai_status == 'warn' %}<span class="badge badge-warn">{{ t('doc_ai_warn') }}</span>
+  <small class="doc-why">{{ doc.ai_note }}</small>
+{% endif %}

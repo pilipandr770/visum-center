@@ -1,13 +1,13 @@
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from . import catalog, chat, config, files, security
+from . import casechat, catalog, chat, config, docreview, files, security
 from .db import get_db
-from .models import DELIVERABLE_KIND, EDITABLE_STATUSES, Case, Document, Message, User
+from .models import CHAT_KIND, DELIVERABLE_KIND, EDITABLE_STATUSES, Case, Document, Message, User
 from .web import audit, csrf_guard, current_lang, flash, get_own_case, render, require_user
 
 router = APIRouter()
@@ -19,7 +19,7 @@ def cabinet(request: Request, user: User = Depends(require_user), db: Session = 
         return RedirectResponse("/admin", status_code=303)
     cases = sorted(user.cases, key=lambda c: c.created_at, reverse=True)
     return render(
-        request, "cabinet.html", user=user, cases=cases,
+        request, "cabinet.html", user=user, cases=cases, unread={c.id: casechat.unread_for_client(c) for c in cases},
         services=list(catalog.CATALOG.values()), services_by_key=catalog.CATALOG,
     )
 
@@ -39,24 +39,37 @@ def create_case(
     return RedirectResponse(f"/cases/{case.id}", status_code=303)
 
 
+def valid_documents(case: Case) -> list[Document]:
+    """Документы, которые засчитываются в готовность: без отклонённых сотрудником."""
+    return [d for d in case.documents if d.review != "rejected"]
+
+
 def _case_page(request: Request, user: User, case: Case, status_code: int = 200, errors: dict | None = None, values: dict | None = None):
     svc = catalog.get_service(case.service_key)
+    msgs = casechat.messages_after(case, 0, f"/cases/{case.id}")[-100:]
     return render(
         request, "case.html", user=user, status_code=status_code,
         case=case, svc=svc,
-        progress=catalog.progress(svc, case.answers or {}, case.documents),
+        progress=catalog.progress(svc, case.answers or {}, valid_documents(case)),
         editable=case.status in EDITABLE_STATUSES,
         errors=errors or {}, values=values if values is not None else (case.answers or {}),
-        messages=case.messages[-50:],
-        staff_notes=[n for n in case.notes if n.to_client],
+        messages=msgs, last_id=msgs[-1]["id"] if msgs else 0,
+        chat_files=[d for d in case.documents if d.kind == CHAT_KIND],
         opt=catalog.get_option(svc, case.option_key), option_label=catalog.option_label,
     )
+
+
+def _seen(db: Session, case: Case) -> None:
+    case.client_seen_at = datetime.now(timezone.utc)
+    db.commit()
 
 
 @router.get("/cases/{case_id}")
 def case_page(case_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
     case = get_own_case(db, user, case_id)
-    return _case_page(request, user, case)
+    page = _case_page(request, user, case)
+    _seen(db, case)
+    return page
 
 
 @router.post("/cases/{case_id}/answers", dependencies=[Depends(csrf_guard)])
@@ -86,7 +99,7 @@ def submit_case(case_id: str, request: Request, user: User = Depends(require_use
     case = get_own_case(db, user, case_id)
     svc = catalog.get_service(case.service_key)
     if case.status in EDITABLE_STATUSES:
-        if catalog.progress(svc, case.answers or {}, case.documents)["complete"]:
+        if catalog.progress(svc, case.answers or {}, valid_documents(case))["complete"]:
             previous = case.status
             case.status = "review"
             case.submitted_at = datetime.now(timezone.utc)
@@ -102,6 +115,7 @@ def submit_case(case_id: str, request: Request, user: User = Depends(require_use
 def upload_document(
     case_id: str,
     request: Request,
+    background: BackgroundTasks,
     kind: str = Form(""),
     file: UploadFile = File(...),
     user: User = Depends(require_user),
@@ -128,10 +142,14 @@ def upload_document(
     for old in [d for d in case.documents if d.kind == kind]:
         files.delete_file(case.id, old.stored_name)
         db.delete(old)
-    db.add(Document(case_id=case.id, kind=kind, original_name=(file.filename or "file")[:255], **meta))
+    doc = Document(case_id=case.id, kind=kind, original_name=(file.filename or "file")[:255], **meta)
+    doc.ai_status = "pending" if docreview.enabled() else ""
+    db.add(doc)
     if case.status == "draft":
         case.status = "collecting"
     db.commit()
+    if docreview.enabled():
+        background.add_task(docreview.review_document, case.id, doc.id, kind)
     audit(db, "document_uploaded", user_id=user.id, case_id=case.id)
     flash(request, "doc_uploaded")
     return RedirectResponse(f"/cases/{case.id}", status_code=303)
@@ -178,9 +196,18 @@ def delete_document(case_id: str, doc_id: str, request: Request, user: User = De
     return RedirectResponse(f"/cases/{case.id}", status_code=303)
 
 
+@router.get("/api/cases/{case_id}/chat")
+def case_chat_poll(case_id: str, after: int = 0, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Новые сообщения дела (ответы сотрудника, уведомления, итоги проверки документов)."""
+    case = get_own_case(db, user, case_id)
+    out = {"messages": casechat.messages_after(case, after, f"/cases/{case.id}"), "with_staff": case.chat_with_staff}
+    _seen(db, case)
+    return out
+
+
 @router.post("/api/cases/{case_id}/chat", dependencies=[Depends(csrf_guard)])
 async def case_chat(case_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
-    """Чат по делу. Контекст — только это дело; доступ — только владельцу."""
+    """Сообщение клиента в чат дела. Пока идёт разговор с сотрудником, ИИ не отвечает."""
     case = get_own_case(db, user, case_id)
     if not security.case_chat_limiter.allow(user.id):
         return JSONResponse({"error": "rate"}, status_code=429)
@@ -189,13 +216,70 @@ async def case_chat(case_id: str, request: Request, user: User = Depends(require
     except ValueError:
         return JSONResponse({"error": "bad request"}, status_code=400)
     text = str(payload.get("message", "")).strip() if isinstance(payload, dict) else ""
+    after = payload.get("after", 0) if isinstance(payload, dict) else 0
+    after = after if isinstance(after, int) else 0
     if not text or len(text) > 2000:
         return JSONResponse({"error": "bad request"}, status_code=400)
-    history = list(case.messages)
-    # отвечаем на языке сообщения клиента; без букв — на языке сайта
-    lang = chat.detect_lang(text) if any(c.isalpha() for c in text) else current_lang(request)
-    reply = chat.case_reply(case, text, history, lang)
-    db.add(Message(case_id=case.id, role="user", content=text))
-    db.add(Message(case_id=case.id, role="assistant", content=reply))
+    if not case.chat_with_staff:
+        history = casechat.history_for_bot(case)
+        # отвечаем на языке сообщения клиента; без букв — на языке сайта
+        lang = chat.detect_lang(text) if any(c.isalpha() for c in text) else current_lang(request)
+        reply = chat.case_reply(case, text, history, lang)
+        casechat.post(db, case, "user", text)
+        casechat.post(db, case, "assistant", reply)
+    else:
+        casechat.post(db, case, "user", text)
+    case.client_seen_at = datetime.now(timezone.utc)
     db.commit()
-    return {"reply": reply}
+    db.refresh(case)
+    return {"messages": casechat.messages_after(case, after, f"/cases/{case.id}"), "with_staff": case.chat_with_staff}
+
+
+@router.post("/api/cases/{case_id}/chat/handoff", dependencies=[Depends(csrf_guard)])
+def case_chat_handoff(case_id: str, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    case = get_own_case(db, user, case_id)
+    if not case.chat_with_staff:
+        case.chat_with_staff = True
+        casechat.notify(db, case, "handoff")
+        db.commit()
+        audit(db, "case_chat_handoff", user_id=user.id, case_id=case.id)
+    return {"ok": True}
+
+
+@router.post("/api/cases/{case_id}/chat/file", dependencies=[Depends(csrf_guard)])
+def case_chat_file(case_id: str, background: BackgroundTasks, kind: str = Form(""), file: UploadFile = File(...),
+                   user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Файл из чата сохраняется в деле. Тип выбирает клиент или определяет ИИ."""
+    case = get_own_case(db, user, case_id)
+    if case.status not in EDITABLE_STATUSES:
+        return JSONResponse({"error": "locked"}, status_code=409)
+    if not security.upload_limiter.allow(user.id):
+        return JSONResponse({"error": "rate"}, status_code=429)
+    svc = catalog.get_service(case.service_key)
+    kinds = {d["kind"] for d in svc["documents"]}
+    expected = kind if kind in kinds else None
+    data = file.file.read(config.MAX_UPLOAD_MB * 1024 * 1024 + 1)
+    try:
+        meta = files.save_encrypted(case.id, file.filename or "", data)
+    except files.UploadError as e:
+        return JSONResponse({"error": e.code}, status_code=400)
+    if expected:
+        for old in [d for d in case.documents if d.kind == expected]:
+            files.delete_file(case.id, old.stored_name)
+            db.delete(old)
+    name = (file.filename or "file")[:255]
+    doc = Document(case_id=case.id, kind=expected or CHAT_KIND, original_name=name, **meta)
+    doc.ai_status = "pending" if docreview.enabled() else ""
+    db.add(doc)
+    db.flush()
+    casechat.post(db, case, "user", "📎 " + name, doc_id=doc.id)
+    lang = casechat.client_lang(case)
+    if not docreview.enabled():
+        casechat.notify(db, case, "file_saved" if expected else "file_unsorted", doc=casechat.doc_label(svc, doc.kind, lang))
+    if case.status == "draft":
+        case.status = "collecting"
+    db.commit()
+    if docreview.enabled():
+        background.add_task(docreview.review_document, case.id, doc.id, expected)
+    audit(db, "document_uploaded", user_id=user.id, case_id=case.id, detail="chat")
+    return {"ok": True}

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, true, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, false, true, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 STATUSES = ["draft", "collecting", "review", "needs_info", "submitted", "done", "cancelled"]
@@ -75,6 +75,10 @@ class Case(Base):
     # Документ-сервис: черновик текста (Markdown) и его состояние: "" | generating | ready | failed
     draft: Mapped[str | None] = mapped_column(Text, nullable=True)
     draft_state: Mapped[str] = mapped_column(String(16), default="", server_default="")
+    # Чат дела: True — клиент общается с сотрудником, бот молчит. Отметки «прочитано» для значков новых сообщений.
+    chat_with_staff: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    client_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    staff_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
@@ -98,14 +102,19 @@ class Message(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), index=True)
-    role: Mapped[str] = mapped_column(String(10))  # user | assistant
+    # user — клиент, assistant — ИИ-помощник, staff — сотрудник, system — уведомление (статус, проверка документа)
+    role: Mapped[str] = mapped_column(String(10))
     content: Mapped[str] = mapped_column(Text)
+    author_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    doc_id: Mapped[str | None] = mapped_column(String(32), nullable=True)  # вложение: документ этого дела
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     case: Mapped[Case] = relationship(back_populates="messages")
+    author: Mapped[User | None] = relationship()
 
 
 DELIVERABLE_KIND = "deliverable"  # готовый результат от нас (например, DOCX бизнес-плана); клиент не может удалить
+CHAT_KIND = "chat"  # файл из чата, тип которого ещё не определён (ИИ или сотрудник назначит)
 
 
 class Document(Base):
@@ -119,6 +128,12 @@ class Document(Base):
     content_type: Mapped[str] = mapped_column(String(50))
     size: Mapped[int] = mapped_column(Integer)
     sha256: Mapped[str] = mapped_column(String(64))
+    # Решение сотрудника: "" | accepted | rejected (+ причина для клиента)
+    review: Mapped[str] = mapped_column(String(16), default="", server_default="")
+    review_note: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # Проверка ИИ: "" | pending | ok | warn | skipped (+ короткий итог)
+    ai_status: Mapped[str] = mapped_column(String(16), default="", server_default="")
+    ai_note: Mapped[str] = mapped_column(Text, default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     case: Mapped[Case] = relationship(back_populates="documents")

@@ -4,14 +4,14 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from . import catalog, docgen, files, finplan, insurance, security
+from . import casechat, catalog, docgen, files, finplan, insurance, security
 from .db import SessionLocal, get_db
 from .models import (
-    DELIVERABLE_KIND, InsuranceClick, OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
+    CHAT_KIND, DELIVERABLE_KIND, EDITABLE_STATUSES, InsuranceClick, OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
     AuditLog, Case, CaseNote, Document, User,
 )
 from .routes_auth import EMAIL_RE
@@ -88,7 +88,9 @@ def dashboard(
         pages=max(1, -(-total // PAGE_SIZE)), counts=counts, mine_open=mine_open, unassigned=unassigned,
         f={"status": status, "service": service, "who": who, "q": q},
         statuses=STATUSES, services=catalog.CATALOG,
-        progress=lambda c: catalog.progress(catalog.get_service(c.service_key), c.answers or {}, c.documents),
+        progress=lambda c: catalog.progress(catalog.get_service(c.service_key), c.answers or {},
+                                            [d for d in c.documents if d.review != "rejected"]),
+        waiting=casechat.waiting_for_staff,
     )
 
 
@@ -102,11 +104,15 @@ def case_detail(case_id: str, request: Request, staff: User = Depends(require_st
     ))
     actor_ids = {h.user_id for h in history if h.user_id}
     actors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(actor_ids)))} if actor_ids else {}
+    msgs = casechat.messages_after(case, 0, f"/admin/cases/{case.id}", staff_view=True)[-150:]
+    case.staff_seen_at = datetime.now(timezone.utc)
+    db.commit()
     return render(
         request, "admin/case.html", user=staff, case=case, svc=svc, client=case.user,
-        progress=catalog.progress(svc, case.answers or {}, case.documents),
+        progress=catalog.progress(svc, case.answers or {}, [d for d in case.documents if d.review != "rejected"]),
         staff_list=_staff(db), operator_statuses=OPERATOR_STATUSES,
-        history=history, actors=actors, messages=case.messages[-100:],
+        history=history, actors=actors, messages=msgs, last_id=msgs[-1]["id"] if msgs else 0,
+        chat_files=[d for d in case.documents if d.kind == CHAT_KIND], waiting=casechat.waiting_for_staff(case),
         is_doc=docgen.is_document_service(svc), deliverables=[d for d in case.documents if d.kind == DELIVERABLE_KIND],
         fin=finplan.compute(case.answers or {}) if docgen.is_document_service(svc) else None, finplan=finplan,
     )
@@ -134,8 +140,10 @@ def change_status(
     case.status = status
     if case.assigned_to is None:
         case.assigned_to = staff.id
+    # клиент видит смену статуса и сообщение сотрудника в чате своего дела
+    casechat.notify(db, case, "status", status=t_status(status, casechat.client_lang(case)))
     if message:
-        db.add(CaseNote(case_id=case.id, author_id=staff.id, body=message, to_client=True))
+        casechat.post(db, case, "staff", message, author_id=staff.id)
     db.commit()
     audit(db, "staff_status_changed", user_id=staff.id, case_id=case.id, detail=f"{previous}->{status}")
     flash(request, "adm_status_saved")
@@ -182,7 +190,10 @@ def add_note(
     if not body:
         flash(request, "adm_empty_note", "err")
         return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
-    db.add(CaseNote(case_id=case.id, author_id=staff.id, body=body, to_client=bool(to_client)))
+    if to_client:
+        casechat.post(db, case, "staff", body, author_id=staff.id)  # сообщение клиенту идёт в чат дела
+    else:
+        db.add(CaseNote(case_id=case.id, author_id=staff.id, body=body, to_client=False))
     db.commit()
     audit(db, "staff_note_added", user_id=staff.id, case_id=case.id, detail="to_client" if to_client else "internal")
     flash(request, "adm_note_saved")
@@ -377,12 +388,109 @@ def deliver(case_id: str, request: Request, staff: User = Depends(require_staff)
     case.status = "done"
     if case.assigned_to is None:
         case.assigned_to = staff.id
-    lang = docgen.plan_lang(case.answers or {})
-    db.add(CaseNote(case_id=case.id, author_id=staff.id, to_client=True, body={
-        "ru": "Готовый документ лежит в вашем деле, раздел «Готовый документ». Если нужно что-то поправить, напишите нам.",
-        "en": "Your finished document is in your case under \"Finished document\". If anything needs changing, write to us.",
-    }.get(lang, "Ihr fertiges Dokument liegt in Ihrem Vorgang unter „Fertiges Dokument“. Für Änderungen schreiben Sie uns.")))
+    db.flush()
+    delivered = next(d for d in case.documents if d.kind == DELIVERABLE_KIND) if any(
+        d.kind == DELIVERABLE_KIND for d in case.documents) else None
+    casechat.notify(db, case, "deliverable", doc_id=delivered.id if delivered else None,
+                    doc=docgen.file_name(svc, case.answers or {}))
     db.commit()
     audit(db, "staff_document_delivered", user_id=staff.id, case_id=case.id)
     flash(request, "adm_delivered")
     return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
+
+
+
+# ---------- чат дела и решение по документам ----------
+
+def t_status(status: str, lang: str) -> str:
+    from .i18n import STRINGS
+    return STRINGS.get(lang, STRINGS["de"]).get(f"status_{status}", status)
+
+
+@router.get("/cases/{case_id}/chat")
+def staff_chat_poll(case_id: str, after: int = 0, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case = _case(db, case_id)
+    out = {"messages": casechat.messages_after(case, after, f"/admin/cases/{case.id}", staff_view=True),
+           "with_staff": case.chat_with_staff}
+    case.staff_seen_at = datetime.now(timezone.utc)
+    db.commit()
+    return out
+
+
+@router.post("/cases/{case_id}/chat", dependencies=[Depends(csrf_guard)])
+async def staff_chat_send(case_id: str, request: Request, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Ответ сотрудника клиенту в чат дела. Пока сотрудник ведёт разговор, ИИ молчит."""
+    case = _case(db, case_id)
+    try:
+        payload = await request.json()
+    except ValueError:
+        return JSONResponse({"error": "bad request"}, status_code=400)
+    text = str(payload.get("message", "")).strip() if isinstance(payload, dict) else ""
+    after = payload.get("after", 0) if isinstance(payload, dict) and isinstance(payload.get("after"), int) else 0
+    if not text or len(text) > NOTE_MAX:
+        return JSONResponse({"error": "bad request"}, status_code=400)
+    casechat.post(db, case, "staff", text, author_id=staff.id)
+    case.chat_with_staff = True
+    case.staff_seen_at = datetime.now(timezone.utc)
+    if case.assigned_to is None:
+        case.assigned_to = staff.id
+    db.commit()
+    db.refresh(case)
+    audit(db, "staff_chat_message", user_id=staff.id, case_id=case.id)
+    return {"messages": casechat.messages_after(case, after, f"/admin/cases/{case.id}", staff_view=True),
+            "with_staff": case.chat_with_staff}
+
+
+@router.post("/cases/{case_id}/chat/bot", dependencies=[Depends(csrf_guard)])
+def staff_chat_to_bot(case_id: str, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case = _case(db, case_id)
+    if case.chat_with_staff:
+        case.chat_with_staff = False
+        casechat.notify(db, case, "to_bot")
+        db.commit()
+    return RedirectResponse(f"/admin/cases/{case.id}#chat", status_code=303)
+
+
+@router.post("/cases/{case_id}/documents/{doc_id}/review", dependencies=[Depends(csrf_guard)])
+def review_document(case_id: str, doc_id: str, request: Request, decision: str = Form(""), note: str = Form(""),
+                    kind: str = Form(""), staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Решение по файлу: принять, отправить на замену (с причиной клиенту в чат) или назначить тип файлу из чата."""
+    case = _case(db, case_id)
+    svc = catalog.get_service(case.service_key)
+    doc = db.get(Document, doc_id)
+    if doc is None or doc.case_id != case.id or doc.kind == DELIVERABLE_KIND:
+        raise HTTPException(status_code=404, detail="not found")
+    lang = casechat.client_lang(case)
+    note = note.strip()[:1000]
+    kinds = {d["kind"] for d in svc["documents"]}
+    if decision == "assign" and kind in kinds:
+        for old in [d for d in case.documents if d.kind == kind and d.id != doc.id]:
+            files.delete_file(case.id, old.stored_name)
+            db.delete(old)
+        doc.kind = kind
+        casechat.notify(db, case, "file_saved", doc_id=doc.id, doc=casechat.doc_label(svc, kind, lang))
+    elif decision == "accept":
+        doc.review, doc.review_note = "accepted", ""
+        required = {d["kind"] for d in svc["documents"] if d.get("required")}
+        accepted = {d.kind for d in case.documents if d.review == "accepted"}
+        if required and required <= accepted:
+            casechat.notify(db, case, "accepted_all")
+    elif decision == "reject":
+        if not note:
+            flash(request, "adm_reject_need_note", "err")
+            return RedirectResponse(f"/admin/cases/{case.id}#docs", status_code=303)
+        doc.review, doc.review_note = "rejected", note
+        casechat.post(db, case, "staff", casechat.text("rejected", lang, doc=casechat.doc_label(svc, doc.kind, lang), note=note),
+                      author_id=staff.id, doc_id=doc.id)
+        if case.status not in EDITABLE_STATUSES:
+            # клиент снова может загрузить файл; статус виден ему в чате
+            case.status = "needs_info"
+            casechat.notify(db, case, "status", status=t_status("needs_info", lang))
+    else:
+        flash(request, "adm_bad_status", "err")
+        return RedirectResponse(f"/admin/cases/{case.id}#docs", status_code=303)
+    if case.assigned_to is None:
+        case.assigned_to = staff.id
+    db.commit()
+    audit(db, "staff_document_review", user_id=staff.id, case_id=case.id, detail=decision)
+    return RedirectResponse(f"/admin/cases/{case.id}#docs", status_code=303)

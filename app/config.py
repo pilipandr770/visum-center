@@ -43,6 +43,8 @@ WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
 WHISPER_THREADS = int(os.getenv("WHISPER_THREADS", "2"))
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_TRANSCRIBE_MODEL = os.getenv("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-mini-transcribe")
+# Проверка загруженных документов ИИ (тип, читаемость, срок паспорта, автозаполнение). 0 — выключить.
+DOC_AI_CHECK = os.getenv("DOC_AI_CHECK", "1") == "1"
 # Партнёрская сеть Awin (страховки): ID издателя после одобрения программы
 AWIN_AFFILIATE_ID = os.getenv("AWIN_AFFILIATE_ID", "").strip()
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")

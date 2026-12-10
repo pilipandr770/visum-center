@@ -424,3 +424,27 @@ img { max-width: 100%; height: auto; }
   .table th, .table td { white-space: nowrap; }
   .filter-btns { flex-wrap: wrap; }
 }
+
+/* чат дела: сотрудник, уведомления, вложения; состояние документов */
+.chat .msg-staff { align-self: flex-start; background: var(--surface-selected); border: 1px solid #c9ddf5; }
+.chat .msg-system { align-self: center; max-width: 92%; background: var(--surface-muted); color: var(--muted-strong);
+  font-size: .88rem; border-radius: var(--r-md); white-space: pre-line; text-align: left; }
+.msg-who { display: block; font-size: .75rem; font-weight: 700; color: var(--action-pressed); margin-bottom: 2px; }
+.msg-doc { display: block; margin-top: 4px; font-weight: 600; word-break: break-all; }
+.chat-state { display: block; }
+.chat-tools { display: flex; gap: 8px; padding: 8px 12px 0; }
+.chat-tools .cw-human[hidden] { display: none; }
+.chat-file { display: flex; gap: 8px; align-items: center; padding: 8px 12px 0; flex-wrap: wrap; }
+.chat-file select { flex: 1; min-width: 0; margin: 0; padding: 6px 8px; font: inherit; font-size: .88rem;
+  border: 1px solid var(--border); border-radius: var(--r-sm); }
+.chat-attach { cursor: pointer; }
+.chat-bot-back { padding: 0 12px 12px; }
+.staff-case-chat .chat-log { max-height: 60vh; min-height: 280px; }
+.badge-new { background: var(--action); color: #fff; }
+.badge-ai { background: var(--surface-selected); color: var(--action-pressed); }
+.badge-warn { background: var(--warning-bg); color: var(--warning); }
+.doc-why { display: block; width: 100%; margin-top: 2px; color: var(--muted-strong); }
+.doc-why.err { color: var(--danger); }
+.doc-review { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.doc-reject { display: flex; gap: 6px; flex: 1; min-width: 220px; margin: 6px 0 0; }
+.doc-reject input, .doc-reject select { flex: 1; min-width: 0; margin: 0; padding: 6px 8px; font: inherit; border: 1px solid var(--border); border-radius: var(--r-sm); }

@@ -277,9 +277,10 @@ def case_rule_based(case: Case, text: str, lang: str) -> str:
     return head + " ".join(parts)
 
 
-def case_reply(case: Case, user_text: str, history: list[Message], lang: str) -> str:
+def case_reply(case: Case, user_text: str, history: list[dict], lang: str) -> str:
+    """history: [{role: user|assistant, content}] — см. casechat.history_for_bot."""
     text = user_text.strip()[:2000]
-    msgs = [{"role": m.role, "content": m.content} for m in history[-20:]]
+    msgs = [dict(m) for m in history[-20:]]
     msgs.append({"role": "user", "content": text})
     if llm.configured():
         answer = llm.complete(case_system_prompt(case, lang), msgs)

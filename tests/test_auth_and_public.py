@@ -211,7 +211,7 @@ def test_case_chat_fallback_summarizes_missing(make_session):
     s.register("chat@example.com")
     cid = s.post_form("/cases", {"service_key": "ru-evisa"}, token_from="/cabinet").headers["location"].rsplit("/", 1)[-1]
     r = s.post_json(f"/api/cases/{cid}/chat", {"message": "что осталось?"}, token_from=f"/cases/{cid}")
-    assert r.status_code == 200 and "Не заполнено" in r.json()["reply"]
+    assert r.status_code == 200 and "Не заполнено" in r.json()["messages"][-1]["text"]
     assert s.post_json(f"/api/cases/{cid}/chat", {"message": ""}, token_from=f"/cases/{cid}").status_code == 400
     assert s.post_json(f"/api/cases/{cid}/chat", {"message": "x" * 2001}, token_from=f"/cases/{cid}").status_code == 400
     # история видна при перезагрузке

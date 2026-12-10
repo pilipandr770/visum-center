@@ -45,3 +45,20 @@ def complete(system: str, messages: list[dict], max_tokens: int = 700, timeout: 
     except Exception:  # сеть, лимиты, неверный ключ — клиенту не показываем детали
         log.exception("LLM call failed")
         return None
+
+
+def complete_blocks(system: str, content: list[dict], max_tokens: int = 1200, timeout: float = 90.0) -> str | None:
+    """Один запрос пользователя из нескольких блоков (картинка/PDF + текст): для проверки документов."""
+    if not configured():
+        return None
+    try:
+        import anthropic
+
+        client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY, timeout=timeout)
+        resp = client.messages.create(model=config.ANTHROPIC_MODEL, max_tokens=max_tokens, system=system,
+                                      messages=[{"role": "user", "content": content}])
+        out = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text").strip()
+        return out or None
+    except Exception:
+        log.exception("LLM document call failed")
+        return None

@@ -8,6 +8,7 @@
   <article class="card">
     <h3>{{ loc(services_by_key[c.service_key].title) if services_by_key is defined else c.service_key }}</h3>
     <p><span class="badge badge-{{ c.status }}">{{ t('status_' ~ c.status) }}</span>
+      {% if unread.get(c.id) %}<span class="badge badge-new">💬 {{ t('case_new_msgs') }}: {{ unread[c.id] }}</span>{% endif %}
       {% if c.order_ref %}<small>{{ t('case_order') }} {{ c.order_ref }}{% if c.price_eur %} · {{ c.price_eur }} €{% endif %}</small>{% endif %}</p>
     <a class="btn btn-ghost" href="/cases/{{ c.id }}">{{ t('case_open') }}</a>
   </article>

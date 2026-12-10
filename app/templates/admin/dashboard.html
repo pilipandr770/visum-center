@@ -53,7 +53,7 @@
   <tbody>
   {% for c in cases %}
     <tr>
-      <td><a href="/admin/cases/{{ c.id }}"><code>{{ c.id[:8] }}</code></a></td>
+      <td><a href="/admin/cases/{{ c.id }}"><code>{{ c.id[:8] }}</code></a>{% if waiting(c) %} <span class="badge badge-needs_info" title="{{ t('adm_chat_waiting') }}">💬</span>{% endif %}</td>
       <td><a href="/admin/cases/{{ c.id }}">{{ c.user.full_name or '—' }}</a><small>{{ c.user.email }}</small></td>
       <td>{{ loc(services[c.service_key].title) if c.service_key in services else c.service_key }}{% if c.order_ref %}<small>{{ t('case_order') }} {{ c.order_ref }}</small>{% endif %}</td>
       <td><span class="badge badge-{{ c.status }}">{{ t('status_' ~ c.status) }}</span></td>

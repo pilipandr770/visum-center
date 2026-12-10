@@ -17,15 +17,6 @@
 </div>
 {% if case.status == 'needs_info' %}<p class="flash flash-warn">{{ t('case_needs_info') }}</p>{% endif %}
 {% if not editable %}<p class="flash flash-err">{{ t('case_locked') }}</p>{% endif %}
-{% if staff_notes %}
-<section class="card staff-msgs">
-  <h2>{{ t('case_staff_msgs') }}</h2>
-  {% for n in staff_notes|reverse %}
-  <div class="note note-client"><div class="note-meta">{{ fmt_dt(n.created_at) }}</div><div class="note-body">{{ n.body }}</div></div>
-  {% endfor %}
-</section>
-{% endif %}
-
 <div class="case-layout">
   <div class="case-main">
     {% set ready = case.documents | selectattr('kind', 'equalto', 'deliverable') | list %}
@@ -81,6 +72,7 @@
           <div class="doc-file">
             <a href="/cases/{{ case.id }}/documents/{{ doc.id }}">{{ doc.original_name }}</a>
             <small>({{ (doc.size / 1024)|round(0)|int }} KB)</small>
+            {% include "_doc_status.html" %}
             {% if editable %}
             <form method="post" action="/cases/{{ case.id }}/documents/{{ doc.id }}/delete" class="inline">
               <input type="hidden" name="csrf_token" value="{{ csrf }}">
@@ -101,6 +93,13 @@
         {% endif %}
       </div>
       {% endfor %}
+      {% if chat_files %}
+      <div class="doc">
+        <div class="doc-title">{{ t('doc_chat_files') }}</div>
+        {% for doc in chat_files %}<div class="doc-file"><a href="/cases/{{ case.id }}/documents/{{ doc.id }}">{{ doc.original_name }}</a>
+          {% include "_doc_status.html" %}</div>{% endfor %}
+      </div>
+      {% endif %}
     </section>
 
     {% if svc.kind not in ('consular', 'document') %}
@@ -115,12 +114,27 @@
     {% endif %}
   </div>
 
-  <aside class="card chat chat-case" data-mode="case" data-endpoint="/api/cases/{{ case.id }}/chat"
-         data-error="{{ t('chat_error') }}">
-    <div class="chat-head">{{ t('case_chat') }}<small>{{ t('chat_case_hint') }}</small></div>
+  <aside class="card chat chat-case" id="chat" data-mode="case" data-endpoint="/api/cases/{{ case.id }}/chat"
+         data-last="{{ last_id }}" data-error="{{ t('chat_error') }}" data-staff-label="{{ t('chat_staff') }}"
+         data-file-error="{{ t('chat_file_error') }}" data-sending="{{ t('chat_file_sending') }}">
+    <div class="chat-head">{{ t('case_chat') }}
+      <small class="chat-state" data-bot="{{ t('chat_case_hint') }}" data-staffmode="{{ t('chat_with_staff') }}">{{ t('chat_with_staff') if case.chat_with_staff else t('chat_case_hint') }}</small></div>
     <div class="chat-log" aria-live="polite">
-      {% for m in messages %}<div class="msg msg-{{ m.role }}">{{ m.content }}</div>{% endfor %}
+      {% for m in messages %}<div class="msg msg-{{ m.role }}" data-id="{{ m.id }}">{% if m.role == 'staff' %}<span class="msg-who">{{ t('chat_staff') }}</span>{% endif %}{% if not (m.doc and m.text == '📎 ' ~ m.doc.name) %}{{ m.text }}{% endif %}{% if m.doc %}<a class="msg-doc" href="{{ m.doc.url }}">📎 {{ m.doc.name }}</a>{% endif %}</div>{% endfor %}
     </div>
+    <div class="chat-tools">
+      <button class="cw-human chat-handoff" type="button" data-endpoint="/api/cases/{{ case.id }}/chat/handoff" {% if case.chat_with_staff %}hidden{% endif %}>{{ t('cw_human') }}</button>
+    </div>
+    {% if editable %}
+    <form class="chat-file" data-endpoint="/api/cases/{{ case.id }}/chat/file" enctype="multipart/form-data">
+      <label class="btn btn-ghost btn-sm chat-attach" title="{{ t('chat_attach') }}">📎 {{ t('chat_attach') }}
+        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" hidden></label>
+      <select name="kind" aria-label="{{ t('chat_attach_kind') }}">
+        <option value="">{{ t('chat_attach_auto') }}</option>
+        {% for d in svc.documents %}<option value="{{ d.kind }}">{{ loc(d.label) }}</option>{% endfor %}
+      </select>
+    </form>
+    {% endif %}
     <form class="chat-form" autocomplete="off">
       <input type="text" maxlength="2000" required placeholder="{{ t('chat_placeholder') }}" aria-label="{{ t('chat_placeholder') }}">
       <button class="btn" type="submit">{{ t('chat_send') }}</button>
