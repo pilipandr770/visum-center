@@ -1,0 +1,117 @@
+key: ru-consular-visa
+country: RU
+title:
+  ru: Консульская виза в Россию (частная, туристическая, деловая)
+  de: Konsularvisum für Russland (privat, touristisch, geschäftlich)
+summary:
+  ru: Для поездок дольше электронной визы или по приглашению. Готовим пакет документов и анкету, ведём дело до подачи.
+  de: Für längere Reisen oder Einladungen. Wir bereiten Unterlagen und Antrag vor und begleiten den Vorgang bis zur Einreichung.
+notes_internal: >
+  Анкета заполняется на visa.kdmid.ru, печатается и подписывается; для туристической визы нужно приглашение,
+  для частной — приглашение от родственников/знакомых. Консульство во Франкфурте и Бонне закрыто,
+  приём теперь через посольство в Берлине — порядок подачи уточнить у клиента/на сайте посольства.
+fields:
+  - key: last_name_latin
+    type: text
+    required: true
+    label: {ru: "Фамилия (латиницей, как в паспорте)", de: "Nachname (lateinisch, wie im Pass)"}
+  - key: first_name_latin
+    type: text
+    required: true
+    label: {ru: "Имя (латиницей, как в паспорте)", de: "Vorname (lateinisch, wie im Pass)"}
+  - key: name_cyrillic
+    type: text
+    required: false
+    label: {ru: "ФИО кириллицей", de: "Name in kyrillischer Schrift"}
+  - key: birth_date
+    type: date
+    required: true
+    label: {ru: "Дата рождения", de: "Geburtsdatum"}
+  - key: birth_place
+    type: text
+    required: true
+    label: {ru: "Место рождения (город, страна)", de: "Geburtsort (Stadt, Land)"}
+  - key: citizenship
+    type: text
+    required: true
+    label: {ru: "Гражданство по паспорту", de: "Staatsangehörigkeit laut Pass"}
+  - key: other_citizenship
+    type: select
+    required: true
+    label: {ru: "Есть ли другое гражданство", de: "Weitere Staatsangehörigkeit"}
+    choices:
+      - {value: "no", label: {ru: "Нет", de: "Nein"}}
+      - {value: "russian", label: {ru: "Да, российское", de: "Ja, russische"}}
+      - {value: "other", label: {ru: "Да, другое", de: "Ja, andere"}}
+  - key: passport_number
+    type: text
+    required: true
+    sensitive: true
+    label: {ru: "Номер паспорта", de: "Passnummer"}
+  - key: passport_issue_date
+    type: date
+    required: true
+    label: {ru: "Дата выдачи паспорта", de: "Ausstellungsdatum des Passes"}
+  - key: passport_expiry_date
+    type: date
+    required: true
+    label: {ru: "Паспорт действителен до", de: "Pass gültig bis"}
+  - key: phone
+    type: text
+    required: true
+    label: {ru: "Телефон", de: "Telefon"}
+  - key: purpose
+    type: select
+    required: true
+    label: {ru: "Цель поездки", de: "Reisezweck"}
+    choices:
+      - {value: "private", label: {ru: "Частная (к родственникам/знакомым)", de: "Privat (Besuch bei Verwandten/Bekannten)"}}
+      - {value: "tourist", label: {ru: "Туристическая", de: "Touristisch"}}
+      - {value: "business", label: {ru: "Деловая", de: "Geschäftlich"}}
+  - key: entries
+    type: select
+    required: true
+    label: {ru: "Кратность", de: "Anzahl der Einreisen"}
+    choices:
+      - {value: "single", label: {ru: "Однократная", de: "Einmalig"}}
+      - {value: "double", label: {ru: "Двукратная", de: "Zweimalig"}}
+      - {value: "multiple", label: {ru: "Многократная", de: "Mehrfach"}}
+  - key: arrival_date
+    type: date
+    required: true
+    label: {ru: "Дата въезда", de: "Einreisedatum"}
+  - key: departure_date
+    type: date
+    required: true
+    label: {ru: "Дата выезда", de: "Ausreisedatum"}
+  - key: inviter_name
+    type: text
+    required: true
+    label: {ru: "Кто приглашает (ФИО или организация)", de: "Einladende Person oder Organisation"}
+  - key: inviter_relation
+    type: text
+    required: false
+    label: {ru: "Кем приходится приглашающий", de: "Verhältnis zur einladenden Person"}
+  - key: inviter_address
+    type: textarea
+    required: true
+    label: {ru: "Адрес приглашающего / место пребывания в России", de: "Adresse der einladenden Person / Aufenthaltsort in Russland"}
+documents:
+  - kind: passport_scan
+    required: true
+    label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes"}
+  - kind: photo
+    required: true
+    label: {ru: "Фото для визы", de: "Visumfoto"}
+  - kind: invitation
+    required: true
+    label: {ru: "Приглашение", de: "Einladung"}
+  - kind: insurance
+    required: false
+    label: {ru: "Медицинская страховка (если требуется)", de: "Reisekrankenversicherung (falls erforderlich)"}
+steps:
+  - {ru: "Заполните анкету", de: "Fragebogen ausfüllen"}
+  - {ru: "Загрузите документы и приглашение", de: "Unterlagen und Einladung hochladen"}
+  - {ru: "Мы проверяем комплектность", de: "Wir prüfen die Vollständigkeit"}
+  - {ru: "Печать и подпись анкеты, подача", de: "Ausdruck, Unterschrift, Einreichung"}
+  - {ru: "Получение паспорта с визой", de: "Rückgabe des Passes mit Visum"}

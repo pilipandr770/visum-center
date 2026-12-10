@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7FAFD">
+  <meta name="csrf-token" content="{{ csrf }}">
+  <title>{% block title %}Visumcenter Frankfurt{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="logo" href="/">Visum<span>center</span></a>
+    <nav class="nav" aria-label="main">
+      <a href="/#preise">{{ t('nav_prices') }}</a>
+      <a href="/#faq">{{ t('nav_faq') }}</a>
+      <a href="/#kontakt">{{ t('nav_contact') }}</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="phone" href="tel:{{ office.phone|replace(' ', '') }}">{{ office.phone }}</a>
+      <span class="lang">
+        <a href="?lang=ru"{% if lang == 'ru' %} class="on"{% endif %}>RU</a>
+        <a href="?lang=de"{% if lang == 'de' %} class="on"{% endif %}>DE</a>
+      </span>
+      {% if user %}
+        <a class="btn btn-ghost" href="/cabinet">{{ t('nav_cabinet') }}</a>
+        <a class="btn btn-ghost" href="/account">{{ t('nav_account') }}</a>
+        <form method="post" action="/logout" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn btn-ghost" type="submit">{{ t('nav_logout') }}</button>
+        </form>
+      {% else %}
+        <a class="btn btn-ghost" href="/login">{{ t('nav_login') }}</a>
+        <a class="btn" href="/register">{{ t('nav_register') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  {% if flash %}<div class="flash flash-{{ flash.kind }}" role="status">{{ t(flash.key) }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div>© {{ office.name }} · {{ office.address }}</div>
+    <div><a href="/impressum">{{ t('footer_impressum') }}</a> · <a href="/datenschutz">{{ t('footer_privacy') }}</a></div>
+  </div>
+</footer>
+<script src="/static/chat.js" defer></script>
+</body>
+</html>

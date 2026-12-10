@@ -1,0 +1,57 @@
+key: power-of-attorney
+country: RU
+title:
+  ru: Доверенность для использования в России
+  de: Vollmacht zur Verwendung in Russland
+summary:
+  ru: Подготовка данных и документов для доверенности и сопровождение записи на приём.
+  de: Vorbereitung der Angaben und Unterlagen für eine Vollmacht und Begleitung bei der Terminvereinbarung.
+notes_internal: >
+  Консульские действия теперь только через посольство в Берлине — порядок записи и подачи
+  уточнить. Мы готовим пакет и сопровождаем, не заверяем и не консультируем по праву (RDG).
+fields:
+  - key: name_cyrillic
+    type: text
+    required: true
+    label: {ru: "ФИО доверителя кириллицей", de: "Name des Vollmachtgebers (kyrillisch)"}
+  - key: name_latin
+    type: text
+    required: true
+    label: {ru: "ФИО доверителя латиницей (как в паспорте)", de: "Name des Vollmachtgebers (lateinisch, wie im Pass)"}
+  - key: birth_date
+    type: date
+    required: true
+    label: {ru: "Дата рождения", de: "Geburtsdatum"}
+  - key: address
+    type: textarea
+    required: true
+    label: {ru: "Адрес проживания", de: "Wohnanschrift"}
+  - key: attorney_name
+    type: text
+    required: true
+    label: {ru: "ФИО доверенного лица", de: "Name der bevollmächtigten Person"}
+  - key: purpose
+    type: textarea
+    required: true
+    label: {ru: "Для чего нужна доверенность (кратко)", de: "Zweck der Vollmacht (kurz)"}
+  - key: validity
+    type: select
+    required: true
+    label: {ru: "Желаемый срок действия", de: "Gewünschte Gültigkeitsdauer"}
+    choices:
+      - {value: "1y", label: {ru: "1 год", de: "1 Jahr"}}
+      - {value: "3y", label: {ru: "3 года", de: "3 Jahre"}}
+      - {value: "other", label: {ru: "Другой (укажите в чате)", de: "Andere (im Chat angeben)"}}
+documents:
+  - kind: passport_scan
+    required: true
+    label: {ru: "Скан паспорта доверителя", de: "Passscan des Vollmachtgebers"}
+  - kind: attorney_passport
+    required: false
+    label: {ru: "Скан паспорта доверенного лица (если есть)", de: "Passscan der bevollmächtigten Person (falls vorhanden)"}
+steps:
+  - {ru: "Заполните анкету", de: "Fragebogen ausfüllen"}
+  - {ru: "Загрузите документы", de: "Unterlagen hochladen"}
+  - {ru: "Мы проверяем и готовим пакет", de: "Wir prüfen und bereiten das Paket vor"}
+  - {ru: "Запись и подача", de: "Termin und Einreichung"}
+  - {ru: "Получение готового документа", de: "Erhalt des fertigen Dokuments"}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('cabinet_title') }}</h1>
+
+{% if cases %}
+<div class="grid">
+  {% for c in cases %}
+  <article class="card">
+    <h3>{{ loc(services_by_key[c.service_key].title) if services_by_key is defined else c.service_key }}</h3>
+    <p><span class="badge badge-{{ c.status }}">{{ t('status_' ~ c.status) }}</span></p>
+    <a class="btn btn-ghost" href="/cases/{{ c.id }}">{{ t('case_open') }}</a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p>{{ t('cabinet_empty') }}</p>
+{% endif %}
+
+<h2>{{ t('cabinet_new') }}</h2>
+<div class="grid">
+  {% for s in services %}
+  <article class="card">
+    <h3>{{ loc(s.title) }}</h3>
+    <p>{{ loc(s.summary) }}</p>
+    <form method="post" action="/cases">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <input type="hidden" name="service_key" value="{{ s.key }}">
+      <button class="btn" type="submit">{{ t('case_start') }}</button>
+    </form>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

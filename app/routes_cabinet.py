@@ -1,0 +1,193 @@
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+from sqlalchemy.orm import Session
+
+from . import catalog, chat, config, files, security
+from .db import get_db
+from .models import EDITABLE_STATUSES, Case, Document, Message, User
+from .web import audit, csrf_guard, current_lang, flash, get_own_case, render, require_user
+
+router = APIRouter()
+
+
+@router.get("/cabinet")
+def cabinet(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    cases = sorted(user.cases, key=lambda c: c.created_at, reverse=True)
+    return render(
+        request, "cabinet.html", user=user, cases=cases,
+        services=list(catalog.CATALOG.values()), services_by_key=catalog.CATALOG,
+    )
+
+
+@router.post("/cases", dependencies=[Depends(csrf_guard)])
+def create_case(
+    service_key: str = Form(""),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    if not catalog.get_service(service_key):
+        raise HTTPException(status_code=400, detail="unknown service")
+    case = Case(user_id=user.id, service_key=service_key, status="draft", answers={})
+    db.add(case)
+    db.commit()
+    audit(db, "case_created", user_id=user.id, case_id=case.id)
+    return RedirectResponse(f"/cases/{case.id}", status_code=303)
+
+
+def _case_page(request: Request, user: User, case: Case, status_code: int = 200, errors: dict | None = None, values: dict | None = None):
+    svc = catalog.get_service(case.service_key)
+    return render(
+        request, "case.html", user=user, status_code=status_code,
+        case=case, svc=svc,
+        progress=catalog.progress(svc, case.answers or {}, case.documents),
+        editable=case.status in EDITABLE_STATUSES,
+        errors=errors or {}, values=values if values is not None else (case.answers or {}),
+        messages=case.messages[-50:],
+    )
+
+
+@router.get("/cases/{case_id}")
+def case_page(case_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    case = get_own_case(db, user, case_id)
+    return _case_page(request, user, case)
+
+
+@router.post("/cases/{case_id}/answers", dependencies=[Depends(csrf_guard)])
+async def save_answers(case_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    case = get_own_case(db, user, case_id)
+    if case.status not in EDITABLE_STATUSES:
+        flash(request, "case_locked", "err")
+        return RedirectResponse(f"/cases/{case.id}", status_code=303)
+    svc = catalog.get_service(case.service_key)
+    form = await request.form()
+    raw = {k: v for k, v in form.items() if isinstance(v, str)}
+    cleaned, errors = catalog.validate_answers(svc, raw, current_lang(request))
+    # Необязательные ошибки не блокируют сохранение черновика: сохраняем всё валидное, ошибки показываем.
+    case.answers = cleaned
+    if case.status == "draft":
+        case.status = "collecting"
+    db.commit()
+    audit(db, "answers_saved", user_id=user.id, case_id=case.id)
+    if errors:
+        return _case_page(request, user, case, status_code=200, errors=errors, values=raw)
+    flash(request, "case_saved")
+    return RedirectResponse(f"/cases/{case.id}", status_code=303)
+
+
+@router.post("/cases/{case_id}/submit", dependencies=[Depends(csrf_guard)])
+def submit_case(case_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    case = get_own_case(db, user, case_id)
+    svc = catalog.get_service(case.service_key)
+    if case.status in EDITABLE_STATUSES:
+        if catalog.progress(svc, case.answers or {}, case.documents)["complete"]:
+            case.status = "review"
+            db.commit()
+            audit(db, "case_submitted_for_review", user_id=user.id, case_id=case.id)
+            flash(request, "case_submitted")
+        else:
+            flash(request, "case_not_ready", "err")
+    return RedirectResponse(f"/cases/{case.id}", status_code=303)
+
+
+@router.post("/cases/{case_id}/documents", dependencies=[Depends(csrf_guard)])
+def upload_document(
+    case_id: str,
+    request: Request,
+    kind: str = Form(""),
+    file: UploadFile = File(...),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    case = get_own_case(db, user, case_id)
+    if case.status not in EDITABLE_STATUSES:
+        flash(request, "case_locked", "err")
+        return RedirectResponse(f"/cases/{case.id}", status_code=303)
+    if not security.upload_limiter.allow(user.id):
+        flash(request, "err_rate", "err")
+        return RedirectResponse(f"/cases/{case.id}", status_code=303)
+    svc = catalog.get_service(case.service_key)
+    if kind not in {d["kind"] for d in svc["documents"]}:
+        flash(request, "upload_bad_kind", "err")
+        return RedirectResponse(f"/cases/{case.id}", status_code=303)
+    data = file.file.read(config.MAX_UPLOAD_MB * 1024 * 1024 + 1)
+    try:
+        meta = files.save_encrypted(case.id, file.filename or "", data)
+    except files.UploadError as e:
+        flash(request, f"upload_{e.code}", "err")
+        return RedirectResponse(f"/cases/{case.id}", status_code=303)
+    # один файл на тип документа: новый заменяет старый
+    for old in [d for d in case.documents if d.kind == kind]:
+        files.delete_file(case.id, old.stored_name)
+        db.delete(old)
+    db.add(Document(case_id=case.id, kind=kind, original_name=(file.filename or "file")[:255], **meta))
+    if case.status == "draft":
+        case.status = "collecting"
+    db.commit()
+    audit(db, "document_uploaded", user_id=user.id, case_id=case.id)
+    flash(request, "doc_uploaded")
+    return RedirectResponse(f"/cases/{case.id}", status_code=303)
+
+
+def _own_document(db: Session, case: Case, doc_id: str) -> Document:
+    doc = db.get(Document, doc_id)
+    if doc is None or doc.case_id != case.id:
+        raise HTTPException(status_code=404, detail="not found")
+    return doc
+
+
+@router.get("/cases/{case_id}/documents/{doc_id}")
+def download_document(case_id: str, doc_id: str, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    case = get_own_case(db, user, case_id)
+    doc = _own_document(db, case, doc_id)
+    try:
+        data = files.read_decrypted(case.id, doc.stored_name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="not found")
+    audit(db, "document_downloaded", user_id=user.id, case_id=case.id)
+    return Response(
+        content=data,
+        media_type=doc.content_type,
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(doc.original_name)}",
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.post("/cases/{case_id}/documents/{doc_id}/delete", dependencies=[Depends(csrf_guard)])
+def delete_document(case_id: str, doc_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    case = get_own_case(db, user, case_id)
+    doc = _own_document(db, case, doc_id)
+    if case.status in EDITABLE_STATUSES:
+        files.delete_file(case.id, doc.stored_name)
+        db.delete(doc)
+        db.commit()
+        audit(db, "document_deleted", user_id=user.id, case_id=case.id)
+        flash(request, "doc_deleted")
+    else:
+        flash(request, "case_locked", "err")
+    return RedirectResponse(f"/cases/{case.id}", status_code=303)
+
+
+@router.post("/api/cases/{case_id}/chat", dependencies=[Depends(csrf_guard)])
+async def case_chat(case_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Чат по делу. Контекст — только это дело; доступ — только владельцу."""
+    case = get_own_case(db, user, case_id)
+    if not security.case_chat_limiter.allow(user.id):
+        return JSONResponse({"error": "rate"}, status_code=429)
+    try:
+        payload = await request.json()
+    except ValueError:
+        return JSONResponse({"error": "bad request"}, status_code=400)
+    text = str(payload.get("message", "")).strip() if isinstance(payload, dict) else ""
+    if not text or len(text) > 2000:
+        return JSONResponse({"error": "bad request"}, status_code=400)
+    history = list(case.messages)
+    lang = current_lang(request)
+    reply = chat.case_reply(case, text, history, lang)
+    db.add(Message(case_id=case.id, role="user", content=text))
+    db.add(Message(case_id=case.id, role="assistant", content=reply))
+    db.commit()
+    return {"reply": reply}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ loc(svc.title) }} · Visumcenter{% endblock %}
+{% block content %}
+<div class="case-head">
+  <h1>{{ loc(svc.title) }}</h1>
+  <span class="badge badge-{{ case.status }}">{{ t('status_' ~ case.status) }}</span>
+</div>
+
+<div class="progress" role="progressbar" aria-valuenow="{{ progress.percent }}" aria-valuemin="0" aria-valuemax="100">
+  <div class="progress-bar" data-percent="{{ progress.percent }}"></div>
+  <span>{{ t('case_progress') }}: {{ progress.percent }}%</span>
+</div>
+{% if not editable %}<p class="flash flash-err">{{ t('case_locked') }}</p>{% endif %}
+
+<div class="case-layout">
+  <div class="case-main">
+
+    <section class="card">
+      <h2>{{ t('case_form') }}</h2>
+      <form method="post" action="/cases/{{ case.id }}/answers" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% for f in svc.fields %}
+        <label>
+          {{ loc(f.label) }}{% if f.required %} <em class="req">*</em>{% endif %}
+          {% set val = values.get(f.key, '') %}
+          {% if f.type == 'select' %}
+            <select name="{{ f.key }}" {% if not editable %}disabled{% endif %}>
+              <option value="">{{ t('choose') }}</option>
+              {% for c in f.choices %}
+              <option value="{{ c.value }}" {% if val == c.value %}selected{% endif %}>{{ loc(c.label) }}</option>
+              {% endfor %}
+            </select>
+          {% elif f.type == 'textarea' %}
+            <textarea name="{{ f.key }}" rows="3" maxlength="2000" {% if not editable %}disabled{% endif %}>{{ val }}</textarea>
+          {% elif f.type == 'date' %}
+            <input type="date" name="{{ f.key }}" value="{{ val }}" {% if not editable %}disabled{% endif %}>
+          {% else %}
+            <input type="text" name="{{ f.key }}" maxlength="300" value="{{ val }}" {% if not editable %}disabled{% endif %}
+                   {% if f.sensitive %}autocomplete="off"{% endif %}>
+          {% endif %}
+          {% if f.help %}<small>{{ loc(f.help) }}</small>{% endif %}
+          {% if errors.get(f.key) %}<small class="err">{{ t('err_' ~ errors[f.key]) }}</small>{% endif %}
+        </label>
+        {% endfor %}
+        {% if editable %}<button class="btn" type="submit">{{ t('case_save') }}</button>{% endif %}
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('case_docs') }}</h2>
+      <p><small>{{ t('doc_formats') }}</small></p>
+      {% for d in svc.documents %}
+      {% set uploaded = case.documents | selectattr('kind', 'equalto', d.kind) | list %}
+      <div class="doc">
+        <div class="doc-title">{{ loc(d.label) }}{% if d.required %} <em class="req">*</em>{% endif %}</div>
+        {% if uploaded %}
+          {% set doc = uploaded[0] %}
+          <div class="doc-file">
+            <a href="/cases/{{ case.id }}/documents/{{ doc.id }}">{{ doc.original_name }}</a>
+            <small>({{ (doc.size / 1024)|round(0)|int }} KB)</small>
+            {% if editable %}
+            <form method="post" action="/cases/{{ case.id }}/documents/{{ doc.id }}/delete" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ t('doc_delete') }}</button>
+            </form>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="doc-file"><small>{{ t('doc_none') }}</small></div>
+        {% endif %}
+        {% if editable %}
+        <form method="post" action="/cases/{{ case.id }}/documents" enctype="multipart/form-data" class="upload">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input type="hidden" name="kind" value="{{ d.kind }}">
+          <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+          <button class="btn btn-sm" type="submit">{{ t('doc_upload') }}</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </section>
+
+    {% if editable %}
+    <form method="post" action="/cases/{{ case.id }}/submit">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="btn btn-lg" type="submit" {% if not progress.complete %}disabled{% endif %}>{{ t('case_submit') }}</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <aside class="card chat chat-case" data-mode="case" data-endpoint="/api/cases/{{ case.id }}/chat"
+         data-error="{{ t('chat_error') }}">
+    <div class="chat-head">{{ t('case_chat') }}<small>{{ t('chat_case_hint') }}</small></div>
+    <div class="chat-log" aria-live="polite">
+      {% for m in messages %}<div class="msg msg-{{ m.role }}">{{ m.content }}</div>{% endfor %}
+    </div>
+    <form class="chat-form" autocomplete="off">
+      <input type="text" maxlength="2000" required placeholder="{{ t('chat_placeholder') }}" aria-label="{{ t('chat_placeholder') }}">
+      <button class="btn" type="submit">{{ t('chat_send') }}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}
