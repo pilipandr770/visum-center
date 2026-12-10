@@ -35,7 +35,7 @@ app = FastAPI(title="Visumcenter", lifespan=lifespan, docs_url=None, redoc_url=N
 
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-    "connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+    "connect-src 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com; base-uri 'none'"
 )
 
 

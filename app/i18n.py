@@ -234,6 +234,14 @@ _EXTRA = {
     },
 }
 _EXTRA["ru"].update({
+    "pay_hint": "Анкета сохраняется. Чтобы отправить дело сотруднику на проверку, оплатите услугу. Госпошлина консульства или портала оплачивается отдельно.",
+    "pay_button": "Оплатить", "pay_secure": "Оплата картой, Apple Pay или Google Pay на защищённой странице Stripe. Данные карты к нам не попадают.",
+    "pay_paid": "Оплачено", "pay_first": "Сначала оплатите услугу, затем отправьте дело на проверку.",
+    "pay_error": "Не получилось открыть страницу оплаты. Попробуйте ещё раз через минуту или напишите нам в чат.",
+    "pay_done": "Оплата получена, спасибо! Теперь можно отправить дело на проверку.",
+    "pay_pending": "Оплата ещё обрабатывается. Статус обновится автоматически в течение нескольких минут.",
+    "adm_payment": "Оплата", "adm_unpaid": "не оплачено",
+    "adm_ext_store": "Установить из Chrome Web Store", "adm_ext_store_hint": "Нажмите «Установить». Обновления придут сами.",
     "nav_ext": "Расширение", "adm_ext": "Расширение Chrome для порталов",
     "adm_ext_intro": "Расширение вписывает данные дела в форму официального портала (ESTA, e-визы и др.) в вашем обычном браузере. Капчу, оплату и кнопку «Отправить» вы делаете сами: расширение ничего не отправляет.",
     "adm_ext_new_key": "Новый ключ", "adm_ext_once": "Скопируйте ключ сейчас и вставьте в расширение: потом его не будет видно. Никому не пересылайте.",
@@ -296,6 +304,14 @@ _EXTRA["ru"].update({
     "adm_col_price": "Цена",
 })
 _EXTRA["de"].update({
+    "pay_hint": "Ihre Angaben sind gespeichert. Um den Vorgang zur Prüfung zu senden, bezahlen Sie bitte die Servicegebühr. Konsular- oder Portalgebühren werden separat bezahlt.",
+    "pay_button": "Bezahlen", "pay_secure": "Zahlung per Karte, Apple Pay oder Google Pay auf der gesicherten Stripe-Seite. Kartendaten erreichen uns nicht.",
+    "pay_paid": "Bezahlt", "pay_first": "Bitte bezahlen Sie zuerst die Servicegebühr und senden Sie den Vorgang dann zur Prüfung.",
+    "pay_error": "Die Zahlungsseite konnte nicht geöffnet werden. Bitte versuchen Sie es in einer Minute erneut oder schreiben Sie uns im Chat.",
+    "pay_done": "Zahlung erhalten, vielen Dank! Jetzt können Sie den Vorgang zur Prüfung senden.",
+    "pay_pending": "Die Zahlung wird noch verarbeitet. Der Status aktualisiert sich in wenigen Minuten automatisch.",
+    "adm_payment": "Zahlung", "adm_unpaid": "nicht bezahlt",
+    "adm_ext_store": "Aus dem Chrome Web Store installieren", "adm_ext_store_hint": "„Hinzufügen“ klicken. Updates kommen automatisch.",
     "nav_ext": "Erweiterung", "adm_ext": "Chrome-Erweiterung für Portale",
     "adm_ext_intro": "Die Erweiterung trägt die Falldaten in das Formular des offiziellen Portals ein. Captcha, Zahlung und Absenden machen Sie selbst.",
     "adm_ext_new_key": "Neuer Schlüssel", "adm_ext_once": "Kopieren Sie den Schlüssel jetzt; er wird später nicht mehr angezeigt. Nicht weitergeben.",

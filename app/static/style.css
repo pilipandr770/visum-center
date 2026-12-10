@@ -471,3 +471,6 @@ img { max-width: 100%; height: auto; }
 .form-intro { margin: 0 0 6px; color: var(--muted-strong); font-size: .92rem; }
 .form label[hidden] { display: none; }
 .kv .kv-section { grid-column: 1 / -1; margin-top: 10px; font-weight: 600; color: var(--text); }
+.badge-ok { background: #e3f6ec; color: #17663f; }
+.pay-box { display: grid; gap: 8px; justify-items: start; padding: 16px; border: 1px solid var(--border, #dfe4ec); border-radius: 12px; }
+.pay-box p { margin: 0; }

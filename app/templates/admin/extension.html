@@ -17,9 +17,13 @@
 <section class="card">
   <h2>{{ t('adm_ext_install') }}</h2>
   <ol class="steps">
+    {% if store_url %}
+    <li><a class="btn btn-sm" href="{{ store_url }}" target="_blank" rel="noopener">{{ t('adm_ext_store') }}</a> {{ t('adm_ext_store_hint') }}</li>
+    {% else %}
     <li><a class="btn btn-ghost btn-sm" href="/admin/extension.zip">⬇ {{ t('adm_ext_download') }}</a> {{ t('adm_ext_step1') }}</li>
     <li>{{ t('adm_ext_step2') }} <code>chrome://extensions</code></li>
     <li>{{ t('adm_ext_step3') }}</li>
+    {% endif %}
     <li>{{ t('adm_ext_step4') }}</li>
     <li>{{ t('adm_ext_step5') }} <code>{{ site_url }}</code></li>
   </ol>

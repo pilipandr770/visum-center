@@ -10,6 +10,7 @@
   {% if case.order_ref %}{{ t('case_order') }} <code>{{ case.order_ref }}</code> · {% endif %}
   {% if case.option_key and opt %}{{ t('case_option') }}: {{ option_label(opt, lang) }} · {% endif %}
   {{ t('case_price') }}: <b>{{ (case.price_eur ~ ' €') if case.price_eur else t('visa_on_request') }}</b>
+  {% if case.paid_at %} · <span class="badge badge-ok">{{ t('pay_paid') }}</span>{% endif %}
 </p>
 <div class="progress" role="progressbar" aria-valuenow="{{ progress.percent }}" aria-valuemin="0" aria-valuemax="100">
   <div class="progress-bar" data-percent="{{ progress.percent }}"></div>
@@ -120,7 +121,14 @@
     {% with aud='outbound', src='case', ins_case=case.id %}{% include "_insurance.html" %}{% endwith %}
     {% endif %}
 
-    {% if editable %}
+    {% if needs_payment %}
+    <form method="post" action="/cases/{{ case.id }}/pay" class="pay-box">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <p>{{ t('pay_hint') }}</p>
+      <button class="btn btn-lg" type="submit">{{ t('pay_button') }} {{ pay_total }} €</button>
+      <small class="muted">{{ t('pay_secure') }}</small>
+    </form>
+    {% elif editable %}
     <form method="post" action="/cases/{{ case.id }}/submit">
       <input type="hidden" name="csrf_token" value="{{ csrf }}">
       <button class="btn btn-lg" type="submit" {% if not progress.complete %}disabled{% endif %}>{{ t('case_submit') }}</button>

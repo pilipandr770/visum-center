@@ -57,3 +57,9 @@ async def public_chat(request: Request):
         return JSONResponse({"error": "bad request"}, status_code=400)
     history = [m for m in messages if isinstance(m, dict)]
     return chat.public_reply(history)
+
+
+@router.get("/extension/privacy")
+def extension_privacy(request: Request, user: User | None = Depends(optional_user)):
+    """Политика конфиденциальности расширения Chrome (нужна для Chrome Web Store). Текст на английском и немецком."""
+    return render(request, "extension_privacy.html", user=user)

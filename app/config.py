@@ -47,6 +47,11 @@ OPENAI_TRANSCRIBE_MODEL = os.getenv("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-mini-tran
 DOC_AI_CHECK = os.getenv("DOC_AI_CHECK", "1") == "1"
 # Партнёрская сеть Awin (страховки): ID издателя после одобрения программы
 AWIN_AFFILIATE_ID = os.getenv("AWIN_AFFILIATE_ID", "").strip()
+# Stripe Checkout. Пусто — онлайн-оплата выключена, подача дела не требует оплаты.
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "").strip()
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "").strip()
+# Ссылка на расширение в Chrome Web Store (после публикации); пусто — в админке ссылка на ZIP
+EXT_STORE_URL = os.getenv("EXT_STORE_URL", "").strip()
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
 
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))

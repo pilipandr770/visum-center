@@ -3,9 +3,9 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
-from . import casechat, catalog, chat, config, docreview, files, security
+from . import casechat, catalog, chat, config, docreview, files, payments, security
 from .db import get_db
 from .models import CHAT_KIND, DELIVERABLE_KIND, EDITABLE_STATUSES, Case, Document, Message, User
 from .web import audit, csrf_guard, current_lang, flash, get_own_case, render, require_user
@@ -56,6 +56,8 @@ def _case_page(request: Request, user: User, case: Case, status_code: int = 200,
         messages=msgs, last_id=msgs[-1]["id"] if msgs else 0,
         chat_files=[d for d in case.documents if d.kind == CHAT_KIND],
         opt=catalog.get_option(svc, case.option_key), option_label=catalog.option_label,
+        needs_payment=payments.needs_payment(case),
+        pay_total=sum(c.price_eur for c in payments.order_cases(object_session(case), case)) if payments.needs_payment(case) else 0,
     )
 
 
@@ -99,7 +101,9 @@ def submit_case(case_id: str, request: Request, user: User = Depends(require_use
     case = get_own_case(db, user, case_id)
     svc = catalog.get_service(case.service_key)
     if case.status in EDITABLE_STATUSES:
-        if catalog.progress(svc, case.answers or {}, valid_documents(case))["complete"]:
+        if payments.needs_payment(case):
+            flash(request, "pay_first", "err")
+        elif catalog.progress(svc, case.answers or {}, valid_documents(case))["complete"]:
             previous = case.status
             case.status = "review"
             case.submitted_at = datetime.now(timezone.utc)
@@ -282,4 +286,50 @@ def case_chat_file(case_id: str, background: BackgroundTasks, kind: str = Form("
     if docreview.enabled():
         background.add_task(docreview.review_document, case.id, doc.id, expected)
     audit(db, "document_uploaded", user_id=user.id, case_id=case.id, detail="chat")
+    return {"ok": True}
+
+
+@router.post("/cases/{case_id}/pay", dependencies=[Depends(csrf_guard)])
+def pay_case(case_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Оплатить заказ (все неоплаченные дела того же заказа) на странице Stripe."""
+    case = get_own_case(db, user, case_id)
+    cases = payments.order_cases(db, case)
+    if not cases:
+        return RedirectResponse(f"/cases/{case.id}", status_code=303)
+    try:
+        url = payments.create_checkout(cases, user, current_lang(request), case.id)
+    except Exception:  # Stripe недоступен или ключ неверный: клиенту — понятная ошибка, детали в журнал
+        audit(db, "payment_start_failed", user_id=user.id, case_id=case.id)
+        flash(request, "pay_error", "err")
+        return RedirectResponse(f"/cases/{case.id}", status_code=303)
+    audit(db, "payment_started", user_id=user.id, case_id=case.id, detail=f"{len(cases)} cases")
+    return RedirectResponse(url, status_code=303)
+
+
+@router.get("/cases/{case_id}/paid")
+def case_paid(case_id: str, request: Request, session_id: str = "", user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Возврат со страницы оплаты. Сумму и статус подтверждает Stripe, а не параметры адреса."""
+    case = get_own_case(db, user, case_id)
+    try:
+        payments.confirm_return(db, session_id, user)
+    except Exception:
+        pass  # вебхук всё равно отметит оплату
+    db.refresh(case)
+    flash(request, "pay_done" if case.paid_at else "pay_pending", "ok" if case.paid_at else "err")
+    return RedirectResponse(f"/cases/{case.id}", status_code=303)
+
+
+@router.post("/webhooks/stripe")
+async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
+    """События Stripe: завершённая оплата заказа. Подпись проверяется секретом STRIPE_WEBHOOK_SECRET."""
+    raw = await request.body()
+    if not payments.verify_webhook(raw, request.headers.get("stripe-signature", ""), config.STRIPE_WEBHOOK_SECRET):
+        return Response(status_code=400)
+    import json
+    try:
+        event = json.loads(raw)
+    except ValueError:
+        return Response(status_code=400)
+    if event.get("type") in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+        payments.apply_session(db, (event.get("data") or {}).get("object") or {})
     return {"ok": True}

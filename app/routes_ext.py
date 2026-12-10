@@ -41,7 +41,7 @@ def ext_page(request: Request, staff: User = Depends(require_staff), db: Session
     tokens = list(db.scalars(select(ExtToken).where(ExtToken.user_id == staff.id, ExtToken.revoked.is_(False))
                              .order_by(ExtToken.created_at.desc())))
     return render(request, "admin/extension.html", user=staff, tokens=tokens, new_token=new_token,
-                  site_url=str(request.base_url).rstrip("/"))
+                  store_url=config.EXT_STORE_URL, site_url=str(request.base_url).rstrip("/"))
 
 
 @router.post("/admin/extension/token", dependencies=[Depends(csrf_guard)])
