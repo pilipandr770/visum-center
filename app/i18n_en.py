@@ -93,7 +93,7 @@ EN = {
     "landing_ask_title": "Got a question?",
     "landing_ask_text": "The assistant instantly names the visa, processing time and price. Our staff help in chat or on WhatsApp.",
     "landing_ask_chat": "Write in chat",
-    "nav_insurance": "Insurance", "ins_title": "Insurance for your trip", "ins_ad": "Partner link",
+    "nav_menu": "Menu", "nav_insurance": "Insurance", "ins_title": "Insurance for your trip", "ins_ad": "Partner link",
     "ins_lead_outbound": "Many countries require travel health insurance for the visa. You can buy it directly from the insurer.",
     "ins_lead_incoming": "Invited guests to Germany? For the Schengen visa they need travel health insurance.",
     "ins_go": "Go to", "ins_page_title": "Travel insurance",

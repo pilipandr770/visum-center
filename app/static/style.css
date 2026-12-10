@@ -349,3 +349,78 @@ h1 .flag { font-size: .9em; }
 .ins-item p { margin: 0; flex: 1; color: var(--muted-strong); font-size: .92rem; }
 .ins-item .btn { align-self: flex-start; }
 .ins-note { color: var(--muted-strong); margin: 0; }
+
+/* ===== телефоны и планшеты (стоит в конце файла, чтобы перекрывать базовые правила) ===== */
+.burger { display: none; }
+html.cw-lock, html.cw-lock body { overflow: hidden; }
+input, select, textarea { max-width: 100%; }
+img { max-width: 100%; height: auto; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 900px) {
+  .site-header .header-in { flex-wrap: nowrap; min-height: 58px; gap: 12px; }
+  .logo img { height: 32px; }
+  .burger { display: grid; place-items: center; margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--border);
+    border-radius: var(--r-md); background: var(--surface); cursor: pointer; padding: 0; }
+  .burger span, .burger span::before, .burger span::after { display: block; width: 20px; height: 2px; background: var(--text);
+    border-radius: 2px; position: relative; transition: transform .2s, background .2s; }
+  .burger span::before, .burger span::after { content: ""; position: absolute; left: 0; }
+  .burger span::before { top: -6px; }
+  .burger span::after { top: 6px; }
+  .menu-open .burger span { background: transparent; }
+  .menu-open .burger span::before { transform: translateY(6px) rotate(45deg); }
+  .menu-open .burger span::after { transform: translateY(-6px) rotate(-45deg); }
+  .header-right { display: none; }
+  .site-header.menu-open { background: var(--surface); box-shadow: var(--shadow-soft); }
+  .site-header.menu-open .header-in { flex-wrap: wrap; padding-bottom: 14px; }
+  .site-header.menu-open .nav { display: flex; flex-direction: column; gap: 0; width: 100%; order: 3; font-size: 1.05rem; }
+  .site-header.menu-open .nav a { padding: 12px 4px; border-bottom: 1px solid var(--border); }
+  .site-header.menu-open .header-right { display: flex; width: 100%; order: 4; margin: 10px 0 0; gap: 10px; }
+  .site-header.menu-open .header-right .btn { flex: 1 1 auto; }
+  .site-header.menu-open .lang { width: 100%; margin: 0 0 4px; font-size: 1.05rem; }
+  .site-header.menu-open .lang a { padding: 6px 10px 6px 0; }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 1.65rem; margin-top: 20px; }
+  .card { padding: 16px; }
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 36px; }
+  input, select, textarea { font-size: 16px; } /* iOS не приближает страницу при вводе */
+  .footer-cols { grid-template-columns: 1fr; gap: 18px; }
+
+  /* чат на весь экран; высота следует за клавиатурой (widget.js задаёт --cw-h) */
+  .dock { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+  .dock-btn { width: 54px; height: 54px; }
+  .cw { inset: auto 0 auto 0; top: var(--cw-top, 0); width: 100%; height: var(--cw-h, 100dvh); max-height: none;
+    border-radius: 0; border: 0; box-shadow: none; z-index: 60; }
+  .cw-head { padding-top: max(12px, env(safe-area-inset-top)); }
+  .cw-close { font-size: 2rem; width: 44px; height: 44px; }
+  .cw-form { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .cw-form .btn { min-width: 48px; }
+  .cw-mic { width: 48px; }
+  .cw-note { display: none; }
+  html.cw-lock .dock { display: none; }
+  .cw .msg { max-width: 88%; }
+}
+@media (max-width: 640px) {
+  .price-row { flex-wrap: wrap; gap: 6px 12px; }
+  .price-row span { flex: 1 1 100%; min-width: 0; }
+  .price-row b { margin-right: auto; }
+  .option { gap: 10px; }
+  .option .btn { width: 100%; }
+  .case-head { flex-wrap: wrap; gap: 8px; }
+  .upload { flex-wrap: wrap; }
+  .upload input[type=file] { width: 100%; }
+  .doc-file { flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  main.wrap { padding-bottom: 96px; } /* кнопки чата не закрывают низ страницы */
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 12px 14px; }
+  .kpi b { font-size: 1.5rem; }
+  .filters select, .filters input { width: 100%; }
+  .table th, .table td { white-space: nowrap; }
+  .filter-btns { flex-wrap: wrap; }
+}

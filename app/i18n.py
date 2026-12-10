@@ -234,6 +234,7 @@ _EXTRA = {
     },
 }
 _EXTRA["ru"].update({
+    "nav_menu": "Меню",
     "nav_visa": "Визы", "nav_consular": "Консульские услуги",
     "visa_title": "Виза для вашего направления",
     "visa_lead": "Выберите страну: увидите подходящие визы и разрешения, срок оформления и полную цену со всеми сборами.",
@@ -256,6 +257,7 @@ _EXTRA["ru"].update({
     "adm_col_price": "Цена",
 })
 _EXTRA["de"].update({
+    "nav_menu": "Menü",
     "nav_visa": "Visum", "nav_consular": "Konsulardienste",
     "visa_title": "Visum für Ihr Reiseziel",
     "visa_lead": "Wählen Sie ein Land: Sie sehen passende Visa und Reisegenehmigungen, Bearbeitungszeit und den Gesamtpreis inklusive aller Gebühren.",

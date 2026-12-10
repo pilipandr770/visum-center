@@ -1,4 +1,5 @@
 """Общие помощники веб-слоя: рендер шаблонов, язык, CSRF, текущий пользователь, аудит."""
+import time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -10,6 +11,9 @@ from sqlalchemy.orm import Session
 from . import catalog, config, i18n, insurance, security
 from .db import get_db
 from .models import AuditLog, Case, User
+
+# меняется при каждом запуске: браузеры не держат старые style.css и *.js после деплоя
+ASSET_V = str(int(time.time()))
 
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent / "templates"))
 
@@ -62,6 +66,7 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
         "now_year": datetime.now().year,
         "fmt_dt": fmt_dt,
         "wa_number": config.WHATSAPP_NUMBER,
+        "asset_v": ASSET_V,
         "insurance_offers": insurance.offers,
         "voice_on": config.WHISPER_BACKEND in ("local", "openai"),
         **ctx,

@@ -2,19 +2,20 @@
 <html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F7FAFD">
   <meta name="csrf-token" content="{{ csrf }}">
   <title>{% block title %}Visumcenter Frankfurt{% endblock %}</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <header class="site-header">
   <div class="wrap header-in">
     <a class="logo" href="{{ '/admin' if user and user.is_staff else '/' }}"><img src="/static/logo.svg" alt="Visumcenter" width="196" height="38"></a>
-    <nav class="nav" aria-label="main">
+    <button class="burger" type="button" aria-label="{{ t('nav_menu') }}" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="main">
       {% if user and user.is_staff %}
         <a href="/admin">{{ t('nav_admin') }}</a>
         <a href="/admin/inbox">{{ t('nav_inbox') }} <i class="nav-badge" data-inbox-count hidden></i></a>
@@ -120,7 +121,8 @@
   </div>
   <div class="wrap footer-bottom">© {{ now_year }} {{ office.name }}. {{ t('footer_rights') }}</div>
 </footer>
-<script src="/static/chat.js" defer></script>
-{% if user and user.is_staff %}<script src="/static/inbox.js" defer></script>{% else %}<script src="/static/widget.js" defer></script>{% endif %}
+<script src="/static/site.js?v={{ asset_v }}" defer></script>
+<script src="/static/chat.js?v={{ asset_v }}" defer></script>
+{% if user and user.is_staff %}<script src="/static/inbox.js?v={{ asset_v }}" defer></script>{% else %}<script src="/static/widget.js?v={{ asset_v }}" defer></script>{% endif %}
 </body>
 </html>

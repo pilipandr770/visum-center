@@ -85,18 +85,37 @@
     api("GET", "/api/chat?after=" + lastId).then(function (data) { apply(data, true); }).catch(schedule);
   }
 
+  // На телефоне чат открывается на весь экран: прокрутку страницы блокируем, высоту подгоняем под клавиатуру.
+  var mobile = window.matchMedia("(max-width: 640px)");
+  var vv = window.visualViewport;
+  function fit() {
+    if (!vv || box.hidden || !mobile.matches) { box.style.removeProperty("--cw-h"); box.style.removeProperty("--cw-top"); return; }
+    box.style.setProperty("--cw-h", vv.height + "px");
+    box.style.setProperty("--cw-top", vv.offsetTop + "px");
+    log.scrollTop = log.scrollHeight;
+  }
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+
   function open() {
     box.hidden = false;
     dot.hidden = true;
     toggle.setAttribute("aria-expanded", "true");
+    document.documentElement.classList.toggle("cw-lock", mobile.matches);
     sessionStorage.setItem("cw-open", "1");
-    (loaded ? Promise.resolve() : load()).then(function () { schedule(); input.focus(); });
+    fit();
+    (loaded ? Promise.resolve() : load()).then(function () {
+      schedule();
+      log.scrollTop = log.scrollHeight;
+      if (!mobile.matches) input.focus(); // на телефоне клавиатура не выскакивает сама
+    });
   }
 
   function close() {
     box.hidden = true;
     toggle.setAttribute("aria-expanded", "false");
+    document.documentElement.classList.remove("cw-lock");
     sessionStorage.removeItem("cw-open");
+    fit();
     schedule();
   }
 
@@ -165,6 +184,7 @@
     });
   }
 
-  if (sessionStorage.getItem("cw-open")) open();
+  // на телефоне не разворачиваем чат на весь экран при каждом переходе по сайту
+  if (sessionStorage.getItem("cw-open") && !mobile.matches) open();
   else load().then(schedule); // история загружается сразу, чтобы ответ сотрудника подсветил кнопку
 })();
