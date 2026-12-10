@@ -8,6 +8,7 @@
   <title>{% block title %}Visumcenter Frankfurt{% endblock %}</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <header class="site-header">
@@ -21,6 +22,7 @@
       {% else %}
         <a href="/visa">{{ t('nav_visa') }}</a>
         <a href="/consular">{{ t('nav_consular') }}</a>
+        <a href="/documents">{{ t('nav_documents') }}</a>
         <a href="/prices">{{ t('nav_prices') }}</a>
         <a href="/#faq">{{ t('nav_faq') }}</a>
         <a href="/#kontakt">{{ t('nav_contact') }}</a>
@@ -100,6 +102,7 @@
       <h4>{{ t('footer_service') }}</h4>
       <a href="/visa">{{ t('nav_visa') }}</a>
       <a href="/consular">{{ t('nav_consular') }}</a>
+      <a href="/documents">{{ t('nav_documents') }}</a>
       <a href="/prices">{{ t('nav_prices') }}</a>
       <a href="/#faq">{{ t('nav_faq') }}</a>
     </div>

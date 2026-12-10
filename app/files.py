@@ -67,6 +67,19 @@ def save_encrypted(case_id: str, original_name: str, data: bytes) -> dict:
     }
 
 
+DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def save_generated(case_id: str, data: bytes, content_type: str = DOCX_TYPE) -> dict:
+    """Сохранить файл, который создали мы сами (не загрузка клиента): без проверки формата, так же зашифрованно."""
+    stored_name = uuid.uuid4().hex + ".bin"
+    directory = case_dir(case_id)
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / stored_name).write_bytes(_fernet().encrypt(data))
+    return {"stored_name": stored_name, "content_type": content_type, "size": len(data),
+            "sha256": hashlib.sha256(data).hexdigest()}
+
+
 def read_decrypted(case_id: str, stored_name: str) -> bytes:
     # stored_name генерируется сервером; проверяем, что это просто имя файла
     if "/" in stored_name or "\\" in stored_name or ".." in stored_name:

@@ -93,5 +93,9 @@ EN = {
     "landing_ask_title": "Got a question?",
     "landing_ask_text": "The assistant instantly names the visa, processing time and price. Our staff help in chat or on WhatsApp.",
     "landing_ask_chat": "Write in chat",
+    "nav_documents": "Documents", "docs_title": "Document service",
+    "docs_lead": "Business plan and financial plan for starting a business, a bank, the employment agency or a self-employment visa. You fill in the questionnaire and figures, we prepare the document, and our staff review it before handover.",
+    "docs_order": "Order", "docs_note": "We do not provide tax advice or expert opinions (fachkundige Stellungnahme); if needed, we tell you whom to contact.",
+    "case_deliverable": "Finished document", "err_bad_number": "please enter a number",
     "conv_bot": "Bot", "conv_waiting": "Waiting", "conv_operator": "With staff", "conv_closed": "Closed",
 }

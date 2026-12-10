@@ -41,3 +41,58 @@ consular_request:
   documents:
     - {kind: passport_scan, required: false, label: {ru: "Скан паспорта (если есть)", de: "Passscan (falls vorhanden)", en: "Passport scan (if available)"}}
     - {kind: other, required: false, label: {ru: "Другой документ по делу", de: "Weiteres Dokument", en: "Other document"}}
+
+# Цифры для финансового плана (app/finplan.py). Суммы в евро, без НДС.
+finance:
+  fields:
+    - key: own_funds
+      type: number
+      required: true
+      label: {ru: "Собственные средства, €", de: "Eigenkapital, €", en: "Own funds, €"}
+    - key: loan_amount
+      type: number
+      required: false
+      label: {ru: "Кредит, € (если нужен)", de: "Kredit, € (falls benötigt)", en: "Loan, € (if needed)"}
+    - key: loan_rate
+      type: number
+      required: false
+      label: {ru: "Ставка кредита, % годовых", de: "Kreditzins, % p. a.", en: "Loan interest, % p.a."}
+    - key: loan_years
+      type: number
+      required: false
+      label: {ru: "Срок кредита, лет", de: "Kreditlaufzeit, Jahre", en: "Loan term, years"}
+    - key: investments
+      type: textarea
+      required: false
+      label: {ru: "Вложения на старте: по строке «статья: сумма»", de: "Investitionen zum Start: je Zeile „Posten: Betrag“", en: "Start-up investments: one per line \"item: amount\""}
+      help: {ru: "Например: Ноутбук: 1500", de: "Zum Beispiel: Laptop: 1500", en: "For example: Laptop: 1500"}
+    - key: revenue_month1
+      type: number
+      required: true
+      label: {ru: "Выручка в первый месяц, €", de: "Umsatz im ersten Monat, €", en: "Revenue in the first month, €"}
+    - key: revenue_growth
+      type: number
+      required: true
+      label: {ru: "Рост выручки в месяц в первый год, %", de: "Umsatzwachstum pro Monat im ersten Jahr, %", en: "Monthly revenue growth in year one, %"}
+    - key: revenue_growth_y23
+      type: number
+      required: false
+      label: {ru: "Рост выручки за год во 2-м и 3-м году, %", de: "Umsatzwachstum pro Jahr in Jahr 2 und 3, %", en: "Annual revenue growth in years 2 and 3, %"}
+    - key: variable_costs
+      type: number
+      required: true
+      label: {ru: "Переменные затраты (материал, товар), % от выручки", de: "Variable Kosten (Material, Ware), % vom Umsatz", en: "Variable costs (materials, goods), % of revenue"}
+    - key: fixed_costs
+      type: textarea
+      required: true
+      label: {ru: "Постоянные расходы в месяц: по строке «статья: сумма»", de: "Fixkosten pro Monat: je Zeile „Posten: Betrag“", en: "Fixed costs per month: one per line \"item: amount\""}
+      help: {ru: "Например: Аренда: 900", de: "Zum Beispiel: Miete: 900", en: "For example: Rent: 900"}
+    - key: staff_costs
+      type: number
+      required: false
+      label: {ru: "Зарплаты сотрудников в месяц, €", de: "Personalkosten pro Monat, €", en: "Staff costs per month, €"}
+    - key: owner_draw
+      type: number
+      required: true
+      label: {ru: "Сколько вам нужно на жизнь в месяц (Privatentnahme), €", de: "Privatentnahme pro Monat, €", en: "Owner's drawings per month, €"}
+  documents: []

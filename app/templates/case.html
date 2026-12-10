@@ -28,6 +28,13 @@
 
 <div class="case-layout">
   <div class="case-main">
+    {% set ready = case.documents | selectattr('kind', 'equalto', 'deliverable') | list %}
+    {% if ready %}
+    <section class="card deliverable">
+      <h2>{{ t('case_deliverable') }}</h2>
+      {% for d in ready %}<p><a class="btn" href="/cases/{{ case.id }}/documents/{{ d.id }}">⬇ {{ d.original_name }}</a></p>{% endfor %}
+    </section>
+    {% endif %}
 
     <section class="card">
       <h2>{{ t('case_form') }}</h2>
@@ -46,6 +53,8 @@
             </select>
           {% elif f.type == 'textarea' %}
             <textarea name="{{ f.key }}" rows="3" maxlength="2000" {% if not editable %}disabled{% endif %}>{{ val }}</textarea>
+          {% elif f.type == 'number' %}
+            <input type="text" inputmode="decimal" name="{{ f.key }}" maxlength="20" value="{{ val }}" {% if not editable %}disabled{% endif %}>
           {% elif f.type == 'date' %}
             <input type="date" name="{{ f.key }}" value="{{ val }}" {% if not editable %}disabled{% endif %}>
           {% else %}

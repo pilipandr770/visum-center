@@ -6,8 +6,8 @@ import yaml
 
 from . import config
 
-LANGS = ("ru", "de")
-FIELD_TYPES = {"text", "textarea", "date", "select"}
+LANGS = ("ru", "de", "en")
+FIELD_TYPES = {"text", "textarea", "date", "select", "number"}
 
 
 def loc(value, lang: str):
@@ -59,14 +59,16 @@ DEFAULT_STEPS = {
 def load_catalog() -> tuple[dict[str, dict], list[dict], list[dict]]:
     """Вернуть (все заказываемые услуги по ключу, страны с продуктами, группы консульских услуг)."""
     catalog: dict[str, dict] = {}
+    forms = _load_yaml("_forms.yaml") or {}
     for path in sorted(config.SERVICES_DIR.glob("*.yaml")):
         if path.name.startswith("_"):
             continue
         svc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if svc.get("include_form"):
+            # общий блок полей (например, цифры финплана) дописывается в конец анкеты
+            svc["fields"] = list(svc["fields"]) + list(forms[svc["include_form"]]["fields"])
         _validate(svc, path)
         catalog[svc["key"]] = svc
-
-    forms = _load_yaml("_forms.yaml") or {}
 
     def body(src: dict, path: str) -> dict:
         if src.get("service"):
@@ -89,7 +91,7 @@ def load_catalog() -> tuple[dict[str, dict], list[dict], list[dict]]:
             b = body(p, f"_visa_catalog.yaml:{p['code']}")
             entry = {
                 "key": key, "code": p["code"], "kind": p["kind"], "country": c["key"],
-                "title": {lg: f"{c['name'][lg]}: {p['title'][lg]}" for lg in LANGS},
+                "title": {lg: f"{loc(c['name'], lg)}: {loc(p['title'], lg)}" for lg in LANGS},
                 "product_title": p["title"], "summary": p.get("details", {}), "details": p.get("details", {}),
                 "options": p.get("options", []), "price_on_request": bool(p.get("price_on_request")) or not p.get("options"),
                 "fields": b["fields"], "documents": b["documents"],
@@ -117,10 +119,24 @@ def load_catalog() -> tuple[dict[str, dict], list[dict], list[dict]]:
             _validate(entry, f"_consular.yaml:{it['code']}")
             catalog[key] = entry
             it["key"] = key
-    return catalog, countries, groups
+
+    # документ-сервис: подробная анкета из services/*.yaml + варианты срока и цены из _documents.yaml
+    doc_groups = (_load_yaml("_documents.yaml") or {}).get("groups", [])
+    for g in doc_groups:
+        for it in g["items"]:
+            base = catalog.get(it["service"])
+            if base is None:
+                raise ValueError(f"_documents.yaml: нет услуги {it['service']}")
+            base.update({
+                "code": it["code"], "kind": "document", "group": g["key"], "details": it.get("details", {}),
+                "options": it.get("options", []), "price_on_request": not it.get("options"),
+            })
+            it["key"] = base["key"]
+            it["title"] = base["title"]
+    return catalog, countries, groups, doc_groups
 
 
-CATALOG, COUNTRIES, CONSULAR_GROUPS = load_catalog()
+CATALOG, COUNTRIES, CONSULAR_GROUPS, DOCUMENT_GROUPS = load_catalog()
 for _c in COUNTRIES:
     # ISO-код из эмодзи флага: эмодзи флагов не рисуются в Windows, поэтому показываем код
     _c["iso"] = "".join(chr(ord(ch) - 0x1F1E6 + ord("A")) for ch in _c.get("flag", "") if 0x1F1E6 <= ord(ch) <= 0x1F1FF)
@@ -179,11 +195,30 @@ def catalog_digest(lang: str) -> str:
     for g in CONSULAR_GROUPS:
         for it in g["items"]:
             lines.append(f"- {loc(g['name'], lang)}: {loc(it['title'], lang)} — {it['price']} €; /consular")
+    for g in DOCUMENT_GROUPS:
+        for it in g["items"]:
+            variants = ", ".join(f"{option_label(o, lang)} — {o['price']} €" for o in it.get("options", []))
+            lines.append(f"- {loc(g['name'], lang)}: {loc(it['title'], lang)} ({loc(it.get('details', ''), lang)}); {variants}; /documents")
     return "\n".join(lines)
 
 
 def get_service(key: str) -> dict | None:
     return CATALOG.get(key)
+
+
+def parse_number(value: str) -> float | int:
+    """«1.500,50», «1500.5», «1 500» → число. Отрицательные и нечисла — ValueError."""
+    v = value.strip().replace(" ", "").replace("€", "").replace("%", "")
+    if "," in v and "." in v:
+        v = v.replace(".", "").replace(",", ".") if v.rfind(",") > v.rfind(".") else v.replace(",", "")
+    elif "." in v and all(len(part) == 3 for part in v.split(".")[1:]):
+        v = v.replace(".", "")  # 1.500 — немецкая запись тысяч
+    else:
+        v = v.replace(",", ".")
+    n = float(v)
+    if n < 0 or n != n or n > 1e9:
+        raise ValueError(value)
+    return int(n) if n.is_integer() else round(n, 2)
 
 
 def validate_answers(svc: dict, raw: dict[str, str], lang: str) -> tuple[dict, dict]:
@@ -206,6 +241,12 @@ def validate_answers(svc: dict, raw: dict[str, str], lang: str) -> tuple[dict, d
                 date.fromisoformat(value)
             except ValueError:
                 errors[key] = "bad_date"
+                continue
+        if f["type"] == "number":
+            try:
+                value = str(parse_number(value))
+            except ValueError:
+                errors[key] = "bad_number"
                 continue
         if f["type"] == "select" and value not in {c["value"] for c in f["choices"]}:
             errors[key] = "bad_choice"

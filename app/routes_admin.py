@@ -3,15 +3,15 @@
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from . import catalog, files, security
-from .db import get_db
+from . import catalog, docgen, files, finplan, security
+from .db import SessionLocal, get_db
 from .models import (
-    OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
+    DELIVERABLE_KIND, OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
     AuditLog, Case, CaseNote, Document, User,
 )
 from .routes_auth import EMAIL_RE
@@ -21,6 +21,7 @@ router = APIRouter(prefix="/admin")
 
 PAGE_SIZE = 50
 NOTE_MAX = 4000
+DRAFT_MAX = 100_000
 
 
 def _case(db: Session, case_id: str) -> Case:
@@ -106,6 +107,8 @@ def case_detail(case_id: str, request: Request, staff: User = Depends(require_st
         progress=catalog.progress(svc, case.answers or {}, case.documents),
         staff_list=_staff(db), operator_statuses=OPERATOR_STATUSES,
         history=history, actors=actors, messages=case.messages[-100:],
+        is_doc=docgen.is_document_service(svc), deliverables=[d for d in case.documents if d.kind == DELIVERABLE_KIND],
+        fin=finplan.compute(case.answers or {}) if docgen.is_document_service(svc) else None, finplan=finplan,
     )
 
 
@@ -284,3 +287,88 @@ def audit_page(request: Request, page: int = 1, admin: User = Depends(require_ad
     ids = {r.user_id for r in rows if r.user_id}
     actors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
     return render(request, "admin/audit.html", user=admin, rows=rows, actors=actors, page=page)
+
+
+# ---------- документ-сервис: черновик от ИИ, правка, выдача DOCX ----------
+
+def _doc_case(db: Session, case_id: str) -> tuple[Case, dict]:
+    case = _case(db, case_id)
+    svc = catalog.get_service(case.service_key)
+    if not docgen.is_document_service(svc):
+        raise HTTPException(status_code=404, detail="not found")
+    return case, svc
+
+
+def _generate_in_background(case_id: str) -> None:
+    """Модель пишет план 1–3 минуты, поэтому не держим запрос сотрудника."""
+    with SessionLocal() as db:
+        case = db.get(Case, case_id)
+        if case is None:
+            return
+        text = docgen.generate_draft(catalog.get_service(case.service_key), case.answers or {})
+        case.draft_state = "ready" if text else "failed"
+        if text:
+            case.draft = text
+        db.commit()
+
+
+@router.post("/cases/{case_id}/draft/generate", dependencies=[Depends(csrf_guard)])
+def draft_generate(case_id: str, request: Request, background: BackgroundTasks,
+                   staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case, _svc = _doc_case(db, case_id)
+    if case.draft_state != "generating":
+        case.draft_state = "generating"
+        if case.assigned_to is None:
+            case.assigned_to = staff.id
+        db.commit()
+        background.add_task(_generate_in_background, case.id)
+        audit(db, "staff_draft_generate", user_id=staff.id, case_id=case.id)
+    return RedirectResponse(f"/admin/cases/{case.id}#draft", status_code=303)
+
+
+@router.post("/cases/{case_id}/draft", dependencies=[Depends(csrf_guard)])
+def draft_save(case_id: str, request: Request, draft: str = Form(""),
+               staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case, _svc = _doc_case(db, case_id)
+    case.draft = draft.replace("\r\n", "\n")[:DRAFT_MAX]
+    case.draft_state = "ready"
+    db.commit()
+    audit(db, "staff_draft_saved", user_id=staff.id, case_id=case.id)
+    flash(request, "adm_draft_saved")
+    return RedirectResponse(f"/admin/cases/{case.id}#draft", status_code=303)
+
+
+@router.get("/cases/{case_id}/draft.docx")
+def draft_preview(case_id: str, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case, svc = _doc_case(db, case_id)
+    data = docgen.build_docx(svc, case.answers or {}, case.draft or "")
+    return Response(data, media_type=files.DOCX_TYPE, headers={
+        "Content-Disposition": f"attachment; filename*=UTF-8''{quote(docgen.file_name(svc, case.answers or {}))}",
+        "Cache-Control": "no-store"})
+
+
+@router.post("/cases/{case_id}/deliver", dependencies=[Depends(csrf_guard)])
+def deliver(case_id: str, request: Request, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Собрать DOCX из утверждённого черновика и положить клиенту в кабинет (зашифрованно). Дело — «готово»."""
+    case, svc = _doc_case(db, case_id)
+    if not (case.draft or "").strip():
+        flash(request, "adm_draft_empty", "err")
+        return RedirectResponse(f"/admin/cases/{case.id}#draft", status_code=303)
+    data = docgen.build_docx(svc, case.answers or {}, case.draft)
+    for old in [d for d in case.documents if d.kind == DELIVERABLE_KIND]:
+        files.delete_file(case.id, old.stored_name)
+        db.delete(old)
+    meta = files.save_generated(case.id, data)
+    db.add(Document(case_id=case.id, kind=DELIVERABLE_KIND, original_name=docgen.file_name(svc, case.answers or {}), **meta))
+    case.status = "done"
+    if case.assigned_to is None:
+        case.assigned_to = staff.id
+    lang = docgen.plan_lang(case.answers or {})
+    db.add(CaseNote(case_id=case.id, author_id=staff.id, to_client=True, body={
+        "ru": "Готовый документ лежит в вашем деле, раздел «Готовый документ». Если нужно что-то поправить, напишите нам.",
+        "en": "Your finished document is in your case under \"Finished document\". If anything needs changing, write to us.",
+    }.get(lang, "Ihr fertiges Dokument liegt in Ihrem Vorgang unter „Fertiges Dokument“. Für Änderungen schreiben Sie uns.")))
+    db.commit()
+    audit(db, "staff_document_delivered", user_id=staff.id, case_id=case.id)
+    flash(request, "adm_delivered")
+    return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)

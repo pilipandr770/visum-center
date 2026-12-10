@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ case.id[:8] }} · {{ loc(svc.title) }}{% endblock %}
 {% block body_class %}staff{% endblock %}
+{% block head %}{% if is_doc and case.draft_state == 'generating' %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
 {% block content %}
 <p><a href="/admin">{{ t('adm_back') }}</a></p>
 <div class="case-head">
@@ -52,6 +53,47 @@
       </div>
       {% endfor %}
     </section>
+
+    {% if is_doc %}
+    <section class="card" id="draft">
+      <h2>{{ t('adm_draft') }}</h2>
+      <div class="fin-kpis">
+        <span>{{ t('adm_fin_need') }}: <b>{{ finplan.eur(fin.need) }}</b></span>
+        <span>{{ t('adm_fin_gap') }}: <b class="{{ 'neg' if fin.gap < 0 }}">{{ finplan.eur(fin.gap) }}</b></span>
+        <span>{{ t('adm_fin_min') }}: <b class="{{ 'neg' if fin.min_balance < 0 }}">{{ finplan.eur(fin.min_balance) }}</b></span>
+        <span>{{ t('adm_fin_be') }}: <b>{{ fin.break_even_year or '—' }}</b></span>
+      </div>
+      {% if case.draft_state == 'generating' %}
+        <p class="flash flash-warn">{{ t('adm_draft_generating') }}</p>
+      {% elif case.draft_state == 'failed' %}
+        <p class="flash flash-err">{{ t('adm_draft_failed') }}</p>
+      {% endif %}
+      <form method="post" action="/admin/cases/{{ case.id }}/draft/generate" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn {{ 'btn-ghost' if case.draft else '' }}" type="submit" {% if case.draft_state == 'generating' %}disabled{% endif %}>
+          {{ t('adm_draft_regen') if case.draft else t('adm_draft_gen') }}</button>
+      </form>
+      {% if case.draft is not none %}
+      <form method="post" action="/admin/cases/{{ case.id }}/draft" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <textarea name="draft" rows="24" class="draft-text">{{ case.draft }}</textarea>
+        <small>{{ t('adm_draft_hint') }}</small>
+        <div class="filter-btns">
+          <button class="btn btn-ghost" type="submit">{{ t('adm_draft_save') }}</button>
+          <a class="btn btn-ghost" href="/admin/cases/{{ case.id }}/draft.docx">{{ t('adm_draft_preview') }}</a>
+        </div>
+      </form>
+      <form method="post" action="/admin/cases/{{ case.id }}/deliver">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn" type="submit">{{ t('adm_deliver') }}</button>
+        <small>{{ t('adm_deliver_hint') }}</small>
+      </form>
+      {% endif %}
+      {% for d in deliverables %}
+        <p class="doc-file">{{ t('adm_delivered_file') }}: <a href="/admin/cases/{{ case.id }}/documents/{{ d.id }}">{{ d.original_name }}</a> <small>{{ fmt_dt(d.created_at) }}</small></p>
+      {% endfor %}
+    </section>
+    {% endif %}
 
     <section class="card" id="notes">
       <h2>{{ t('adm_notes') }}</h2>

@@ -35,10 +35,16 @@ def consular(request: Request, user: User | None = Depends(optional_user)):
     return render(request, "consular.html", user=user, groups=catalog.CONSULAR_GROUPS)
 
 
+@router.get("/documents")
+def documents(request: Request, user: User | None = Depends(optional_user)):
+    return render(request, "documents.html", user=user, groups=catalog.DOCUMENT_GROUPS, services=catalog.CATALOG,
+                  option_label=catalog.option_label)
+
+
 @router.get("/prices")
 def prices(request: Request, user: User | None = Depends(optional_user)):
     return render(request, "prices.html", user=user, countries=catalog.COUNTRIES, groups=catalog.CONSULAR_GROUPS,
-                  services=catalog.CATALOG, option_label=catalog.option_label)
+                  doc_groups=catalog.DOCUMENT_GROUPS, services=catalog.CATALOG, option_label=catalog.option_label)
 
 
 def _order_target(key: str, option: str | None) -> tuple[dict, dict | None]:

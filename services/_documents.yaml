@@ -1,0 +1,13 @@
+# Документ-сервис. Цены условные (10.12.2026) — согласовать с владельцем.
+groups:
+  - key: business
+    name: {ru: "Бизнес и самозанятость", de: "Gründung und Selbstständigkeit", en: "Business and self-employment"}
+    items:
+      - code: BP
+        service: business-plan
+        details: {ru: "Текст плана + финансовая часть · DE, EN или RU", de: "Plantext + Finanzteil · DE, EN oder RU", en: "Plan text + financial part · DE, EN or RU"}
+        options: [{key: standard, days: 5, unit: workdays, price: 490}, {key: express, days: 2, unit: workdays, price: 690}]
+      - code: FP
+        service: financial-plan
+        details: {ru: "Рентабельность на 3 года + ликвидность на 12 месяцев", de: "Rentabilität 3 Jahre + Liquidität 12 Monate", en: "Profitability 3 years + liquidity 12 months"}
+        options: [{key: standard, days: 3, unit: workdays, price: 290}, {key: express, days: 1, unit: workdays, price: 390}]

@@ -72,6 +72,9 @@ class Case(Base):
     order_ref: Mapped[str | None] = mapped_column(String(12), nullable=True, index=True)
     assigned_to: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Документ-сервис: черновик текста (Markdown) и его состояние: "" | generating | ready | failed
+    draft: Mapped[str | None] = mapped_column(Text, nullable=True)
+    draft_state: Mapped[str] = mapped_column(String(16), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
@@ -100,6 +103,9 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     case: Mapped[Case] = relationship(back_populates="messages")
+
+
+DELIVERABLE_KIND = "deliverable"  # готовый результат от нас (например, DOCX бизнес-плана); клиент не может удалить
 
 
 class Document(Base):

@@ -25,7 +25,7 @@ def normalize(messages: list[dict]) -> list[dict]:
     return out
 
 
-def complete(system: str, messages: list[dict], max_tokens: int = 700) -> str | None:
+def complete(system: str, messages: list[dict], max_tokens: int = 700, timeout: float = 30.0) -> str | None:
     """Вернуть ответ модели или None при ошибке (вызывающий код подставит запасной ответ)."""
     msgs = normalize(messages)
     if not msgs:
@@ -33,7 +33,7 @@ def complete(system: str, messages: list[dict], max_tokens: int = 700) -> str | 
     try:
         import anthropic
 
-        client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY, timeout=30.0)
+        client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY, timeout=timeout)
         resp = client.messages.create(
             model=config.ANTHROPIC_MODEL,
             max_tokens=max_tokens,

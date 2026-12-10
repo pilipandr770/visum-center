@@ -313,6 +313,36 @@ _EXTRA["de"].update({
     "adm_wa_failed": "Nachricht gespeichert, aber WhatsApp hat sie abgelehnt. Einstellungen oder 24-Stunden-Fenster prüfen.",
     "adm_wa_window": "Letzte Kundennachricht älter als 24 Stunden: WhatsApp stellt nur Vorlagen zu.",
 })
+_EXTRA["ru"].update({
+    "nav_documents": "Документы", "docs_title": "Документ-сервис",
+    "docs_lead": "Бизнес-план и финансовый план для старта бизнеса, банка, агентства по труду или визы самозанятого. Вы заполняете анкету и цифры, мы готовим документ, сотрудник проверяет его до выдачи.",
+    "docs_order": "Заказать", "docs_note": "Налоговые консультации и fachkundige Stellungnahme мы не даём: при необходимости подскажем, к кому обратиться.",
+    "case_deliverable": "Готовый документ", "err_bad_number": "введите число",
+    "adm_draft": "Черновик документа", "adm_draft_gen": "Сгенерировать черновик (ИИ)", "adm_draft_regen": "Сгенерировать заново",
+    "adm_draft_generating": "ИИ пишет черновик, обычно 1–3 минуты. Страница обновится сама.",
+    "adm_draft_failed": "Не удалось получить черновик от ИИ. Попробуйте ещё раз или напишите текст вручную.",
+    "adm_draft_hint": "Markdown: ## заголовок, - список. Места [ОТКРЫТО: …] уточните у клиента. Таблицы финплана добавятся в DOCX автоматически.",
+    "adm_draft_save": "Сохранить черновик", "adm_draft_preview": "Скачать DOCX для проверки", "adm_draft_saved": "Черновик сохранён.",
+    "adm_draft_empty": "Черновик пустой.", "adm_deliver": "Выдать клиенту DOCX",
+    "adm_deliver_hint": "Документ появится у клиента в деле, дело получит статус «Готово».", "adm_delivered": "Документ выдан клиенту.",
+    "adm_delivered_file": "Выдано", "adm_fin_need": "Потребность в капитале", "adm_fin_gap": "Финансирование ±",
+    "adm_fin_min": "Мин. остаток в 1-й год", "adm_fin_be": "Плюс после изъятий, год",
+})
+_EXTRA["de"].update({
+    "nav_documents": "Dokumente", "docs_title": "Dokumentenservice",
+    "docs_lead": "Businessplan und Finanzplan für Gründung, Bank, Agentur für Arbeit oder ein Visum für Selbstständige. Sie füllen Fragebogen und Zahlen aus, wir erstellen das Dokument, ein Mitarbeiter prüft es vor der Übergabe.",
+    "docs_order": "Bestellen", "docs_note": "Steuerberatung und fachkundige Stellungnahmen bieten wir nicht an; wir sagen Ihnen bei Bedarf, an wen Sie sich wenden.",
+    "case_deliverable": "Fertiges Dokument", "err_bad_number": "bitte eine Zahl eingeben",
+    "adm_draft": "Dokumententwurf", "adm_draft_gen": "Entwurf erzeugen (KI)", "adm_draft_regen": "Neu erzeugen",
+    "adm_draft_generating": "Die KI schreibt den Entwurf, meist 1–3 Minuten. Die Seite aktualisiert sich.",
+    "adm_draft_failed": "Kein Entwurf von der KI erhalten. Bitte erneut versuchen oder manuell schreiben.",
+    "adm_draft_hint": "Markdown: ## Überschrift, - Liste. Stellen [OFFEN: …] mit dem Kunden klären. Finanztabellen kommen automatisch ins DOCX.",
+    "adm_draft_save": "Entwurf speichern", "adm_draft_preview": "DOCX zur Prüfung", "adm_draft_saved": "Entwurf gespeichert.",
+    "adm_draft_empty": "Der Entwurf ist leer.", "adm_deliver": "DOCX an Kunden übergeben",
+    "adm_deliver_hint": "Das Dokument erscheint im Vorgang des Kunden, Status „Erledigt“.", "adm_delivered": "Dokument übergeben.",
+    "adm_delivered_file": "Übergeben", "adm_fin_need": "Kapitalbedarf", "adm_fin_gap": "Finanzierung ±",
+    "adm_fin_min": "Min. Kontostand Jahr 1", "adm_fin_be": "Plus nach Entnahmen ab Jahr",
+})
 for _lang, _table in _EXTRA.items():
     STRINGS[_lang].update(_table)
 

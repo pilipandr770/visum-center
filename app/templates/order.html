@@ -17,10 +17,12 @@
     {% else %}
     <p class="flash flash-warn">{{ t('order_on_request') }}</p>
     {% endif %}
+    {% if svc.kind == 'document' %}<input type="hidden" name="travelers" value="1">{% else %}
     <label>{{ t('order_travelers') }}
       <select name="travelers">{% for n in range(1, max_travelers + 1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select>
       <small>{{ t('order_travelers_hint') }}</small>
     </label>
+    {% endif %}
     <p class="muted">{{ t('visa_price_note') }}</p>
     <button class="btn btn-lg" type="submit">{{ t('order_submit') }} →</button>
   </form>

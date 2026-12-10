@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from . import catalog, chat, config, files, security
 from .db import get_db
-from .models import EDITABLE_STATUSES, Case, Document, Message, User
+from .models import DELIVERABLE_KIND, EDITABLE_STATUSES, Case, Document, Message, User
 from .web import audit, csrf_guard, current_lang, flash, get_own_case, render, require_user
 
 router = APIRouter()
@@ -167,7 +167,7 @@ def download_document(case_id: str, doc_id: str, user: User = Depends(require_us
 def delete_document(case_id: str, doc_id: str, request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
     case = get_own_case(db, user, case_id)
     doc = _own_document(db, case, doc_id)
-    if case.status in EDITABLE_STATUSES:
+    if case.status in EDITABLE_STATUSES and doc.kind != DELIVERABLE_KIND:
         files.delete_file(case.id, doc.stored_name)
         db.delete(doc)
         db.commit()

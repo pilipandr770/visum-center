@@ -334,3 +334,10 @@ h1 .flag { font-size: .9em; }
 .cw-mic.cw-rec { background: #e5484d; border-color: #e5484d; color: #fff; animation: cw-pulse 1.2s infinite; }
 @keyframes cw-pulse { 50% { opacity: .6; } }
 .lang a + a { margin-left: 2px; }
+/* документ-сервис */
+.fin-kpis { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 14px; padding: 12px 14px; background: var(--surface-muted); border-radius: var(--r-md); }
+.fin-kpis span { font-size: .9rem; color: var(--muted-strong); }
+.fin-kpis b { color: var(--text); }
+.fin-kpis b.neg { color: var(--danger); }
+.draft-text { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: .88rem; line-height: 1.5; margin-top: 12px; }
+.deliverable { border-color: var(--success); background: var(--success-bg); }
