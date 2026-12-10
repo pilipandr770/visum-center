@@ -42,6 +42,10 @@ services:
       retries: 20
     restart: unless-stopped
 networks:
+  # стандартные пулы Docker на общем сервере заняты, поэтому подсеть задана явно
+  default:
+    ipam:
+      config: [{subnet: "${VC_SUBNET:-10.89.10.0/24}"}]
   traefik:
     external: true
 volumes: {appdata: {}, pgdata: {}}
