@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><b>Visumcenter</b><button id="gear" class="link" title="Настройки">⚙</button></header>
+
+  <section id="settings" hidden>
+    <label>Адрес сайта<input id="site" type="url" placeholder="https://visumcenter.andrii-it.de"></label>
+    <label>Ключ расширения<input id="token" type="password" placeholder="vcx_..."></label>
+    <small>Ключ создаётся в админке: «Расширение» → «Создать ключ».</small>
+    <button id="save">Сохранить и проверить</button>
+    <p id="who" class="muted"></p>
+  </section>
+
+  <section id="main" hidden>
+    <input id="q" type="search" placeholder="Поиск: имя, email или номер дела">
+    <ul id="cases"></ul>
+    <div id="case" hidden>
+      <p><b id="c-title"></b><br><span id="c-service" class="muted"></span></p>
+      <p class="row"><a id="c-portal" target="_blank" rel="noopener">Открыть портал ↗</a> · <a id="c-admin" target="_blank" rel="noopener">Дело в админке ↗</a></p>
+      <label class="check"><input id="overwrite" type="checkbox"> Перезаписывать уже заполненные поля</label>
+      <button id="fill" class="primary">Заполнить эту страницу</button>
+      <p id="result" class="muted"></p>
+      <h4>Файлы дела</h4>
+      <ul id="docs"></ul>
+      <button id="back" class="link">← к списку дел</button>
+    </div>
+  </section>
+  <p id="err" class="err"></p>
+  <footer class="muted">Капчу, оплату и «Отправить» делаете вы.</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

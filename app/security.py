@@ -62,5 +62,6 @@ register_limiter = RateLimiter(limit=10, window_seconds=60 * 60)
 public_chat_limiter = RateLimiter(limit=20, window_seconds=60)
 case_chat_limiter = RateLimiter(limit=30, window_seconds=60)
 upload_limiter = RateLimiter(limit=30, window_seconds=60 * 10)
+ext_limiter = RateLimiter(limit=600, window_seconds=60)
 
-ALL_LIMITERS = [login_limiter, register_limiter, public_chat_limiter, case_chat_limiter, upload_limiter]
+ALL_LIMITERS = [login_limiter, register_limiter, public_chat_limiter, case_chat_limiter, upload_limiter, ext_limiter]

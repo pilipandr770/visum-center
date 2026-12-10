@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm_ext') }} · Visumcenter{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<h1>{{ t('adm_ext') }}</h1>
+<p class="muted">{{ t('adm_ext_intro') }}</p>
+
+{% if new_token %}
+<section class="card ext-token-new">
+  <h2>{{ t('adm_ext_new_key') }}</h2>
+  <p>{{ t('adm_ext_once') }}</p>
+  <div class="copy-row"><code class="copy-value">{{ new_token }}</code>
+    <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ new_token }}" data-done="{{ t('adm_copied') }}">{{ t('adm_copy') }}</button></div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t('adm_ext_install') }}</h2>
+  <ol class="steps">
+    <li><a class="btn btn-ghost btn-sm" href="/admin/extension.zip">⬇ {{ t('adm_ext_download') }}</a> {{ t('adm_ext_step1') }}</li>
+    <li>{{ t('adm_ext_step2') }} <code>chrome://extensions</code></li>
+    <li>{{ t('adm_ext_step3') }}</li>
+    <li>{{ t('adm_ext_step4') }}</li>
+    <li>{{ t('adm_ext_step5') }} <code>{{ site_url }}</code></li>
+  </ol>
+  <h3>{{ t('adm_ext_how') }}</h3>
+  <ol class="steps">
+    <li>{{ t('adm_ext_use1') }}</li>
+    <li>{{ t('adm_ext_use2') }}</li>
+    <li>{{ t('adm_ext_use3') }}</li>
+    <li>{{ t('adm_ext_use4') }}</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>{{ t('adm_ext_keys') }}</h2>
+  <form method="post" action="/admin/extension/token" class="form inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>{{ t('adm_ext_label') }}<input type="text" name="label" maxlength="80" placeholder="Office PC"></label>
+    <button class="btn" type="submit">{{ t('adm_ext_create') }}</button>
+  </form>
+  {% for k in tokens %}
+  <div class="copy-row">
+    <span>{{ k.label }}</span>
+    <small class="muted">{{ t('adm_ext_created') }} {{ fmt_dt(k.created_at) }} · {{ t('adm_ext_used') }} {{ fmt_dt(k.last_used_at) if k.last_used_at else '—' }}</small>
+    <form method="post" action="/admin/extension/token/{{ k.id }}/revoke"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="btn btn-ghost btn-sm" type="submit">{{ t('adm_ext_revoke') }}</button></form>
+  </div>
+  {% else %}<p class="muted">{{ t('adm_ext_none') }}</p>{% endfor %}
+</section>
+{% endblock %}

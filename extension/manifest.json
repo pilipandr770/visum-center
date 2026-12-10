@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Visumcenter — заполнение порталов",
+  "short_name": "Visumcenter",
+  "version": "1.0.0",
+  "description": "Вписывает данные дела Visumcenter в форму официального портала. Капчу, оплату и отправку делает сотрудник.",
+  "action": {"default_popup": "popup.html", "default_title": "Visumcenter"},
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://visumcenter.andrii-it.de/*", "https://visumcenter.de/*", "https://www.visumcenter.de/*", "http://localhost:8000/*"],
+  "icons": {"16": "icon16.png", "48": "icon48.png", "128": "icon128.png"}
+}

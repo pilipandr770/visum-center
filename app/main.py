@@ -15,6 +15,7 @@ from .routes_auth import router as auth_router
 from .routes_cabinet import router as cabinet_router
 from .routes_catalog import router as catalog_router
 from .routes_chat import router as chat_router
+from .routes_ext import router as ext_router
 from .routes_inbox import router as inbox_router
 from .routes_public import router as public_router
 from .web import render
@@ -89,4 +90,5 @@ app.include_router(auth_router)
 app.include_router(cabinet_router)
 app.include_router(chat_router)
 app.include_router(inbox_router)
+app.include_router(ext_router)
 app.include_router(admin_router)

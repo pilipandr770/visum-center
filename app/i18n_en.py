@@ -57,7 +57,7 @@ EN = {
     "footer_impressum": "Legal notice", "footer_privacy": "Privacy policy",
     "legal_todo": "This page is not filled in yet: the legal text must be added before launch.",
     "not_found": "Page not found", "back": "Back",
-    "nav_clients": "Clients", "nav_admin": "Cases", "nav_staff": "Staff", "nav_audit": "Audit log", "nav_inbox": "Chats",
+    "nav_clients": "Clients", "nav_ext": "Extension", "nav_admin": "Cases", "nav_staff": "Staff", "nav_audit": "Audit log", "nav_inbox": "Chats",
     "hero_title_1": "Visas and documents.", "hero_title_2": "Fast. Reliable. Personal.",
     "hotline_label": "Express hotline for urgent cases", "hotline_call": "Call now",
     "stat_since_label": "best service since", "stat_office_label": "Oeder Weg 14",

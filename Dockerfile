@@ -5,6 +5,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY services ./services
+COPY extension ./extension
 RUN useradd -m appuser && mkdir -p /data && chown appuser /data
 USER appuser
 ENV DATA_DIR=/data APP_ENV=prod
