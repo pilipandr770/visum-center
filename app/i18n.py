@@ -234,6 +234,9 @@ _EXTRA = {
     },
 }
 _EXTRA["ru"].update({
+    "adm_kpi_filling": "Клиент заполняет", "adm_filling": "Клиент ещё заполняет (черновик, сбор документов)",
+    "nav_clients": "Клиенты", "adm_clients": "Клиенты", "adm_clients_hint": "Все зарегистрированные клиенты, новые сверху. Дело попадает в очередь, когда клиент отправит его на проверку; до этого его видно здесь и в фильтре «Клиент заполняет».",
+    "adm_col_registered": "Регистрация", "adm_col_cases": "Дела", "adm_no_cases": "дел нет",
     "adm_sub": "Подача в организацию", "adm_sub_open": "открыть портал", "adm_copy": "копировать", "adm_copied": "скопировано",
     "adm_sub_manual": "Подаёт сотрудник: у порталов нет API для агентств, есть капчи и оплата. Здесь всё, что нужно для подачи.",
     "adm_sub_data": "Данные для анкеты портала", "adm_sub_zip": "Скачать пакет документов (ZIP с чек-листом)",
@@ -278,6 +281,9 @@ _EXTRA["ru"].update({
     "adm_col_price": "Цена",
 })
 _EXTRA["de"].update({
+    "adm_kpi_filling": "Kunde füllt aus", "adm_filling": "Kunde füllt noch aus (Entwurf, Unterlagen)",
+    "nav_clients": "Kunden", "adm_clients": "Kunden", "adm_clients_hint": "Alle registrierten Kunden, neueste zuerst. Ein Vorgang kommt in die Warteschlange, sobald der Kunde ihn zur Prüfung sendet; vorher ist er hier und im Filter „Kunde füllt aus“ sichtbar.",
+    "adm_col_registered": "Registriert", "adm_col_cases": "Vorgänge", "adm_no_cases": "keine Vorgänge",
     "adm_sub": "Einreichung", "adm_sub_open": "Portal öffnen", "adm_copy": "kopieren", "adm_copied": "kopiert",
     "adm_sub_manual": "Die Einreichung macht ein Mitarbeiter: Portale haben keine API für Agenturen, dafür Captchas und Zahlung.",
     "adm_sub_data": "Daten für das Portalformular", "adm_sub_zip": "Dokumentenpaket herunterladen (ZIP mit Checkliste)",

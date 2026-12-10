@@ -51,6 +51,8 @@ def dashboard(
     stmt = select(Case).options(selectinload(Case.user), selectinload(Case.assignee), selectinload(Case.documents))
     if status == "queue":
         stmt = stmt.where(Case.status.in_(QUEUE_STATUSES))
+    elif status == "filling":  # клиент ещё заполняет: черновики и сбор документов
+        stmt = stmt.where(Case.status.in_(("draft", "collecting")))
     elif status in STATUSES:
         stmt = stmt.where(Case.status == status)
     else:
@@ -584,3 +586,20 @@ def upload_result(case_id: str, request: Request, file: UploadFile = File(...),
     audit(db, "staff_result_uploaded", user_id=staff.id, case_id=case.id)
     flash(request, "adm_result_saved")
     return RedirectResponse(f"/admin/cases/{case.id}#submission", status_code=303)
+
+
+
+@router.get("/clients")
+def clients(request: Request, q: str = "", page: int = 1, staff: User = Depends(require_staff),
+            db: Session = Depends(get_db)):
+    """Все зарегистрированные клиенты, новые сверху, с их делами (в т. ч. черновиками)."""
+    stmt = select(User).options(selectinload(User.cases)).where(User.role == "client")
+    q = q.strip()[:100]
+    if q:
+        like = f"%{q.lower()}%"
+        stmt = stmt.where(or_(func.lower(User.email).like(like), func.lower(User.full_name).like(like)))
+    page = max(page, 1)
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
+    users = list(db.scalars(stmt.order_by(User.created_at.desc()).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)))
+    return render(request, "admin/clients.html", user=staff, clients=users, total=total, page=page,
+                  pages=max(1, -(-total // PAGE_SIZE)), q=q, services=catalog.CATALOG)

@@ -9,6 +9,7 @@
   <a class="kpi kpi-accent" href="/admin?status=review&who=none"><b>{{ unassigned }}</b><span>{{ t('adm_kpi_unassigned') }}</span></a>
   <a class="kpi" href="/admin?who=me"><b>{{ mine_open }}</b><span>{{ t('adm_kpi_mine') }}</span></a>
   <a class="kpi" href="/admin?status=needs_info"><b>{{ counts.get('needs_info', 0) }}</b><span>{{ t('adm_kpi_needs_info') }}</span></a>
+  <a class="kpi" href="/admin?status=filling"><b>{{ counts.get('draft', 0) + counts.get('collecting', 0) }}</b><span>{{ t('adm_kpi_filling') }}</span></a>
   <a class="kpi" href="/admin?status=submitted"><b>{{ counts.get('submitted', 0) }}</b><span>{{ t('adm_kpi_submitted') }}</span></a>
 </div>
 
@@ -23,6 +24,7 @@
   <label>{{ t('adm_filter_status') }}
     <select name="status">
       <option value="queue" {% if f.status == 'queue' %}selected{% endif %}>{{ t('adm_queue') }}</option>
+      <option value="filling" {% if f.status == 'filling' %}selected{% endif %}>{{ t('adm_filling') }} ({{ counts.get('draft', 0) + counts.get('collecting', 0) }})</option>
       <option value="all" {% if f.status == 'all' %}selected{% endif %}>{{ t('adm_all') }}</option>
       {% for s in statuses %}<option value="{{ s }}" {% if f.status == s %}selected{% endif %}>{{ t('status_' ~ s) }} ({{ counts.get(s, 0) }})</option>{% endfor %}
     </select>

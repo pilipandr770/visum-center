@@ -90,3 +90,16 @@ def test_no_submission_for_document_service(make_session):
     r = s.post_form("/order/business-plan", {"option": "standard", "travelers": "1"}, token_from="/order/business-plan")
     cid = r.headers["location"].rsplit("/", 1)[-1]
     assert "Подача в организацию" not in _admin(make_session).c.get(f"/admin/cases/{cid}").text
+
+
+def test_drafts_and_clients_visible_to_staff(make_session):
+    s = make_session()
+    email = f"draft-{uuid.uuid4().hex[:8]}@example.com"
+    s.register(email)
+    s.post_form("/order/cn-arrival-card", {"option": "standard", "travelers": "1"}, token_from="/order/cn-arrival-card")
+    admin = _admin(make_session)
+    assert email not in admin.c.get("/admin").text  # очередь — только отправленные дела
+    assert email in admin.c.get("/admin?status=filling").text
+    page = admin.c.get(f"/admin/clients?q={email}").text
+    assert email in page and "Китай" in page
+    assert s.c.get("/admin/clients").status_code == 404

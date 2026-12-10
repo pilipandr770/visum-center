@@ -18,6 +18,7 @@
     <nav class="nav" id="site-nav" aria-label="main">
       {% if user and user.is_staff %}
         <a href="/admin">{{ t('nav_admin') }}</a>
+        <a href="/admin/clients">{{ t('nav_clients') }}</a>
         <a href="/admin/inbox">{{ t('nav_inbox') }} <i class="nav-badge" data-inbox-count hidden></i></a>
         {% if user.is_admin %}<a href="/admin/staff">{{ t('nav_staff') }}</a><a href="/admin/audit">{{ t('nav_audit') }}</a><a href="/admin/insurance">{{ t('nav_insurance') }}</a>{% endif %}
       {% else %}
