@@ -30,6 +30,17 @@ arrival_card:
     - {key: arrival_date, type: date, required: true, label: {ru: "Дата прибытия", de: "Ankunftsdatum", en: "Arrival date"}}
     - {key: flight_number, type: text, required: true, label: {ru: "Номер рейса или транспорт", de: "Flugnummer oder Verkehrsmittel", en: "Flight number or means of transport"}}
     - {key: accommodation, type: textarea, required: true, label: {ru: "Адрес проживания в стране", de: "Unterkunftsadresse im Land", en: "Accommodation address in the country"}}
+    - {key: sex, type: select, required: true, label: {ru: "Пол", de: "Geschlecht", en: "Sex"},
+       choices: [{value: m, label: {ru: "Мужской", de: "Männlich", en: "Male"}}, {value: f, label: {ru: "Женский", de: "Weiblich", en: "Female"}}]}
+    - {key: job_title, type: text, required: true, label: {ru: "Профессия", de: "Beruf", en: "Occupation"}}
+    - {key: home_address, type: textarea, required: true, label: {ru: "Адрес проживания (город, страна)", de: "Wohnort (Stadt, Land)", en: "Place of residence (city, country)"}}
+    - {key: departure_date, type: date, required: false, label: {ru: "Дата выезда", de: "Ausreisedatum", en: "Departure date"}}
+    - {key: boarded_from, type: text, required: true, label: {ru: "Откуда вылетаете (город, страна)", de: "Abflugort (Stadt, Land)", en: "Where you board (city, country)"}}
+    - {key: trip_purpose, type: select, required: true, label: {ru: "Цель поездки", de: "Reisezweck", en: "Purpose of travel"},
+       choices: [{value: holiday, label: {ru: "Отдых", de: "Urlaub", en: "Holiday"}}, {value: business, label: {ru: "Бизнес", de: "Geschäftlich", en: "Business"}},
+                 {value: visiting, label: {ru: "Навестить родных или друзей", de: "Besuch bei Familie/Freunden", en: "Visiting family/friends"}}, {value: transit, label: {ru: "Транзит", de: "Transit", en: "Transit"}}, {value: other, label: {ru: "Другое", de: "Sonstiges", en: "Other"}}]}
+    - {key: visa_number, type: text, required: false, label: {ru: "Номер визы (если есть)", de: "Visumnummer (falls vorhanden)", en: "Visa number (if any)"}}
+    - {key: countries_14_days, type: text, required: false, label: {ru: "Страны, где вы были за 14 дней до прилёта", de: "Länder der letzten 14 Tage vor Ankunft", en: "Countries visited within 14 days before arrival"}}
   documents:
     - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
 consular_request:
@@ -250,3 +261,139 @@ vietnam_evisa:
   documents:
     - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
     - {kind: photo, required: true, label: {ru: "Фото 4×6, анфас, без очков, белый фон", de: "Foto 4×6, frontal, ohne Brille, weißer Hintergrund", en: "Photo 4×6, frontal, no glasses, white background"}}
+
+# ---------- Великобритания, ETA (приложение UK ETA / gov.uk) ----------
+uk_eta:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {use: employment}
+    - {key: arrival_date, type: date, required: false, section: {ru: "Поездка", de: "Reise", en: "Trip"}, label: {ru: "Планируемая дата въезда (если известна)", de: "Geplantes Einreisedatum (falls bekannt)", en: "Planned entry date (if known)"}}
+    - {key: q_uk_prison, type: select, choices: yes_no, required: true, section: {ru: "Вопросы безопасности (как в официальной форме)", de: "Sicherheitsfragen (wie im offiziellen Formular)", en: "Security questions (as in the official form)"},
+       label: {ru: "Вас когда-либо осуждали за преступление с лишением свободы на 12 месяцев и больше?", de: "Wurden Sie je wegen einer Straftat zu 12 Monaten Haft oder mehr verurteilt?", en: "Have you ever been convicted of a crime and sentenced to 12 months or more in prison?"}}
+    - {key: q_uk_recent, type: select, choices: yes_no, required: true,
+       label: {ru: "Были ли вы осуждены за какое-либо преступление за последние 12 месяцев?", de: "Wurden Sie in den letzten 12 Monaten wegen einer Straftat verurteilt?", en: "Have you been convicted of any crime in the last 12 months?"}}
+    - {key: q_uk_terror, type: select, choices: yes_no, required: true,
+       label: {ru: "Участвовали ли вы когда-либо в военных преступлениях, терроризме или экстремистских организациях?", de: "Waren Sie je an Kriegsverbrechen, Terrorismus oder extremistischen Organisationen beteiligt?", en: "Have you ever been involved in war crimes, terrorism or extremist organisations?"}}
+    - {key: security_details, type: textarea, required: false, label: {ru: "Если ответили «Да», опишите подробности", de: "Falls „Ja“, Einzelheiten", en: "If \"Yes\", give details"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Цветной скан страницы паспорта с данными", de: "Farbscan der Datenseite des Passes", en: "Colour scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Фото лица на светлом фоне", de: "Gesichtsfoto, heller Hintergrund", en: "Face photo, light background"}}
+
+# ---------- Общая анкета туристической e-визы (Египет, Камбоджа, Саудовская Аравия) ----------
+evisa_tourist:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {use: marital}
+    - {use: employment}
+    - {use: trip_dates}
+    - {use: security_basic}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Цветной скан страницы паспорта с данными", de: "Farbscan der Datenseite des Passes", en: "Colour scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Цифровое фото (на белом фоне)", de: "Digitales Foto (weißer Hintergrund)", en: "Digital photo (white background)"}}
+
+# ---------- Кения, eTA: нужны билеты и бронь жилья ----------
+kenya_eta:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {use: employment}
+    - {use: trip_dates}
+    - {key: ke_purpose, type: textarea, required: true, label: {ru: "Цель поездки (сафари, отдых, встреча и т. п.)", de: "Reisezweck (Safari, Urlaub, Treffen usw.)", en: "Purpose of travel (safari, holiday, meeting etc.)"}}
+    - {key: ke_visited_before, type: select, choices: yes_no, required: true, label: {ru: "Были ли вы в Кении раньше?", de: "Waren Sie schon in Kenia?", en: "Have you visited Kenya before?"}}
+    - {use: security_basic}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Фото лица (селфи на светлом фоне)", de: "Gesichtsfoto (heller Hintergrund)", en: "Face photo (light background)"}}
+    - {kind: flight_booking, required: true, label: {ru: "Билеты туда и обратно", de: "Flugbuchung hin und zurück", en: "Return flight booking"}}
+    - {kind: accommodation_booking, required: true, label: {ru: "Бронь жилья или приглашение", de: "Unterkunftsbuchung oder Einladung", en: "Accommodation booking or invitation"}}
+
+# ---------- Таиланд, туристическая e-виза (TR) — thaievisa.go.th ----------
+thailand_tr:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {use: marital}
+    - {use: employment}
+    - {use: trip_dates}
+    - {key: th_visited_before, type: select, choices: yes_no, required: true, label: {ru: "Были ли вы в Таиланде раньше?", de: "Waren Sie schon in Thailand?", en: "Have you visited Thailand before?"}}
+    - {key: th_visited_details, type: text, required: true, show_if: {field: th_visited_before, in: ["yes"]}, label: {ru: "Даты последней поездки и тип визы", de: "Daten der letzten Reise und Visumart", en: "Dates of last visit and visa type"}}
+    - {use: security_basic}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Фото 4×6 за последние 6 месяцев", de: "Foto 4×6, nicht älter als 6 Monate", en: "Photo 4×6, taken within 6 months"}}
+    - {kind: residence_proof, required: true, label: {ru: "Подтверждение проживания в Германии (Meldebescheinigung или вид на жительство)", de: "Wohnsitznachweis in Deutschland (Meldebescheinigung oder Aufenthaltstitel)", en: "Proof of residence in Germany (registration certificate or residence permit)"}}
+    - {kind: bank_statement, required: true, label: {ru: "Выписка со счёта за 3 месяца", de: "Kontoauszug der letzten 3 Monate", en: "Bank statement for the last 3 months"}}
+    - {kind: flight_booking, required: true, label: {ru: "Билеты туда и обратно", de: "Flugbuchung hin und zurück", en: "Return flight booking"}}
+    - {kind: accommodation_booking, required: true, label: {ru: "Бронь отеля", de: "Hotelbuchung", en: "Hotel booking"}}
+thailand_non_o:
+  fields:
+    - {use: thailand_tr}
+    - {key: th_monthly_income, type: number, required: false, section: {ru: "Пенсия и средства", de: "Rente und Mittel", en: "Pension and funds"}, label: {ru: "Пенсия или доход в месяц, €", de: "Rente oder Einkommen pro Monat, €", en: "Pension or income per month, €"}}
+    - {key: th_savings, type: number, required: false, label: {ru: "Сбережения на счёте, €", de: "Ersparnisse auf dem Konto, €", en: "Savings on account, €"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Фото 4×6 за последние 6 месяцев", de: "Foto 4×6, nicht älter als 6 Monate", en: "Photo 4×6, taken within 6 months"}}
+    - {kind: residence_proof, required: true, label: {ru: "Подтверждение проживания в Германии", de: "Wohnsitznachweis in Deutschland", en: "Proof of residence in Germany"}}
+    - {kind: bank_statement, required: true, label: {ru: "Выписка со счёта (средства для пенсионной визы)", de: "Kontoauszug (Mittel für das Rentnervisum)", en: "Bank statement (funds for the retirement visa)"}}
+    - {kind: pension_proof, required: true, label: {ru: "Подтверждение пенсии (Rentenbescheid)", de: "Rentenbescheid", en: "Pension statement"}}
+    - {kind: insurance, required: true, label: {ru: "Медицинская страховка, действующая в Таиланде", de: "In Thailand gültige Krankenversicherung", en: "Health insurance valid in Thailand"}}
+    - {kind: criminal_record, required: true, label: {ru: "Справка о несудимости (Führungszeugnis)", de: "Führungszeugnis", en: "Police clearance certificate"}}
+    - {kind: medical_certificate, required: true, label: {ru: "Медицинская справка", de: "Ärztliches Attest", en: "Medical certificate"}}
+
+# ---------- Австралия, eVisitor 651 (ImmiAccount) ----------
+australia_evisitor:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {use: marital}
+    - {use: employment}
+    - {use: trip_dates}
+    - {key: au_health, type: select, choices: yes_no, required: true, section: {ru: "Здоровье и характер (как в официальной форме)", de: "Gesundheit und Charakter (wie im offiziellen Formular)", en: "Health and character (as in the official form)"},
+       label: {ru: "Болели ли вы туберкулёзом, были ли в контакте с больным или планируете лечение в Австралии?", de: "Hatten Sie Tuberkulose, Kontakt mit Erkrankten oder planen Sie eine Behandlung in Australien?", en: "Have you had tuberculosis, been in contact with it, or do you plan medical treatment in Australia?"}}
+    - {use: security_basic}
+    - {key: au_military, type: select, choices: yes_no, required: true, label: {ru: "Служили ли вы в армии или спецслужбах?", de: "Haben Sie im Militär oder bei Geheimdiensten gedient?", en: "Have you served in the military or intelligence services?"}}
+    - {key: security_details, type: textarea, required: false, label: {ru: "Если ответили «Да», опишите подробности", de: "Falls „Ja“, Einzelheiten", en: "If \"Yes\", give details"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
+
+# ---------- Новая Зеландия, NZeTA ----------
+nz_eta:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {key: nz_transit, type: select, choices: yes_no, required: true, section: {ru: "Поездка", de: "Reise", en: "Trip"}, label: {ru: "Вы только пересаживаетесь в Окленде (транзит)?", de: "Nur Transit über Auckland?", en: "Only transiting through Auckland?"}}
+    - {key: arrival_date, type: date, required: false, label: {ru: "Планируемая дата въезда", de: "Geplantes Einreisedatum", en: "Planned entry date"}}
+    - {key: q_nz_prison, type: select, choices: yes_no, required: true, section: {ru: "Вопросы безопасности (как в официальной форме)", de: "Sicherheitsfragen (wie im offiziellen Formular)", en: "Security questions (as in the official form)"},
+       label: {ru: "Вас когда-либо приговаривали к лишению свободы на 5 лет и больше или на 12 месяцев и больше за последние 10 лет?", de: "Wurden Sie je zu 5 Jahren Haft oder mehr oder in den letzten 10 Jahren zu 12 Monaten oder mehr verurteilt?", en: "Have you ever been sentenced to 5 years or more in prison, or 12 months or more in the last 10 years?"}}
+    - {key: q_deported, type: select, choices: yes_no, required: true,
+       label: {ru: "Вас когда-либо депортировали, высылали или запрещали въезд в какую-либо страну?", de: "Wurden Sie je aus einem Land abgeschoben, ausgewiesen oder mit Einreiseverbot belegt?", en: "Have you ever been deported, removed or excluded from any country?"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes", en: "Scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Фото лица на светлом фоне", de: "Gesichtsfoto, heller Hintergrund", en: "Face photo, light background"}}
+
+# ---------- Узбекистан, Беларусь: консульская виза ----------
+consular_visa:
+  fields:
+    - {use: person}
+    - {use: passport}
+    - {use: contact}
+    - {use: parents}
+    - {use: marital}
+    - {use: employment}
+    - {use: trip_dates}
+    - {key: visa_purpose, type: textarea, required: true, label: {ru: "Цель поездки и кто приглашает (если есть)", de: "Reisezweck und einladende Person/Firma (falls vorhanden)", en: "Purpose and inviting person/company (if any)"}}
+    - {key: visited_before, type: select, choices: yes_no, required: true, label: {ru: "Были ли вы в этой стране раньше?", de: "Waren Sie schon in diesem Land?", en: "Have you visited this country before?"}}
+    - {use: security_basic}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Цветной скан страницы паспорта с данными", de: "Farbscan der Datenseite des Passes", en: "Colour scan of the passport data page"}}
+    - {kind: photo, required: true, label: {ru: "Фото 3,5×4,5 на светлом фоне", de: "Foto 3,5×4,5, heller Hintergrund", en: "Photo 3.5×4.5, light background"}}
+    - {kind: invitation, required: false, label: {ru: "Приглашение (если есть)", de: "Einladung (falls vorhanden)", en: "Invitation (if any)"}}
+    - {kind: insurance, required: true, label: {ru: "Медицинская страховка на поездку", de: "Reisekrankenversicherung", en: "Travel medical insurance"}}

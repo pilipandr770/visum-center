@@ -90,3 +90,12 @@ trip_dates:
     - {key: departure_date, type: date, required: true, label: {ru: "Дата выезда", de: "Ausreisedatum", en: "Exit date"}}
     - {key: accommodation, type: textarea, required: true, label: {ru: "Где остановитесь: отель или адрес, город", de: "Unterkunft: Hotel oder Adresse, Ort", en: "Accommodation: hotel or address, city"}}
     - {key: flight_number, type: text, required: false, label: {ru: "Рейс прилёта (если уже известен)", de: "Ankunftsflug (falls bekannt)", en: "Arrival flight (if known)"}}
+security_basic:
+  fields:
+    - {key: q_convicted, type: select, choices: yes_no, required: true, section: {ru: "Вопросы безопасности", de: "Sicherheitsfragen", en: "Security questions"},
+       label: {ru: "Были ли вы когда-либо осуждены за преступление в какой-либо стране?", de: "Wurden Sie je in einem Land wegen einer Straftat verurteilt?", en: "Have you ever been convicted of a criminal offence in any country?"}}
+    - {key: q_convicted_details, type: textarea, required: true, show_if: {field: q_convicted, in: ["yes"]},
+       label: {ru: "Страна, год, статья, наказание (срок)", de: "Land, Jahr, Delikt, Strafe", en: "Country, year, offence, sentence"}}
+    - {key: q_deported, type: select, choices: yes_no, required: true,
+       label: {ru: "Вам когда-либо отказывали во въезде, депортировали или высылали из какой-либо страны?", de: "Wurde Ihnen je die Einreise verweigert oder wurden Sie aus einem Land ausgewiesen/abgeschoben?", en: "Have you ever been refused entry to, deported or removed from any country?"}}
+    - {key: q_deported_details, type: text, required: true, show_if: {field: q_deported, in: ["yes"]}, label: {ru: "Страна, год, причина", de: "Land, Jahr, Grund", en: "Country, year, reason"}}

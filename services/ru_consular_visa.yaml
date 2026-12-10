@@ -13,56 +13,22 @@ notes_internal: >
   для частной — приглашение от родственников/знакомых. Консульство во Франкфурте и Бонне закрыто,
   приём теперь через посольство в Берлине — порядок подачи уточнить у клиента/на сайте посольства.
 fields:
-  - key: last_name_latin
-    type: text
-    required: true
-    label: {ru: "Фамилия (латиницей, как в паспорте)", de: "Nachname (lateinisch, wie im Pass)", en: "Surname (Latin letters, as in passport)"}
-  - key: first_name_latin
-    type: text
-    required: true
-    label: {ru: "Имя (латиницей, как в паспорте)", de: "Vorname (lateinisch, wie im Pass)", en: "First name (Latin letters, as in passport)"}
+  - {use: person}
   - key: name_cyrillic
     type: text
     required: false
-    label: {ru: "ФИО кириллицей", de: "Name in kyrillischer Schrift", en: "Name in Cyrillic"}
-  - key: birth_date
-    type: date
-    required: true
-    label: {ru: "Дата рождения", de: "Geburtsdatum", en: "Date of birth"}
-  - key: birth_place
-    type: text
-    required: true
-    label: {ru: "Место рождения (город, страна)", de: "Geburtsort (Stadt, Land)", en: "Place of birth (city, country)"}
-  - key: citizenship
-    type: text
-    required: true
-    label: {ru: "Гражданство по паспорту", de: "Staatsangehörigkeit laut Pass", en: "Citizenship as in passport"}
-  - key: other_citizenship
+    label: {ru: "ФИО кириллицей (если есть в других документах)", de: "Name in kyrillischer Schrift (falls in anderen Dokumenten vorhanden)", en: "Name in Cyrillic (if used in other documents)"}
+  - key: ru_citizenship_ever
     type: select
+    choices: yes_no
     required: true
-    label: {ru: "Есть ли другое гражданство", de: "Weitere Staatsangehörigkeit", en: "Other citizenship"}
-    choices:
-      - {value: "no", label: {ru: "Нет", de: "Nein", en: "No"}}
-      - {value: "russian", label: {ru: "Да, российское", de: "Ja, russische", en: "Yes, Russian"}}
-      - {value: "other", label: {ru: "Да, другое", de: "Ja, andere", en: "Yes, other"}}
-  - key: passport_number
-    type: text
-    required: true
-    sensitive: true
-    label: {ru: "Номер паспорта", de: "Passnummer", en: "Passport number"}
-  - key: passport_issue_date
-    type: date
-    required: true
-    label: {ru: "Дата выдачи паспорта", de: "Ausstellungsdatum des Passes", en: "Passport issue date"}
-  - key: passport_expiry_date
-    type: date
-    required: true
-    label: {ru: "Паспорт действителен до", de: "Pass gültig bis", en: "Passport valid until"}
-  - key: phone
-    type: text
-    required: true
-    label: {ru: "Телефон", de: "Telefon", en: "Phone"}
+    label: {ru: "Было ли у вас когда-либо гражданство России или СССР?", de: "Hatten Sie je die russische oder sowjetische Staatsangehörigkeit?", en: "Have you ever held Russian or USSR citizenship?"}
+  - {use: passport}
+  - {use: contact}
+  - {use: marital}
+  - {use: employment}
   - key: purpose
+    section: {ru: "Поездка в Россию", de: "Reise nach Russland", en: "Trip to Russia"}
     type: select
     required: true
     label: {ru: "Цель поездки", de: "Reisezweck", en: "Purpose of travel"}
@@ -98,6 +64,43 @@ fields:
     type: textarea
     required: true
     label: {ru: "Адрес приглашающего / место пребывания в России", de: "Adresse der einladenden Person / Aufenthaltsort in Russland", en: "Address of the inviting person / place of stay in Russia"}
+  - key: invitation_number
+    type: text
+    required: false
+    label: {ru: "Номер приглашения или туристического подтверждения (если уже есть)", de: "Nummer der Einladung bzw. Touristenbestätigung (falls vorhanden)", en: "Invitation or tourist confirmation number (if you have it)"}
+  - key: places_to_visit
+    type: text
+    required: true
+    label: {ru: "Города, которые посетите", de: "Orte, die Sie besuchen", en: "Cities you will visit"}
+  - key: visited_before
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Были ли вы в России раньше?", de: "Waren Sie schon in Russland?", en: "Have you been to Russia before?"}
+  - key: visited_before_details
+    type: text
+    required: true
+    show_if: {field: visited_before, in: ["yes"]}
+    label: {ru: "Даты последних поездок за 3 года", de: "Daten der Reisen der letzten 3 Jahre", en: "Dates of trips in the last 3 years"}
+  - key: ru_relatives
+    type: select
+    choices: yes_no
+    required: true
+    label: {ru: "Есть ли у вас родственники в России?", de: "Haben Sie Verwandte in Russland?", en: "Do you have relatives in Russia?"}
+  - key: ru_relatives_details
+    type: textarea
+    required: true
+    show_if: {field: ru_relatives, in: ["yes"]}
+    label: {ru: "ФИО, дата рождения, кем приходится, адрес", de: "Name, Geburtsdatum, Beziehung, Adresse", en: "Name, date of birth, relationship, address"}
+  - key: countries_visited
+    type: textarea
+    required: false
+    label: {ru: "Страны, где вы были за последние 10 лет (с годами)", de: "Länder der letzten 10 Jahre (mit Jahr)", en: "Countries visited in the last 10 years (with years)"}
+  - key: insurance_policy
+    type: text
+    required: false
+    label: {ru: "Медицинская страховка на поездку: компания и номер полиса (если уже есть)", de: "Reisekrankenversicherung: Gesellschaft und Policennummer (falls vorhanden)", en: "Travel medical insurance: company and policy number (if you have one)"}
+  - {use: security_basic}
 documents:
   - kind: passport_scan
     required: true
