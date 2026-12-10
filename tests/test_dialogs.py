@@ -7,7 +7,7 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app import config, whatsapp
+from app import chat, config, voice, whatsapp
 from app.db import SessionLocal
 from app.models import ChatMessage, Conversation
 
@@ -174,3 +174,58 @@ def test_whatsapp_bot_reply_dedup_and_operator(make_session, wa):
     n = len(wa)
     _post_wa(s, _payload(wa_id, "Спасибо"))
     assert len(wa) == n
+
+
+def test_detect_lang():
+    assert chat.detect_lang("Сколько стоит виза?") == "ru"
+    assert chat.detect_lang("How much is a visa for India?") == "en"
+    assert chat.detect_lang("Was kostet ein Visum für Indien?") == "de"
+    assert chat.detect_lang("👍") == "de"
+
+
+def test_english_client_gets_english_service_texts(make_session):
+    s = make_session()
+    r = _send(s, "Can I talk to a human please?")
+    assert r.json()["status"] == "waiting"
+    assert "staff" in r.json()["messages"][-1]["body"]
+
+
+def test_widget_voice_is_transcribed_not_stored(make_session, monkeypatch):
+    monkeypatch.setattr(config, "WHISPER_BACKEND", "local")
+    monkeypatch.setattr(voice, "_local", lambda audio: "Wie viel kostet ein Visum für Indien?")
+    s = make_session()
+    r = s.c.post("/api/chat/voice", files={"audio": ("v.webm", b"fake-opus", "audio/webm")},
+                 headers={"X-CSRF-Token": s.token()})
+    assert r.status_code == 200
+    msgs = r.json()["messages"]
+    assert msgs[0]["role"] == "client" and msgs[0]["body"].startswith("🎤 Wie viel")
+    assert msgs[1]["role"] == "bot"
+    # без CSRF не принимаем, пустой файл отклоняем
+    assert s.c.post("/api/chat/voice", files={"audio": ("v.webm", b"x", "audio/webm")}).status_code == 403
+    assert s.c.post("/api/chat/voice", files={"audio": ("v.webm", b"", "audio/webm")},
+                    headers={"X-CSRF-Token": s.token()}).status_code == 400
+    monkeypatch.setattr(voice, "_local", lambda audio: "")
+    assert s.c.post("/api/chat/voice", files={"audio": ("v.webm", b"noise", "audio/webm")},
+                    headers={"X-CSRF-Token": s.token()}).status_code == 422
+
+
+def test_whatsapp_voice_message(make_session, wa, monkeypatch):
+    monkeypatch.setattr(config, "WHISPER_BACKEND", "local")
+    monkeypatch.setattr(whatsapp, "download_media", lambda media_id, max_bytes: b"ogg-bytes" if media_id == "m1" else b"")
+    monkeypatch.setattr(voice, "_local", lambda audio: "Сколько стоит виза в Египет?")
+    s = make_session()
+    wa_id = "49152" + uuid.uuid4().hex[:7].translate(str.maketrans("abcdef", "123456"))
+    p = _payload(wa_id, "", kind="audio")
+    p["entry"][0]["changes"][0]["value"]["messages"][0]["audio"] = {"id": "m1", "mime_type": "audio/ogg; codecs=opus"}
+    assert _post_wa(s, p).status_code == 200
+    with SessionLocal() as db:
+        conv = db.scalar(select(Conversation).where(Conversation.wa_id == wa_id))
+        assert conv.messages[0].body == "🎤 Сколько стоит виза в Египет?"
+        assert conv.lang == "ru"
+    assert wa and wa[-1][0] == wa_id
+
+    # не удалось распознать: просим написать текстом
+    p2 = _payload(wa_id, "", kind="audio")
+    p2["entry"][0]["changes"][0]["value"]["messages"][0]["audio"] = {"id": "broken"}
+    _post_wa(s, p2)
+    assert "текстом" in wa[-1][1]

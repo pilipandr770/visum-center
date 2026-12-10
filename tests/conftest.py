@@ -32,7 +32,8 @@ class Session:
     """Обёртка над TestClient: хранит cookie и умеет брать актуальный CSRF."""
 
     def __init__(self):
-        self.c = TestClient(app, follow_redirects=False)
+        # большинство проверок написаны по русским текстам; язык по умолчанию (de) проверяется отдельно
+        self.c = TestClient(app, follow_redirects=False, headers={"Accept-Language": "ru"})
 
     def token(self, path="/") -> str:
         return csrf_from(self.c.get(path).text)

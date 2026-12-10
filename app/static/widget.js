@@ -129,6 +129,42 @@
       .then(function () { human.disabled = false; });
   });
 
+  // Голосовое: запись в браузере, на сервере Whisper превращает её в текст. Аудио не хранится.
+  var mic = box.querySelector(".cw-mic");
+  if (mic && navigator.mediaDevices && window.MediaRecorder) {
+    mic.hidden = false;
+    var rec = null, chunks = [], stopTimer = null;
+    mic.addEventListener("click", function () {
+      if (rec && rec.state === "recording") { rec.stop(); return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        chunks = [];
+        rec = new MediaRecorder(stream);
+        rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearTimeout(stopTimer);
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          mic.classList.remove("cw-rec");
+          input.placeholder = input.dataset.ph;
+          var blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          if (!blob.size) return;
+          var fd = new FormData();
+          fd.append("audio", blob, (rec.mimeType || "").indexOf("mp4") >= 0 ? "voice.m4a" : "voice.webm");
+          mic.disabled = true;
+          fetch("/api/chat/voice", { method: "POST", credentials: "same-origin", headers: { "X-CSRF-Token": csrf }, body: fd })
+            .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+            .then(function (data) { apply(data, false); })
+            .catch(function () { render("system", mic.dataset.error); })
+            .then(function () { mic.disabled = false; });
+        };
+        rec.start();
+        mic.classList.add("cw-rec");
+        input.dataset.ph = input.placeholder;
+        input.placeholder = mic.dataset.recording;
+        stopTimer = setTimeout(function () { if (rec.state === "recording") rec.stop(); }, 120000);
+      }).catch(function () { render("system", mic.dataset.error); });
+    });
+  }
+
   if (sessionStorage.getItem("cw-open")) open();
   else load().then(schedule); // история загружается сразу, чтобы ответ сотрудника подсветил кнопку
 })();

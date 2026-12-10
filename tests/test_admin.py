@@ -164,12 +164,14 @@ def test_admin_cannot_lock_himself_out(make_session):
 def test_staff_pages_render_both_languages(make_session):
     admin = _admin(make_session)
     _, case_id = _client_with_submitted_case(make_session)
-    for lang in ("ru", "de"):
+    for lang in ("ru", "de", "en"):
         admin.c.get(f"/admin?lang={lang}")
-        for path in ("/admin", "/admin?status=all", f"/admin/cases/{case_id}", "/admin/staff", "/admin/audit", "/admin?q=client"):
+        for path in ("/admin", "/admin?status=all", f"/admin/cases/{case_id}", "/admin/staff", "/admin/audit", "/admin?q=client",
+                     "/admin/inbox"):
             r = admin.c.get(path)
             assert r.status_code == 200, path
             assert "[[" not in r.text, (lang, path)
+            assert '<html lang="ru">' in r.text, (lang, path)  # панель всегда на русском
 
 
 def test_weak_staff_password_rejected(make_session):

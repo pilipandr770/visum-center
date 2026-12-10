@@ -125,8 +125,8 @@ STRINGS = {
     },
 }
 
-DEFAULT_LANG = "ru"
-SUPPORTED = ("ru", "de")
+DEFAULT_LANG = "de"
+SUPPORTED = ("de", "ru", "en")
 
 
 def translate(lang: str, key: str) -> str:
@@ -284,7 +284,7 @@ _EXTRA["ru"].update({
     "cw_staff": "Сотрудник", "cw_note": "Паспортные и личные данные отправляйте только после входа в кабинет.",
     "landing_ask_title": "Есть вопрос?", "landing_ask_text": "Ассистент сразу назовёт визу, срок и цену. Сотрудник подключится в чате или в WhatsApp.",
     "landing_ask_chat": "Написать в чат",
-    "nav_inbox": "Чаты", "adm_all_channels": "Все каналы", "adm_inbox": "Чаты с клиентами", "adm_inbox_open": "Ждут ответа", "adm_inbox_all": "Все",
+    "nav_inbox": "Чаты", "cw_voice": "Голосовое сообщение", "cw_recording": "Идёт запись… нажмите ещё раз, чтобы отправить", "cw_voice_err": "Не удалось распознать голосовое сообщение.", "adm_all_channels": "Все каналы", "adm_inbox": "Чаты с клиентами", "adm_inbox_open": "Ждут ответа", "adm_inbox_all": "Все",
     "adm_inbox_empty": "Здесь пусто: никто не ждёт ответа.", "adm_inbox_back": "← Все чаты",
     "adm_ch_web": "Сайт", "adm_anon": "Посетитель сайта", "adm_bot": "Бот", "adm_client": "Клиент",
     "conv_bot": "Бот", "conv_waiting": "Ждёт", "conv_operator": "У сотрудника", "conv_closed": "Закрыт",
@@ -302,7 +302,7 @@ _EXTRA["de"].update({
     "cw_staff": "Mitarbeiter", "cw_note": "Passdaten und persönliche Daten bitte erst nach dem Login senden.",
     "landing_ask_title": "Eine Frage?", "landing_ask_text": "Der Assistent nennt sofort Visum, Frist und Preis. Ein Mitarbeiter hilft im Chat oder per WhatsApp.",
     "landing_ask_chat": "Im Chat schreiben",
-    "nav_inbox": "Chats", "adm_all_channels": "Alle Kanäle", "adm_inbox": "Kundenchats", "adm_inbox_open": "Warten auf Antwort", "adm_inbox_all": "Alle",
+    "nav_inbox": "Chats", "cw_voice": "Sprachnachricht", "cw_recording": "Aufnahme… zum Senden erneut tippen", "cw_voice_err": "Sprachnachricht konnte nicht erkannt werden.", "adm_all_channels": "Alle Kanäle", "adm_inbox": "Kundenchats", "adm_inbox_open": "Warten auf Antwort", "adm_inbox_all": "Alle",
     "adm_inbox_empty": "Leer: niemand wartet auf Antwort.", "adm_inbox_back": "← Alle Chats",
     "adm_ch_web": "Website", "adm_anon": "Website-Besucher", "adm_bot": "Bot", "adm_client": "Kunde",
     "conv_bot": "Bot", "conv_waiting": "Wartet", "conv_operator": "Beim Mitarbeiter", "conv_closed": "Geschlossen",
@@ -315,3 +315,7 @@ _EXTRA["de"].update({
 })
 for _lang, _table in _EXTRA.items():
     STRINGS[_lang].update(_table)
+
+from .i18n_en import EN  # noqa: E402
+
+STRINGS["en"] = EN

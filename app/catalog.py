@@ -11,9 +11,10 @@ FIELD_TYPES = {"text", "textarea", "date", "select"}
 
 
 def loc(value, lang: str):
-    """Достать строку нужного языка из {ru:..., de:...}."""
+    """Достать строку нужного языка из {ru:..., de:..., en:...}. Для английского, если перевода нет, — немецкий."""
     if isinstance(value, dict):
-        return value.get(lang) or value.get("ru") or next(iter(value.values()), "")
+        return (value.get(lang) or (value.get("de") if lang == "en" else None) or value.get("de")
+                or value.get("ru") or next(iter(value.values()), ""))
     return value
 
 
@@ -158,6 +159,8 @@ def option_label(option: dict, lang: str) -> str:
     work = option.get("unit") == "workdays"
     if lang == "de":
         return f"{days} {'Werktag' if days == 1 else 'Werktage'}" if work else f"{days} {'Tag' if days == 1 else 'Tage'}"
+    if lang == "en":
+        return f"{days} {'working day' if days == 1 else 'working days'}" if work else f"{days} {'day' if days == 1 else 'days'}"
     if work:
         return f"{days} " + _plural_ru(days, "рабочий день", "рабочих дня", "рабочих дней")
     return f"{days} " + _plural_ru(days, "день", "дня", "дней")
@@ -171,11 +174,11 @@ def catalog_digest(lang: str) -> str:
             if p.get("options") and not p.get("price_on_request"):
                 variants = ", ".join(f"{option_label(o, lang)} — {o['price']} €" for o in p["options"])
             else:
-                variants = "цена по запросу" if lang == "ru" else "Preis auf Anfrage"
-            lines.append(f"- {c['name'][lang]}: {p['title'][lang]} ({p.get('details', {}).get(lang, '')}); {variants}; /visa/{c['key']}")
+                variants = {"ru": "цена по запросу", "en": "price on request"}.get(lang, "Preis auf Anfrage")
+            lines.append(f"- {loc(c['name'], lang)}: {loc(p['title'], lang)} ({loc(p.get('details', ''), lang)}); {variants}; /visa/{c['key']}")
     for g in CONSULAR_GROUPS:
         for it in g["items"]:
-            lines.append(f"- {g['name'][lang]}: {it['title'][lang]} — {it['price']} €; /consular")
+            lines.append(f"- {loc(g['name'], lang)}: {loc(it['title'], lang)} — {it['price']} €; /consular")
     return "\n".join(lines)
 
 

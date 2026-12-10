@@ -36,7 +36,7 @@ def test_option_labels():
 
 
 @pytest.mark.parametrize("path", ["/visa", "/visa/india", "/visa/russia", "/visa/belarus", "/consular", "/prices"])
-@pytest.mark.parametrize("lang", ["ru", "de"])
+@pytest.mark.parametrize("lang", ["ru", "de", "en"])
 def test_catalog_pages_render(path, lang):
     s = Session()
     r = s.c.get(f"{path}?lang={lang}")

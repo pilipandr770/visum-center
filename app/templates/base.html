@@ -27,10 +27,13 @@
       {% endif %}
     </nav>
     <div class="header-right">
+      {% if not (user and user.is_staff) %}
       <span class="lang">
-        <a href="?lang=ru"{% if lang == 'ru' %} class="on"{% endif %}>RU</a>
         <a href="?lang=de"{% if lang == 'de' %} class="on"{% endif %}>DE</a>
+        <a href="?lang=en"{% if lang == 'en' %} class="on"{% endif %}>EN</a>
+        <a href="?lang=ru"{% if lang == 'ru' %} class="on"{% endif %}>RU</a>
       </span>
+      {% endif %}
       {% if user %}
         {% if not user.is_staff %}<a class="btn btn-ghost" href="/cabinet">{{ t('nav_cabinet') }}</a>{% endif %}
         <a class="btn btn-ghost" href="/account">{{ t('nav_account') }}</a>
@@ -79,6 +82,8 @@
   </div>
   <form class="cw-form" autocomplete="off">
     <input type="text" maxlength="2000" required placeholder="{{ t('chat_placeholder') }}" aria-label="{{ t('chat_placeholder') }}">
+    {% if voice_on %}<button class="cw-mic" type="button" hidden title="{{ t('cw_voice') }}" aria-label="{{ t('cw_voice') }}"
+      data-recording="{{ t('cw_recording') }}" data-error="{{ t('cw_voice_err') }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>{% endif %}
     <button class="btn" type="submit" aria-label="{{ t('chat_send') }}">➤</button>
   </form>
   <p class="cw-note">{{ t('cw_note') }}</p>

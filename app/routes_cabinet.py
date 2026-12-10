@@ -192,7 +192,8 @@ async def case_chat(case_id: str, request: Request, user: User = Depends(require
     if not text or len(text) > 2000:
         return JSONResponse({"error": "bad request"}, status_code=400)
     history = list(case.messages)
-    lang = current_lang(request)
+    # отвечаем на языке сообщения клиента; без букв — на языке сайта
+    lang = chat.detect_lang(text) if any(c.isalpha() for c in text) else current_lang(request)
     reply = chat.case_reply(case, text, history, lang)
     db.add(Message(case_id=case.id, role="user", content=text))
     db.add(Message(case_id=case.id, role="assistant", content=reply))

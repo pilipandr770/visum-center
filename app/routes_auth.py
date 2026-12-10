@@ -23,7 +23,7 @@ EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
 
 
 def _login_session(request: Request, user: User) -> None:
-    lang = request.session.get("lang", "ru")
+    lang = current_lang(request)
     chat_id = request.session.get("chat_id")  # переписку в виджете до входа переносим в аккаунт
     request.session.clear()  # защита от фиксации сессии
     request.session["uid"] = user.id
@@ -105,7 +105,7 @@ def login(
 
 @router.post("/logout", dependencies=[Depends(csrf_guard)])
 def logout(request: Request):
-    lang = request.session.get("lang", "ru")
+    lang = current_lang(request)
     request.session.clear()
     request.session["lang"] = lang
     return RedirectResponse("/", status_code=303)
@@ -135,7 +135,7 @@ def delete_account(
     db.delete(user)
     db.commit()
     audit(db, "account_deleted", user_id=uid)
-    lang = request.session.get("lang", "ru")
+    lang = current_lang(request)
     request.session.clear()
     request.session["lang"] = lang
     return RedirectResponse("/", status_code=303)

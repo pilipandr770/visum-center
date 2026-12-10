@@ -18,8 +18,17 @@ def current_lang(request: Request) -> str:
     qlang = request.query_params.get("lang")
     if qlang in i18n.SUPPORTED:
         request.session["lang"] = qlang
-    lang = request.session.get("lang", i18n.DEFAULT_LANG)
+    lang = request.session.get("lang") or browser_lang(request)
     return lang if lang in i18n.SUPPORTED else i18n.DEFAULT_LANG
+
+
+def browser_lang(request: Request) -> str:
+    """Первый поддерживаемый язык из Accept-Language, иначе немецкий."""
+    for part in request.headers.get("accept-language", "").split(","):
+        code = part.split(";")[0].strip().lower()[:2]
+        if code in i18n.SUPPORTED:
+            return code
+    return i18n.DEFAULT_LANG
 
 
 def flash(request: Request, key: str, kind: str = "ok") -> None:
@@ -39,7 +48,8 @@ def fmt_dt(d: datetime | None) -> str:
 
 
 def render(request: Request, name: str, user: User | None = None, status_code: int = 200, **ctx):
-    lang = current_lang(request)
+    # панель сотрудников всегда на русском, независимо от выбранного на сайте языка
+    lang = "ru" if (user is not None and user.is_staff) else current_lang(request)
     context = {
         "request": request,
         "user": user,
@@ -52,6 +62,7 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
         "now_year": datetime.now().year,
         "fmt_dt": fmt_dt,
         "wa_number": config.WHATSAPP_NUMBER,
+        "voice_on": config.WHISPER_BACKEND in ("local", "openai"),
         **ctx,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code)

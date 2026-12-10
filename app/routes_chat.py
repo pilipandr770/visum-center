@@ -2,12 +2,12 @@
 import json
 import logging
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Request, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import chat, config, dialogs, security, whatsapp
+from . import chat, config, dialogs, security, voice, whatsapp
 from .db import SessionLocal, get_db
 from .models import ChatMessage, Conversation, User
 from .pii import detect_pii
@@ -57,6 +57,28 @@ async def chat_send(request: Request, user: User | None = Depends(optional_user)
     return {**_status_payload(conv), "messages": [dialogs.serialize(m) for m in new]}
 
 
+@router.post("/api/chat/voice", dependencies=[Depends(csrf_guard)])
+def chat_voice(request: Request, audio: UploadFile = File(...), user: User | None = Depends(optional_user),
+               db: Session = Depends(get_db)):
+    """Голосовое из виджета. Аудио распознаётся и сразу удаляется, хранится только текст."""
+    if not voice.enabled():
+        return JSONResponse({"error": "voice off"}, status_code=404)
+    if not security.public_chat_limiter.allow(client_ip(request)):
+        return JSONResponse({"error": "rate"}, status_code=429)
+    data = audio.file.read(voice.MAX_AUDIO_BYTES + 1)
+    if not data or len(data) > voice.MAX_AUDIO_BYTES:
+        return JSONResponse({"error": "bad request"}, status_code=400)
+    text = voice.transcribe(data, audio.filename or "voice.webm")
+    if not text:
+        return JSONResponse({"error": "not recognised"}, status_code=422)
+    if user is None and detect_pii(text):
+        return {"status": "bot", "messages": [], "notice": chat.PII_WARNING[chat.detect_lang(text)]}
+    conv = dialogs.web_conversation(db, request, user, create=True)
+    new = dialogs.handle_client_text(db, conv, dialogs.VOICE_MARK + text)
+    db.commit()
+    return {**_status_payload(conv), "messages": [dialogs.serialize(m) for m in new]}
+
+
 @router.post("/api/chat/handoff", dependencies=[Depends(csrf_guard)])
 def chat_handoff(request: Request, user: User | None = Depends(optional_user), db: Session = Depends(get_db)):
     conv = dialogs.web_conversation(db, request, user, create=True)
@@ -92,6 +114,9 @@ def _process_whatsapp(messages: list[dict]) -> None:
                 conv.contact_name = m["name"]
             if m["text"]:
                 new = dialogs.handle_client_text(db, conv, m["text"], external_id=m["id"] or None)
+            elif m.get("media_id"):
+                audio = whatsapp.download_media(m["media_id"], voice.MAX_AUDIO_BYTES)
+                new = dialogs.handle_voice(db, conv, audio, "voice.ogg", external_id=m["id"] or None)
             else:
                 # фото, документ, голос: не храним вложение в переписке, просим загрузить в кабинет
                 new = [dialogs.add(db, conv, "client", f"[{m['type'] or 'вложение'}]", external_id=m["id"] or None)]

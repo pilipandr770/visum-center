@@ -5,7 +5,7 @@
 countries:
   - key: usa
     flag: "🇺🇸"
-    name: {ru: США, de: USA}
+    name: {ru: США, de: USA, en: USA}
     products:
       - code: US-ESTA
         kind: eta
@@ -15,7 +15,7 @@ countries:
         form: travel_basic
   - key: uk
     flag: "🇬🇧"
-    name: {ru: Великобритания, de: Großbritannien}
+    name: {ru: Великобритания, de: Großbritannien, en: United Kingdom}
     products:
       - code: UK-ETA
         kind: eta
@@ -25,7 +25,7 @@ countries:
         form: travel_basic
   - key: india
     flag: "🇮🇳"
-    name: {ru: Индия, de: Indien}
+    name: {ru: Индия, de: Indien, en: India}
     products:
       - code: IN-E-TOURIST-30
         kind: evisa
@@ -47,7 +47,7 @@ countries:
         form: travel_basic
   - key: russia
     flag: "🇷🇺"
-    name: {ru: Россия, de: Russland}
+    name: {ru: Россия, de: Russland, en: Russia}
     products:
       - code: RU-EVISA
         kind: evisa
@@ -63,7 +63,7 @@ countries:
         service: ru-consular-visa
   - key: china
     flag: "🇨🇳"
-    name: {ru: Китай, de: China}
+    name: {ru: Китай, de: China, en: China}
     products:
       - code: CN-ARRIVAL-CARD
         kind: arrival_card
@@ -73,7 +73,7 @@ countries:
         form: arrival_card
   - key: saudi-arabia
     flag: "🇸🇦"
-    name: {ru: Саудовская Аравия, de: Saudi-Arabien}
+    name: {ru: Саудовская Аравия, de: Saudi-Arabien, en: Saudi Arabia}
     products:
       - code: SA-EVISA
         kind: evisa
@@ -83,7 +83,7 @@ countries:
         form: travel_basic
   - key: vietnam
     flag: "🇻🇳"
-    name: {ru: Вьетнам, de: Vietnam}
+    name: {ru: Вьетнам, de: Vietnam, en: Vietnam}
     products:
       - code: VN-EVISA-SINGLE
         kind: evisa
@@ -99,7 +99,7 @@ countries:
         form: travel_basic
   - key: thailand
     flag: "🇹🇭"
-    name: {ru: Таиланд, de: Thailand}
+    name: {ru: Таиланд, de: Thailand, en: Thailand}
     products:
       - code: TH-EVISA-TR
         kind: evisa
@@ -121,7 +121,7 @@ countries:
         form: arrival_card
   - key: egypt
     flag: "🇪🇬"
-    name: {ru: Египет, de: Ägypten}
+    name: {ru: Египет, de: Ägypten, en: Egypt}
     products:
       - code: EG-EVISA-SINGLE
         kind: evisa
@@ -137,7 +137,7 @@ countries:
         form: travel_basic
   - key: kenya
     flag: "🇰🇪"
-    name: {ru: Кения, de: Kenia}
+    name: {ru: Кения, de: Kenia, en: Kenya}
     products:
       - code: KE-ETA-TOURIST
         kind: eta
@@ -159,7 +159,7 @@ countries:
         form: travel_basic
   - key: cambodia
     flag: "🇰🇭"
-    name: {ru: Камбоджа, de: Kambodscha}
+    name: {ru: Камбоджа, de: Kambodscha, en: Cambodia}
     products:
       - code: KH-EVISA-T
         kind: evisa
@@ -175,7 +175,7 @@ countries:
         form: travel_basic
   - key: australia
     flag: "🇦🇺"
-    name: {ru: Австралия, de: Australien}
+    name: {ru: Австралия, de: Australien, en: Australia}
     products:
       - code: AU-EVISITOR-651
         kind: eta
@@ -185,7 +185,7 @@ countries:
         form: travel_basic
   - key: new-zealand
     flag: "🇳🇿"
-    name: {ru: Новая Зеландия, de: Neuseeland}
+    name: {ru: Новая Зеландия, de: Neuseeland, en: New Zealand}
     products:
       - code: NZ-ETA
         kind: eta
@@ -195,7 +195,7 @@ countries:
         form: travel_basic
   - key: uzbekistan
     flag: "🇺🇿"
-    name: {ru: Узбекистан, de: Usbekistan}
+    name: {ru: Узбекистан, de: Usbekistan, en: Uzbekistan}
     products:
       - code: UZ-VISA
         kind: consular
@@ -205,7 +205,7 @@ countries:
         form: travel_basic
   - key: belarus
     flag: "🇧🇾"
-    name: {ru: Беларусь, de: Belarus}
+    name: {ru: Беларусь, de: Belarus, en: Belarus}
     products:
       - code: BY-VISA
         kind: consular

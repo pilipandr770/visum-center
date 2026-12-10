@@ -327,3 +327,10 @@ h1 .flag { font-size: .9em; }
   .conv-row { grid-template-columns: 48px 1fr; }
   .conv-last, .conv-meta { grid-column: 2; align-items: flex-start; }
 }
+.cw-mic { flex: none; width: 42px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);
+  color: var(--action); cursor: pointer; display: grid; place-items: center; }
+.cw-mic[hidden] { display: none; }
+.cw-mic:hover { border-color: var(--action); }
+.cw-mic.cw-rec { background: #e5484d; border-color: #e5484d; color: #fff; animation: cw-pulse 1.2s infinite; }
+@keyframes cw-pulse { 50% { opacity: .6; } }
+.lang a + a { margin-left: 2px; }

@@ -37,6 +37,12 @@ WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
 WHATSAPP_GRAPH_VERSION = os.getenv("WHATSAPP_GRAPH_VERSION", "v23.0")
 # Анонимные диалоги с сайта храним ограниченное время (DSGVO).
 CHAT_RETENTION_DAYS = int(os.getenv("CHAT_RETENTION_DAYS", "30"))
+# Голосовые сообщения: local — faster-whisper на нашем сервере, openai — API, off — выключено
+WHISPER_BACKEND = os.getenv("WHISPER_BACKEND", "local")
+WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
+WHISPER_THREADS = int(os.getenv("WHISPER_THREADS", "2"))
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_TRANSCRIBE_MODEL = os.getenv("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-mini-transcribe")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
 
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
@@ -50,6 +56,6 @@ OFFICE = {
     "phone": "069 61 10 68",
     "express": "0162 3555000",
     "email": "info@visumcenter.de",
-    "hours": {"ru": "Пн–Пт, 09:00–14:00", "de": "Mo–Fr, 09:00–14:00"},
+    "hours": {"ru": "Пн–Пт, 09:00–14:00", "de": "Mo–Fr, 09:00–14:00", "en": "Mon–Fri, 09:00–14:00"},
     "since": 1998,
 }

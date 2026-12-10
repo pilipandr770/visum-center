@@ -60,7 +60,7 @@ def test_security_headers():
 
 
 @pytest.mark.parametrize("path", ["/", "/services/ru-evisa", "/register", "/login", "/impressum", "/datenschutz"])
-@pytest.mark.parametrize("lang", ["ru", "de"])
+@pytest.mark.parametrize("lang", ["ru", "de", "en"])
 def test_pages_render_without_missing_strings(path, lang):
     s = Session()
     r = s.c.get(f"{path}?lang={lang}")
@@ -74,7 +74,7 @@ def test_cabinet_pages_render_both_languages(make_session):
     s.register("pages@example.com")
     r = s.post_form("/cases", {"service_key": "ru-consular-visa"}, token_from="/cabinet")
     case_url = r.headers["location"]
-    for lang in ("ru", "de"):
+    for lang in ("ru", "de", "en"):
         for path in ("/cabinet", case_url, "/account"):
             resp = s.c.get(f"{path}?lang={lang}")
             assert resp.status_code == 200 and "[[" not in resp.text
@@ -82,6 +82,21 @@ def test_cabinet_pages_render_both_languages(make_session):
 
 def test_i18n_keys_match():
     assert set(STRINGS["ru"]) == set(STRINGS["de"])
+    # английский нужен для всего сайта; панель сотрудников всегда на русском
+    site_keys = {k for k in STRINGS["de"] if not k.startswith("adm_")}
+    assert site_keys <= set(STRINGS["en"]), site_keys - set(STRINGS["en"])
+
+
+def test_language_from_browser_and_default_german(make_session):
+    c = make_session().c
+    assert '<html lang="de">' in c.get("/", headers={"Accept-Language": ""}).text
+    assert '<html lang="de">' in make_session().c.get("/", headers={"Accept-Language": "fr-FR,fr"}).text
+    c2 = make_session().c
+    assert '<html lang="en">' in c2.get("/", headers={"Accept-Language": "en-US,en;q=0.9"}).text
+    c3 = make_session().c
+    assert '<html lang="ru">' in c3.get("/", headers={"Accept-Language": "ru,de;q=0.8"}).text
+    # выбор на сайте важнее браузера
+    assert '<html lang="de">' in c3.get("/?lang=de").text
 
 
 # ---------- публичный чат ----------

@@ -47,9 +47,10 @@ def parse_messages(payload: dict) -> list[dict]:
                 elif kind == "interactive":
                     i = m.get("interactive", {})
                     text = (i.get("button_reply") or i.get("list_reply") or {}).get("title", "")
+                media_id = str((m.get(kind) or {}).get("id", "")) if kind in ("audio", "voice") else ""
                 out.append({
                     "wa_id": str(m.get("from", "")), "name": names.get(m.get("from"), "")[:120],
-                    "id": str(m.get("id", "")), "type": kind, "text": text[:4000],
+                    "id": str(m.get("id", "")), "type": kind, "text": text[:4000], "media_id": media_id,
                 })
     return out
 
@@ -75,3 +76,22 @@ def send_text(to_wa_id: str, text: str) -> bool:
         log.error("WhatsApp: %s %s", r.status_code, r.text[:300])
         return False
     return True
+
+
+def download_media(media_id: str, max_bytes: int) -> bytes:
+    """Скачать вложение (голосовое) по id: сначала Graph API отдаёт временную ссылку, потом сам файл."""
+    if not configured() or not media_id:
+        return b""
+    auth = {"Authorization": f"Bearer {config.WHATSAPP_TOKEN}"}
+    try:
+        meta = httpx.get(f"https://graph.facebook.com/{config.WHATSAPP_GRAPH_VERSION}/{media_id}", headers=auth, timeout=20)
+        meta.raise_for_status()
+        info = meta.json()
+        if int(info.get("file_size") or 0) > max_bytes:
+            return b""
+        r = httpx.get(info["url"], headers=auth, timeout=60)
+        r.raise_for_status()
+    except (httpx.HTTPError, KeyError, ValueError) as e:
+        log.error("WhatsApp: загрузка медиа: %s", e)
+        return b""
+    return r.content[:max_bytes + 1] if len(r.content) <= max_bytes else b""
