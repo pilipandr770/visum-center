@@ -12,15 +12,15 @@
       <li><b>Frankfurt</b><small>{{ t('stat_office_label') }}</small></li>
     </ul>
 
-    <aside class="card chat hero-chat" id="public-chat"
-           data-mode="public" data-endpoint="/api/public-chat"
-           data-greeting="{{ t('chat_greeting') }}" data-error="{{ t('chat_error') }}">
-      <div class="chat-head">{{ t('chat_title') }}<small>{{ t('chat_hint') }}</small></div>
-      <div class="chat-log" aria-live="polite"></div>
-      <form class="chat-form" autocomplete="off">
-        <input type="text" maxlength="1000" required placeholder="{{ t('chat_placeholder') }}" aria-label="{{ t('chat_placeholder') }}">
-        <button class="btn" type="submit">{{ t('chat_send') }}</button>
-      </form>
+    <aside class="card hero-ask">
+      <div>
+        <h2>{{ t('landing_ask_title') }}</h2>
+        <p>{{ t('landing_ask_text') }}</p>
+      </div>
+      <div class="hero-ask-btns">
+        <button class="btn btn-lg" type="button" data-open-chat>{{ t('landing_ask_chat') }}</button>
+        {% if wa_number %}<a class="btn btn-lg btn-wa" href="https://wa.me/{{ wa_number }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+      </div>
     </aside>
   </div>
 </section>

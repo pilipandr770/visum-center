@@ -146,3 +146,48 @@ class AuditLog(Base):
     # Короткая деталь без ПД, например "review->needs_info" или id сотрудника.
     detail: Mapped[str] = mapped_column(String(120), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+CONVERSATION_STATUSES = ("bot", "waiting", "operator", "closed")
+
+
+class Conversation(Base):
+    """Диалог с клиентом в одном канале. web — виджет на сайте (привязан к сессии браузера,
+    а после входа и к пользователю), whatsapp — номер клиента в WhatsApp.
+    status: bot — отвечает бот; waiting — клиент позвал сотрудника; operator — ведёт сотрудник; closed."""
+
+    __tablename__ = "conversations"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    channel: Mapped[str] = mapped_column(String(16), index=True)
+    wa_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    contact_name: Mapped[str] = mapped_column(String(120), default="")
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(16), default="bot", index=True)
+    assigned_to: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    lang: Mapped[str] = mapped_column(String(5), default="ru")
+    unread: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    last_message_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+    user: Mapped[User | None] = relationship(foreign_keys=[user_id])
+    assignee: Mapped[User | None] = relationship(foreign_keys=[assigned_to])
+    messages: Mapped[list["ChatMessage"]] = relationship(
+        back_populates="conversation", cascade="all, delete-orphan", order_by="ChatMessage.id"
+    )
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id"), index=True)
+    role: Mapped[str] = mapped_column(String(10))  # client | bot | operator | system
+    body: Mapped[str] = mapped_column(Text)
+    author_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    # id сообщения в WhatsApp: Meta может прислать одно событие дважды
+    external_id: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    conversation: Mapped[Conversation] = relationship(back_populates="messages")
+    author: Mapped[User | None] = relationship()

@@ -277,5 +277,41 @@ _EXTRA["de"].update({
     "landing_consular_text": "Reisepass, Staatsangehörigkeit, Bescheinigungen, Vollmachten, Apostille.",
     "adm_col_price": "Preis",
 })
+_EXTRA["ru"].update({
+    "cw_title": "Visumcenter", "cw_open": "Открыть чат", "cw_close": "Закрыть",
+    "cw_state_bot": "Ассистент отвечает сразу", "cw_state_waiting": "Ждём сотрудника",
+    "cw_state_operator": "Сотрудник в чате", "cw_human": "Позвать сотрудника", "cw_wa": "Продолжить в WhatsApp",
+    "cw_staff": "Сотрудник", "cw_note": "Паспортные и личные данные отправляйте только после входа в кабинет.",
+    "landing_ask_title": "Есть вопрос?", "landing_ask_text": "Ассистент сразу назовёт визу, срок и цену. Сотрудник подключится в чате или в WhatsApp.",
+    "landing_ask_chat": "Написать в чат",
+    "nav_inbox": "Чаты", "adm_all_channels": "Все каналы", "adm_inbox": "Чаты с клиентами", "adm_inbox_open": "Ждут ответа", "adm_inbox_all": "Все",
+    "adm_inbox_empty": "Здесь пусто: никто не ждёт ответа.", "adm_inbox_back": "← Все чаты",
+    "adm_ch_web": "Сайт", "adm_anon": "Посетитель сайта", "adm_bot": "Бот", "adm_client": "Клиент",
+    "conv_bot": "Бот", "conv_waiting": "Ждёт", "conv_operator": "У сотрудника", "conv_closed": "Закрыт",
+    "adm_conv_actions": "Диалог", "adm_conv_hint": "Пока диалог у сотрудника, бот молчит. Верните боту, когда вопрос решён.",
+    "adm_take": "Взять себе", "adm_to_bot": "Вернуть боту", "adm_close": "Закрыть диалог",
+    "adm_reply_ph": "Ответ клиенту… (Enter — отправить, Shift+Enter — новая строка)",
+    "adm_client_cases": "Дела клиента", "adm_conv_nouser": "Клиент не вошёл в аккаунт: дела к диалогу не привязаны.",
+    "adm_wa_failed": "Сообщение сохранено, но WhatsApp его не принял. Проверьте настройки или окно 24 часа.",
+    "adm_wa_window": "Клиент писал больше 24 часов назад: WhatsApp доставит только шаблонное сообщение.",
+})
+_EXTRA["de"].update({
+    "cw_title": "Visumcenter", "cw_open": "Chat öffnen", "cw_close": "Schließen",
+    "cw_state_bot": "Assistent antwortet sofort", "cw_state_waiting": "Mitarbeiter wird verbunden",
+    "cw_state_operator": "Mitarbeiter im Chat", "cw_human": "Mitarbeiter rufen", "cw_wa": "Weiter in WhatsApp",
+    "cw_staff": "Mitarbeiter", "cw_note": "Passdaten und persönliche Daten bitte erst nach dem Login senden.",
+    "landing_ask_title": "Eine Frage?", "landing_ask_text": "Der Assistent nennt sofort Visum, Frist und Preis. Ein Mitarbeiter hilft im Chat oder per WhatsApp.",
+    "landing_ask_chat": "Im Chat schreiben",
+    "nav_inbox": "Chats", "adm_all_channels": "Alle Kanäle", "adm_inbox": "Kundenchats", "adm_inbox_open": "Warten auf Antwort", "adm_inbox_all": "Alle",
+    "adm_inbox_empty": "Leer: niemand wartet auf Antwort.", "adm_inbox_back": "← Alle Chats",
+    "adm_ch_web": "Website", "adm_anon": "Website-Besucher", "adm_bot": "Bot", "adm_client": "Kunde",
+    "conv_bot": "Bot", "conv_waiting": "Wartet", "conv_operator": "Beim Mitarbeiter", "conv_closed": "Geschlossen",
+    "adm_conv_actions": "Dialog", "adm_conv_hint": "Solange ein Mitarbeiter den Dialog führt, schweigt der Bot. Danach an den Bot zurückgeben.",
+    "adm_take": "Übernehmen", "adm_to_bot": "An Bot zurück", "adm_close": "Dialog schließen",
+    "adm_reply_ph": "Antwort an Kunden… (Enter senden, Umschalt+Enter neue Zeile)",
+    "adm_client_cases": "Vorgänge des Kunden", "adm_conv_nouser": "Kunde ist nicht angemeldet: keine Vorgänge verknüpft.",
+    "adm_wa_failed": "Nachricht gespeichert, aber WhatsApp hat sie abgelehnt. Einstellungen oder 24-Stunden-Fenster prüfen.",
+    "adm_wa_window": "Letzte Kundennachricht älter als 24 Stunden: WhatsApp stellt nur Vorlagen zu.",
+})
 for _lang, _table in _EXTRA.items():
     STRINGS[_lang].update(_table)

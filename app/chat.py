@@ -262,3 +262,33 @@ def case_reply(case: Case, user_text: str, history: list[Message], lang: str) ->
         if answer:
             return answer
     return case_rule_based(case, text, lang)
+
+
+# ---------- общий диалог (виджет и WhatsApp) ----------
+
+HANDOFF_WORDS = ("оператор", "сотрудник", "человек", "менеджер", "живой", "mitarbeiter", "mensch", "berater",
+                 "operator", "agent", "human")
+
+
+def wants_human(text: str) -> bool:
+    t = text.lower()
+    return any(w in t for w in HANDOFF_WORDS)
+
+
+def dialog_reply(history: list[dict], lang: str, channel: str) -> str:
+    """Ответ бота в общем диалоге. history: [{role: user|assistant, content}].
+    Сообщения с персональными данными в модель не уходят ни в каком канале."""
+    clean = [m for m in history[-MAX_PUBLIC_HISTORY:]
+             if m["content"].strip() and not (m["role"] == "user" and detect_pii(m["content"]))]
+    last = history[-1]["content"] if history else ""
+    if llm.configured() and clean:
+        extra = ("\nКанал: WhatsApp. Пиши без markdown, ссылки давай полностью: "
+                 f"{config.PUBLIC_BASE_URL}/visa/... ." if channel == "whatsapp" else "")
+        answer = llm.complete(public_system_prompt(lang) + extra, clean)
+        if answer:
+            return answer
+    answer = public_rule_based(last, lang)
+    if channel == "whatsapp":
+        # в WhatsApp относительные пути не кликаются
+        answer = re.sub(r"(?<![\w.])(/(?:visa|consular|prices|order)[\w/?=-]*)", config.PUBLIC_BASE_URL + r"\1", answer)
+    return answer

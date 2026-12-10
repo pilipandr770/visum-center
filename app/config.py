@@ -28,6 +28,17 @@ FILE_ENCRYPTION_KEY = os.getenv("FILE_ENCRYPTION_KEY", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 
+# WhatsApp Business Platform (Cloud API). Пусто — канал выключен, иконка на сайте скрыта.
+WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "").replace("+", "").replace(" ", "")  # публичный номер для wa.me
+WHATSAPP_TOKEN = os.getenv("WHATSAPP_TOKEN", "")
+WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
+WHATSAPP_APP_SECRET = os.getenv("WHATSAPP_APP_SECRET", "")
+WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
+WHATSAPP_GRAPH_VERSION = os.getenv("WHATSAPP_GRAPH_VERSION", "v23.0")
+# Анонимные диалоги с сайта храним ограниченное время (DSGVO).
+CHAT_RETENTION_DAYS = int(os.getenv("CHAT_RETENTION_DAYS", "30"))
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
+
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
 SESSION_DAYS = int(os.getenv("SESSION_DAYS", "7"))
 COOKIE_SECURE = IS_PROD

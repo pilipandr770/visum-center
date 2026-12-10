@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from . import files, security
 from .db import get_db
-from .models import User
+from .models import Conversation, User
 from .web import audit, client_ip, csrf_guard, current_lang, home_for, optional_user, render, require_user
 
 router = APIRouter()
@@ -24,9 +24,12 @@ EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
 
 def _login_session(request: Request, user: User) -> None:
     lang = request.session.get("lang", "ru")
+    chat_id = request.session.get("chat_id")  # переписку в виджете до входа переносим в аккаунт
     request.session.clear()  # защита от фиксации сессии
     request.session["uid"] = user.id
     request.session["lang"] = lang
+    if chat_id:
+        request.session["chat_id"] = chat_id
 
 
 @router.get("/register")
@@ -125,6 +128,9 @@ def delete_account(
         return render(request, "account.html", user=user, status_code=400, error="account_delete_bad")
     for case in list(user.cases):
         files.delete_case_files(case.id)
+    # переписка в чате тоже персональные данные
+    for conv in db.scalars(select(Conversation).where(Conversation.user_id == user.id)):
+        db.delete(conv)
     uid = user.id
     db.delete(user)
     db.commit()

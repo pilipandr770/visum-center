@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm_inbox') }} · Visumcenter{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<p><a href="/admin/inbox">{{ t('adm_inbox_back') }}</a></p>
+<div class="case-head">
+  <h1>{% if conv.user %}{{ conv.user.full_name or conv.user.email }}{% elif conv.contact_name %}{{ conv.contact_name }}{% else %}{{ t('adm_anon') }}{% endif %}</h1>
+  <span class="ch ch-{{ conv.channel }}">{{ 'WhatsApp' if conv.channel == 'whatsapp' else t('adm_ch_web') }}</span>
+  <span class="badge conv-{{ conv.status }}">{{ t('conv_' ~ conv.status) }}</span>
+</div>
+
+<div class="case-layout">
+  <div class="case-main">
+    <section class="card chat staff-chat">
+      <div class="chat-log" id="conv-log" data-poll="/admin/inbox/{{ conv.id }}/poll" data-last="{{ messages[-1].id if messages else 0 }}"
+           data-label-operator="{{ t('cw_staff') }}" data-label-bot="{{ t('adm_bot') }}">
+        {% for m in messages %}
+        <div class="msg msg-{{ m.role }}"><small class="msg-by">{% if m.role == 'operator' %}{{ names.get(m.author_id, t('cw_staff')) }} · {% elif m.role == 'bot' %}{{ t('adm_bot') }} · {% elif m.role == 'client' %}{{ t('adm_client') }} · {% endif %}{{ fmt_dt(m.created_at) }}</small>{{ m.body }}</div>
+        {% endfor %}
+      </div>
+      {% if window_closed %}<p class="flash flash-err wa-window">{{ t('adm_wa_window') }}</p>{% endif %}
+      <form class="chat-form" id="reply" method="post" action="/admin/inbox/{{ conv.id }}/reply" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <textarea name="body" rows="2" maxlength="4000" required placeholder="{{ t('adm_reply_ph') }}" aria-label="{{ t('adm_reply_ph') }}"></textarea>
+        <button class="btn" type="submit">{{ t('chat_send') }}</button>
+      </form>
+    </section>
+  </div>
+  <aside class="case-side">
+    <section class="card">
+      <h2>{{ t('adm_conv_actions') }}</h2>
+      <p class="muted">{{ t('adm_conv_hint') }}</p>
+      <form method="post" action="/admin/inbox/{{ conv.id }}/action" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% if conv.status != 'operator' or conv.assigned_to != user.id %}<button class="btn" name="do" value="take">{{ t('adm_take') }}</button>{% endif %}
+        {% if conv.status != 'bot' %}<button class="btn btn-ghost" name="do" value="bot">{{ t('adm_to_bot') }}</button>{% endif %}
+        {% if conv.status != 'closed' %}<button class="btn btn-ghost" name="do" value="close">{{ t('adm_close') }}</button>{% endif %}
+      </form>
+      <dl class="kv">
+        <dt>{{ t('adm_col_assignee') }}</dt><dd>{{ (conv.assignee.full_name or conv.assignee.email) if conv.assignee else '—' }}</dd>
+        {% if conv.wa_id %}<dt>WhatsApp</dt><dd>+{{ conv.wa_id }}</dd>{% endif %}
+        {% if conv.user %}<dt>{{ t('field_email') }}</dt><dd><a href="mailto:{{ conv.user.email }}">{{ conv.user.email }}</a></dd>{% endif %}
+        <dt>{{ t('adm_case_created') }}</dt><dd>{{ fmt_dt(conv.created_at) }}</dd>
+      </dl>
+    </section>
+    {% if cases %}
+    <section class="card">
+      <h2>{{ t('adm_client_cases') }}</h2>
+      {% for c in cases %}
+      <p><a href="/admin/cases/{{ c.id }}"><code>{{ c.id[:8] }}</code></a> <span class="badge badge-{{ c.status }}">{{ t('status_' ~ c.status) }}</span></p>
+      {% endfor %}
+    </section>
+    {% elif not conv.user %}
+    <p class="card muted">{{ t('adm_conv_nouser') }}</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

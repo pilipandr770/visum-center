@@ -51,6 +51,7 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
         "flash": request.session.pop("flash", None),
         "now_year": datetime.now().year,
         "fmt_dt": fmt_dt,
+        "wa_number": config.WHATSAPP_NUMBER,
         **ctx,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code)
