@@ -1,68 +1,78 @@
 {% extends "base.html" %}
+{% block main_class %}{% endblock %}
 {% block content %}
 <section class="hero">
-  <div class="hero-text">
-    <h1>{{ t('hero_title') }}</h1>
+  <div class="wrap hero-in">
+    <h1 class="hero-title">{{ t('hero_title_1') }}<span>{{ t('hero_title_2') }}</span></h1>
     <p class="lead">{{ t('hero_text') }}</p>
-    <a class="btn btn-lg" href="{{ '/cabinet' if user else '/register' }}">{{ t('hero_cta') }}</a>
+    <a class="btn btn-lg" href="{{ '/cabinet' if user else '/register' }}">{{ t('hero_cta') }} →</a>
     <ul class="stats">
-      <li><b>{{ t('stat_since') }} {{ office.since }}</b></li>
-      <li><b>60 000+</b> {{ t('stat_orders') }}</li>
-      <li><b>{{ t('stat_office') }}</b></li>
+      <li><b>{{ office.since }}</b><small>{{ t('stat_since_label') }}</small></li>
+      <li><b>60.000+</b><small>{{ t('stat_orders') }}</small></li>
+      <li><b>Frankfurt</b><small>{{ t('stat_office_label') }}</small></li>
     </ul>
-  </div>
 
-  <aside class="card chat" id="public-chat"
-         data-mode="public" data-endpoint="/api/public-chat"
-         data-greeting="{{ t('chat_greeting') }}" data-error="{{ t('chat_error') }}">
-    <div class="chat-head">{{ t('chat_title') }}<small>{{ t('chat_hint') }}</small></div>
-    <div class="chat-log" aria-live="polite"></div>
-    <form class="chat-form" autocomplete="off">
-      <input type="text" maxlength="1000" required placeholder="{{ t('chat_placeholder') }}" aria-label="{{ t('chat_placeholder') }}">
-      <button class="btn" type="submit">{{ t('chat_send') }}</button>
-    </form>
-  </aside>
-</section>
-
-<section id="leistungen">
-  <h2>{{ t('services_title') }}</h2>
-  <div class="grid">
-    {% for s in services %}
-    <article class="card">
-      <h3>{{ loc(s.title) }}</h3>
-      <p>{{ loc(s.summary) }}</p>
-      <a class="btn btn-ghost" href="/services/{{ s.key }}">{{ t('services_more') }}</a>
-    </article>
-    {% endfor %}
+    <aside class="card chat hero-chat" id="public-chat"
+           data-mode="public" data-endpoint="/api/public-chat"
+           data-greeting="{{ t('chat_greeting') }}" data-error="{{ t('chat_error') }}">
+      <div class="chat-head">{{ t('chat_title') }}<small>{{ t('chat_hint') }}</small></div>
+      <div class="chat-log" aria-live="polite"></div>
+      <form class="chat-form" autocomplete="off">
+        <input type="text" maxlength="1000" required placeholder="{{ t('chat_placeholder') }}" aria-label="{{ t('chat_placeholder') }}">
+        <button class="btn" type="submit">{{ t('chat_send') }}</button>
+      </form>
+    </aside>
   </div>
 </section>
 
-<section>
+<section class="section wrap">
   <h2>{{ t('steps_title') }}</h2>
-  <ol class="steps">
-    <li>{{ t('step1') }}</li>
-    <li>{{ t('step2') }}</li>
-    <li>{{ t('step3') }}</li>
+  <ol class="num-steps">
+    <li><span>01</span><div><h3>{{ t('step1') }}</h3></div></li>
+    <li><span>02</span><div><h3>{{ t('step2') }}</h3></div></li>
+    <li><span>03</span><div><h3>{{ t('step3') }}</h3></div></li>
   </ol>
 </section>
 
-<section id="preise">
-  <h2>{{ t('prices_title') }}</h2>
-  <p>{{ t('prices_text') }}</p>
+<section class="section section-muted" id="leistungen">
+  <div class="wrap">
+    <h2>{{ t('services_title') }}</h2>
+    <div class="grid">
+      {% for s in services %}
+      <article class="card service-card">
+        <h3>{{ loc(s.title) }}</h3>
+        <p>{{ loc(s.summary) }}</p>
+        <a class="link-arrow" href="/services/{{ s.key }}">{{ t('services_more') }} →</a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
 </section>
 
-<section id="faq">
+<section class="section wrap" id="preise">
+  <h2>{{ t('prices_title') }}</h2>
+  <p class="lead">{{ t('prices_text') }}</p>
+</section>
+
+<section class="section wrap" id="faq">
   <h2>{{ t('faq_title') }}</h2>
   <details><summary>{{ t('faq_q1') }}</summary><p>{{ t('faq_a1') }}</p></details>
   <details><summary>{{ t('faq_q2') }}</summary><p>{{ t('faq_a2') }}</p></details>
   <details><summary>{{ t('faq_q3') }}</summary><p>{{ t('faq_a3') }}</p></details>
 </section>
 
-<section id="kontakt" class="card">
-  <h2>{{ t('contact_title') }}</h2>
-  <p>{{ office.address }}</p>
-  <p>Tel. <a href="tel:{{ office.phone|replace(' ', '') }}">{{ office.phone }}</a> ·
-     {{ t('contact_express') }}: <a href="tel:{{ office.express|replace(' ', '') }}">{{ office.express }}</a></p>
-  <p>{{ office.email }} · {{ t('contact_hours') }}: {{ loc(office.hours) }}</p>
+<section class="section wrap" id="kontakt">
+  <div class="contact-band">
+    <div>
+      <h2>{{ t('contact_title') }}</h2>
+      <p>{{ office.address }}</p>
+      <p>{{ t('contact_hours') }}: {{ loc(office.hours) }}</p>
+      <p>{{ office.email }}</p>
+    </div>
+    <div class="contact-actions">
+      <a class="btn btn-lg btn-light" href="tel:{{ office.phone|replace(' ', '') }}">☎ {{ office.phone }}</a>
+      <a class="btn btn-lg btn-outline-light" href="tel:{{ office.express|replace(' ', '') }}">{{ t('contact_express') }}: {{ office.express }}</a>
+    </div>
+  </div>
 </section>
 {% endblock %}

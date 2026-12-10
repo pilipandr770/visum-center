@@ -1,4 +1,6 @@
 """Общие помощники веб-слоя: рендер шаблонов, язык, CSRF, текущий пользователь, аудит."""
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 from fastapi import Depends, HTTPException, Request
@@ -24,6 +26,18 @@ def flash(request: Request, key: str, kind: str = "ok") -> None:
     request.session["flash"] = {"key": key, "kind": kind}
 
 
+BERLIN = ZoneInfo("Europe/Berlin")
+
+
+def fmt_dt(d: datetime | None) -> str:
+    """Время для сотрудников и клиентов — по Франкфурту. SQLite отдаёт naive-время, оно в UTC."""
+    if d is None:
+        return ""
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(BERLIN).strftime("%d.%m.%Y %H:%M")
+
+
 def render(request: Request, name: str, user: User | None = None, status_code: int = 200, **ctx):
     lang = current_lang(request)
     context = {
@@ -35,6 +49,8 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
         "loc": lambda value: catalog.loc(value, lang),
         "office": config.OFFICE,
         "flash": request.session.pop("flash", None),
+        "now_year": datetime.now().year,
+        "fmt_dt": fmt_dt,
         **ctx,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code)
@@ -42,13 +58,35 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
 
 def optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
     uid = request.session.get("uid")
-    return db.get(User, uid) if uid else None
+    user = db.get(User, uid) if uid else None
+    if user is not None and not user.is_active:
+        # отключённый сотрудник или клиент теряет сессию сразу, без ожидания её истечения
+        request.session.pop("uid", None)
+        return None
+    return user
 
 
 def require_user(user: User | None = Depends(optional_user)) -> User:
     if user is None:
         raise HTTPException(status_code=401, detail="login required")
     return user
+
+
+def require_staff(user: User = Depends(require_user)) -> User:
+    """Оператор или суперадмин. Остальным панель не существует (404)."""
+    if not user.is_staff:
+        raise HTTPException(status_code=404, detail="not found")
+    return user
+
+
+def require_admin(user: User = Depends(require_staff)) -> User:
+    if not user.is_admin:
+        raise HTTPException(status_code=404, detail="not found")
+    return user
+
+
+def home_for(user: User) -> str:
+    return "/admin" if user.is_staff else "/cabinet"
 
 
 async def csrf_guard(request: Request) -> None:
@@ -69,8 +107,8 @@ def get_own_case(db: Session, user: User, case_id: str) -> Case:
     return case
 
 
-def audit(db: Session, action: str, user_id: str | None = None, case_id: str | None = None) -> None:
-    db.add(AuditLog(user_id=user_id, case_id=case_id, action=action))
+def audit(db: Session, action: str, user_id: str | None = None, case_id: str | None = None, detail: str = "") -> None:
+    db.add(AuditLog(user_id=user_id, case_id=case_id, action=action, detail=detail[:120]))
     db.commit()
 
 

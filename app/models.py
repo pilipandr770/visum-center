@@ -1,11 +1,19 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, true, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-STATUSES = ["draft", "collecting", "review", "submitted", "done"]
-EDITABLE_STATUSES = ("draft", "collecting")
+STATUSES = ["draft", "collecting", "review", "needs_info", "submitted", "done", "cancelled"]
+# Клиент может править анкету и документы только в этих статусах.
+EDITABLE_STATUSES = ("draft", "collecting", "needs_info")
+# Статусы, которые выставляет сотрудник. draft/collecting выставляются только действиями клиента.
+OPERATOR_STATUSES = ("review", "needs_info", "submitted", "done", "cancelled")
+# Открытые дела, которые ждут работы офиса.
+QUEUE_STATUSES = ("review", "needs_info", "submitted")
+
+ROLES = ("client", "operator", "admin")
+STAFF_ROLES = ("operator", "admin")
 
 
 def _uuid() -> str:
@@ -28,12 +36,23 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[str] = mapped_column(String(200), default="")
     lang: Mapped[str] = mapped_column(String(5), default="ru")
+    # client | operator | admin (суперадмин: всё, что оператор, плюс сотрудники и журнал)
+    role: Mapped[str] = mapped_column(String(16), default="client", server_default="client")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     cases: Mapped[list["Case"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
+        back_populates="user", cascade="all, delete-orphan", foreign_keys="Case.user_id"
     )
+
+    @property
+    def is_staff(self) -> bool:
+        return self.role in STAFF_ROLES
+
+    @property
+    def is_admin(self) -> bool:
+        return self.role == "admin"
 
 
 class Case(Base):
@@ -46,12 +65,18 @@ class Case(Base):
     service_key: Mapped[str] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(20), default="draft")
     answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    assigned_to: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
     )
 
-    user: Mapped[User] = relationship(back_populates="cases")
+    user: Mapped[User] = relationship(back_populates="cases", foreign_keys=[user_id])
+    assignee: Mapped[User | None] = relationship(foreign_keys=[assigned_to])
+    notes: Mapped[list["CaseNote"]] = relationship(
+        back_populates="case", cascade="all, delete-orphan", order_by="CaseNote.id"
+    )
     messages: Mapped[list["Message"]] = relationship(
         back_populates="case", cascade="all, delete-orphan", order_by="Message.id"
     )
@@ -88,6 +113,22 @@ class Document(Base):
     case: Mapped[Case] = relationship(back_populates="documents")
 
 
+class CaseNote(Base):
+    """Заметка сотрудника по делу. to_client=True — сообщение клиенту (видно в кабинете), иначе внутренняя."""
+
+    __tablename__ = "case_notes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), index=True)
+    author_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    body: Mapped[str] = mapped_column(Text)
+    to_client: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    case: Mapped[Case] = relationship(back_populates="notes")
+    author: Mapped[User | None] = relationship()
+
+
 class AuditLog(Base):
     """Журнал действий без персональных данных: только id и тип события."""
 
@@ -95,6 +136,8 @@ class AuditLog(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
-    case_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    case_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     action: Mapped[str] = mapped_column(String(60))
+    # Короткая деталь без ПД, например "review->needs_info" или id сотрудника.
+    detail: Mapped[str] = mapped_column(String(120), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ case.id[:8] }} · {{ loc(svc.title) }}{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<p><a href="/admin">{{ t('adm_back') }}</a></p>
+<div class="case-head">
+  <h1>{{ loc(svc.title) }} <code class="case-id">{{ case.id[:8] }}</code></h1>
+  <span class="badge badge-{{ case.status }}">{{ t('status_' ~ case.status) }}</span>
+</div>
+
+<div class="case-layout">
+  <div class="case-main">
+    <section class="card">
+      <h2>{{ t('adm_case_client') }}</h2>
+      <dl class="kv">
+        <dt>{{ t('adm_name') }}</dt><dd>{{ client.full_name or '—' }}</dd>
+        <dt>{{ t('field_email') }}</dt><dd><a href="mailto:{{ client.email }}">{{ client.email }}</a></dd>
+        <dt>{{ t('adm_case_created') }}</dt><dd>{{ fmt_dt(case.created_at) }}</dd>
+        <dt>{{ t('adm_case_submitted') }}</dt><dd>{{ fmt_dt(case.submitted_at) or '—' }}</dd>
+        <dt>{{ t('case_progress') }}</dt><dd>{{ progress.percent }}%</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_answers') }}</h2>
+      <dl class="kv">
+        {% for f in svc.fields %}
+        {% set v = (case.answers or {}).get(f.key, '') %}
+        <dt>{{ loc(f.label) }}{% if f.required %} <em class="req">*</em>{% endif %}</dt>
+        <dd>
+          {% if f.type == 'select' and v %}
+            {% for c in f.choices if c.value == v %}{{ loc(c.label) }}{% endfor %}
+          {% else %}{{ v or '—' }}{% endif %}
+        </dd>
+        {% endfor %}
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_docs') }}</h2>
+      {% for d in svc.documents %}
+      {% set uploaded = case.documents | selectattr('kind', 'equalto', d.kind) | list %}
+      <div class="doc">
+        <div class="doc-title">{{ loc(d.label) }}{% if d.required %} <em class="req">*</em>{% endif %}</div>
+        {% if uploaded %}{% set doc = uploaded[0] %}
+          <div class="doc-file"><a href="/admin/cases/{{ case.id }}/documents/{{ doc.id }}">{{ t('adm_download') }}: {{ doc.original_name }}</a>
+            <small>{{ (doc.size / 1024)|round(0)|int }} KB · {{ fmt_dt(doc.created_at) }}</small></div>
+        {% else %}<div class="doc-file"><small>{{ t('doc_none') }}</small></div>{% endif %}
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="card" id="notes">
+      <h2>{{ t('adm_notes') }}</h2>
+      {% for n in case.notes %}
+        <div class="note {{ 'note-client' if n.to_client else 'note-internal' }}">
+          <div class="note-meta">{{ (n.author.full_name or n.author.email) if n.author else '—' }} · {{ fmt_dt(n.created_at) }}
+            · <b>{{ t('adm_note_client') if n.to_client else t('adm_note_internal') }}</b></div>
+          <div class="note-body">{{ n.body }}</div>
+        </div>
+      {% else %}<p class="muted">{{ t('adm_no_notes') }}</p>{% endfor %}
+      <form method="post" action="/admin/cases/{{ case.id }}/notes" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <textarea name="body" rows="3" maxlength="4000" required placeholder="{{ t('adm_note_ph') }}"></textarea>
+        <label class="check"><input type="checkbox" name="to_client" value="1"> {{ t('adm_note_to_client') }}</label>
+        <button class="btn" type="submit">{{ t('adm_note_btn') }}</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_chat') }}</h2>
+      {% if messages %}
+      <div class="chat-log chat-readonly">
+        {% for m in messages %}<div class="msg msg-{{ m.role }}">{{ m.content }}</div>{% endfor %}
+      </div>
+      {% else %}<p class="muted">{{ t('adm_no_chat') }}</p>{% endif %}
+    </section>
+  </div>
+
+  <aside class="case-side">
+    <section class="card">
+      <h2>{{ t('adm_actions') }}</h2>
+      {% if progress.missing_fields or progress.missing_docs %}
+        <p class="flash flash-err">{{ t('adm_missing') }}: {{ progress.missing_fields|length + progress.missing_docs|length }}</p>
+      {% endif %}
+      <form method="post" action="/admin/cases/{{ case.id }}/status" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label>{{ t('adm_status_to') }}
+          <select name="status" required>
+            {% for s in operator_statuses if s != case.status %}<option value="{{ s }}">{{ t('status_' ~ s) }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>{{ t('adm_status_msg') }}
+          <textarea name="message" rows="3" maxlength="4000"></textarea>
+          <small>{{ t('adm_status_msg_hint') }}</small>
+        </label>
+        <button class="btn" type="submit">{{ t('adm_status_btn') }}</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_assign') }}</h2>
+      <p>{{ (case.assignee.full_name or case.assignee.email) if case.assignee else t('adm_nobody') }}</p>
+      {% if user.is_admin %}
+      <form method="post" action="/admin/cases/{{ case.id }}/assign" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <select name="assignee">
+          <option value="">{{ t('adm_unassign') }}</option>
+          {% for s in staff_list %}<option value="{{ s.id }}" {% if case.assigned_to == s.id %}selected{% endif %}>{{ s.full_name or s.email }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-ghost" type="submit">{{ t('adm_assign_btn') }}</button>
+      </form>
+      {% elif case.assigned_to != user.id %}
+      <form method="post" action="/admin/cases/{{ case.id }}/assign">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="assignee" value="{{ user.id }}">
+        <button class="btn btn-ghost" type="submit">{{ t('adm_assign_me') }}</button>
+      </form>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>{{ t('adm_history') }}</h2>
+      <ul class="history">
+        {% for h in history %}
+        <li><small>{{ fmt_dt(h.created_at) }}</small>
+          {{ h.action }}{% if h.detail %} <code>{{ h.detail }}</code>{% endif %}
+          {% if h.user_id and h.user_id in actors %}<small>{{ actors[h.user_id].full_name or actors[h.user_id].email }}</small>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

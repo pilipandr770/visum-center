@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm_audit_title') }} · Visumcenter{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block content %}
+<h1>{{ t('adm_audit_title') }}</h1>
+<div class="table-wrap card">
+<table class="table">
+  <thead><tr><th>{{ t('adm_col_time') }}</th><th>{{ t('adm_col_actor') }}</th><th>{{ t('adm_col_action') }}</th><th>{{ t('adm_col_case') }}</th><th>{{ t('adm_col_detail') }}</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td>{{ fmt_dt(r.created_at) }}</td>
+    <td>{% if r.user_id in actors %}{{ actors[r.user_id].email }}{% if actors[r.user_id].is_staff %} <span class="badge">{{ t('role_' ~ actors[r.user_id].role) }}</span>{% endif %}{% else %}—{% endif %}</td>
+    <td>{{ r.action }}</td>
+    <td>{% if r.case_id %}<a href="/admin/cases/{{ r.case_id }}"><code>{{ r.case_id[:8] }}</code></a>{% endif %}</td>
+    <td><code>{{ r.detail }}</code></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<nav class="pager">
+  {% if page > 1 %}<a class="btn btn-ghost" href="?page={{ page - 1 }}">{{ t('adm_prev') }}</a>{% endif %}
+  <span>{{ page }}</span>
+  {% if rows|length == 100 %}<a class="btn btn-ghost" href="?page={{ page + 1 }}">{{ t('adm_next') }}</a>{% endif %}
+</nav>
+{% endblock %}

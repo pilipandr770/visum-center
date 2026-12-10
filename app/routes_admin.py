@@ -1,0 +1,286 @@
+"""Панель сотрудников: операторы обрабатывают дела, суперадмин дополнительно управляет сотрудниками
+и видит журнал. Клиентам панель не видна (404), каждое действие с делом пишется в журнал."""
+from datetime import datetime, timezone
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import RedirectResponse, Response
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, selectinload
+
+from . import catalog, files, security
+from .db import get_db
+from .models import (
+    OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
+    AuditLog, Case, CaseNote, Document, User,
+)
+from .routes_auth import EMAIL_RE
+from .web import audit, csrf_guard, flash, render, require_admin, require_staff
+
+router = APIRouter(prefix="/admin")
+
+PAGE_SIZE = 50
+NOTE_MAX = 4000
+
+
+def _case(db: Session, case_id: str) -> Case:
+    case = db.get(Case, case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="not found")
+    return case
+
+
+def _staff(db: Session) -> list[User]:
+    return list(db.scalars(
+        select(User).where(User.role.in_(STAFF_ROLES), User.is_active.is_(True)).order_by(User.full_name, User.email)
+    ))
+
+
+@router.get("")
+def dashboard(
+    request: Request,
+    status: str = "queue",
+    service: str = "",
+    who: str = "all",
+    q: str = "",
+    page: int = 1,
+    staff: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    stmt = select(Case).options(selectinload(Case.user), selectinload(Case.assignee), selectinload(Case.documents))
+    if status == "queue":
+        stmt = stmt.where(Case.status.in_(QUEUE_STATUSES))
+    elif status in STATUSES:
+        stmt = stmt.where(Case.status == status)
+    else:
+        status = "all"
+    if service in catalog.CATALOG:
+        stmt = stmt.where(Case.service_key == service)
+    else:
+        service = ""
+    if who == "me":
+        stmt = stmt.where(Case.assigned_to == staff.id)
+    elif who == "none":
+        stmt = stmt.where(Case.assigned_to.is_(None))
+    else:
+        who = "all"
+    q = q.strip()[:100]
+    if q:
+        like = f"%{q.lower()}%"
+        stmt = stmt.join(User, Case.user_id == User.id).where(
+            or_(func.lower(User.email).like(like), func.lower(User.full_name).like(like), Case.id.like(f"{q.lower()}%"))
+        )
+    page = max(page, 1)
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
+    cases = list(db.scalars(
+        stmt.order_by(Case.updated_at.desc()).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)
+    ))
+    counts = dict(db.execute(select(Case.status, func.count()).group_by(Case.status)).all())
+    mine_open = db.scalar(
+        select(func.count()).select_from(Case).where(Case.assigned_to == staff.id, Case.status.in_(QUEUE_STATUSES))
+    )
+    unassigned = db.scalar(
+        select(func.count()).select_from(Case).where(Case.assigned_to.is_(None), Case.status == "review")
+    )
+    return render(
+        request, "admin/dashboard.html", user=staff, cases=cases, total=total, page=page,
+        pages=max(1, -(-total // PAGE_SIZE)), counts=counts, mine_open=mine_open, unassigned=unassigned,
+        f={"status": status, "service": service, "who": who, "q": q},
+        statuses=STATUSES, services=catalog.CATALOG,
+        progress=lambda c: catalog.progress(catalog.get_service(c.service_key), c.answers or {}, c.documents),
+    )
+
+
+@router.get("/cases/{case_id}")
+def case_detail(case_id: str, request: Request, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case = _case(db, case_id)
+    svc = catalog.get_service(case.service_key)
+    audit(db, "staff_case_viewed", user_id=staff.id, case_id=case.id)
+    history = list(db.scalars(
+        select(AuditLog).where(AuditLog.case_id == case.id).order_by(AuditLog.id.desc()).limit(100)
+    ))
+    actor_ids = {h.user_id for h in history if h.user_id}
+    actors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(actor_ids)))} if actor_ids else {}
+    return render(
+        request, "admin/case.html", user=staff, case=case, svc=svc, client=case.user,
+        progress=catalog.progress(svc, case.answers or {}, case.documents),
+        staff_list=_staff(db), operator_statuses=OPERATOR_STATUSES,
+        history=history, actors=actors, messages=case.messages[-100:],
+    )
+
+
+@router.post("/cases/{case_id}/status", dependencies=[Depends(csrf_guard)])
+def change_status(
+    case_id: str,
+    request: Request,
+    status: str = Form(""),
+    message: str = Form(""),
+    staff: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    case = _case(db, case_id)
+    message = message.strip()[:NOTE_MAX]
+    if status not in OPERATOR_STATUSES or status == case.status:
+        flash(request, "adm_bad_status", "err")
+        return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
+    if status == "needs_info" and not message:
+        # клиент должен понять, что именно исправить
+        flash(request, "adm_need_message", "err")
+        return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
+    previous = case.status
+    case.status = status
+    if case.assigned_to is None:
+        case.assigned_to = staff.id
+    if message:
+        db.add(CaseNote(case_id=case.id, author_id=staff.id, body=message, to_client=True))
+    db.commit()
+    audit(db, "staff_status_changed", user_id=staff.id, case_id=case.id, detail=f"{previous}->{status}")
+    flash(request, "adm_status_saved")
+    return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
+
+
+@router.post("/cases/{case_id}/assign", dependencies=[Depends(csrf_guard)])
+def assign(
+    case_id: str,
+    request: Request,
+    assignee: str = Form(""),
+    staff: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    case = _case(db, case_id)
+    if assignee == "":
+        case.assigned_to = None
+    else:
+        target = db.get(User, assignee)
+        if target is None or not target.is_staff or not target.is_active:
+            flash(request, "adm_bad_assignee", "err")
+            return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
+        # оператор может взять дело себе; передавать другим — только суперадмин
+        if target.id != staff.id and not staff.is_admin:
+            raise HTTPException(status_code=404, detail="not found")
+        case.assigned_to = target.id
+    db.commit()
+    audit(db, "staff_assigned", user_id=staff.id, case_id=case.id, detail=case.assigned_to or "none")
+    flash(request, "adm_assigned")
+    return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
+
+
+@router.post("/cases/{case_id}/notes", dependencies=[Depends(csrf_guard)])
+def add_note(
+    case_id: str,
+    request: Request,
+    body: str = Form(""),
+    to_client: str = Form(""),
+    staff: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    case = _case(db, case_id)
+    body = body.strip()[:NOTE_MAX]
+    if not body:
+        flash(request, "adm_empty_note", "err")
+        return RedirectResponse(f"/admin/cases/{case.id}", status_code=303)
+    db.add(CaseNote(case_id=case.id, author_id=staff.id, body=body, to_client=bool(to_client)))
+    db.commit()
+    audit(db, "staff_note_added", user_id=staff.id, case_id=case.id, detail="to_client" if to_client else "internal")
+    flash(request, "adm_note_saved")
+    return RedirectResponse(f"/admin/cases/{case.id}#notes", status_code=303)
+
+
+@router.get("/cases/{case_id}/documents/{doc_id}")
+def download(case_id: str, doc_id: str, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case = _case(db, case_id)
+    doc = db.get(Document, doc_id)
+    if doc is None or doc.case_id != case.id:
+        raise HTTPException(status_code=404, detail="not found")
+    try:
+        data = files.read_decrypted(case.id, doc.stored_name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="not found")
+    audit(db, "staff_document_downloaded", user_id=staff.id, case_id=case.id, detail=doc.kind)
+    return Response(
+        content=data,
+        media_type=doc.content_type,
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(doc.original_name)}",
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+# ---------- суперадмин ----------
+
+@router.get("/staff")
+def staff_page(request: Request, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    people = list(db.scalars(select(User).where(User.role.in_(STAFF_ROLES)).order_by(User.role, User.email)))
+    return render(request, "admin/staff.html", user=admin, people=people, roles=STAFF_ROLES)
+
+
+@router.post("/staff", dependencies=[Depends(csrf_guard)])
+def staff_create(
+    request: Request,
+    email: str = Form(""),
+    full_name: str = Form(""),
+    password: str = Form(""),
+    role: str = Form("operator"),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    email = email.strip().lower()
+    if role not in STAFF_ROLES or not EMAIL_RE.match(email) or len(email) > 254:
+        flash(request, "err_generic", "err")
+        return RedirectResponse("/admin/staff", status_code=303)
+    if len(password) < 12 or len(password) > 200:
+        flash(request, "adm_staff_password", "err")
+        return RedirectResponse("/admin/staff", status_code=303)
+    if db.scalar(select(User).where(User.email == email)):
+        flash(request, "adm_staff_exists", "err")
+        return RedirectResponse("/admin/staff", status_code=303)
+    person = User(
+        email=email, full_name=full_name.strip()[:200], role=role,
+        password_hash=security.hash_password(password), consent_at=datetime.now(timezone.utc),
+    )
+    db.add(person)
+    db.commit()
+    audit(db, "admin_staff_created", user_id=admin.id, detail=f"{person.id}:{role}")
+    flash(request, "adm_staff_created")
+    return RedirectResponse("/admin/staff", status_code=303)
+
+
+@router.post("/staff/{person_id}", dependencies=[Depends(csrf_guard)])
+def staff_update(
+    person_id: str,
+    request: Request,
+    role: str = Form(""),
+    active: str = Form(""),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    person = db.get(User, person_id)
+    if person is None or not person.is_staff:
+        raise HTTPException(status_code=404, detail="not found")
+    if person.id == admin.id:
+        # суперадмин не может случайно отключить или понизить сам себя и остаться без доступа
+        flash(request, "adm_staff_self", "err")
+        return RedirectResponse("/admin/staff", status_code=303)
+    if role not in ROLES:
+        flash(request, "err_generic", "err")
+        return RedirectResponse("/admin/staff", status_code=303)
+    person.role = role
+    person.is_active = bool(active)
+    if role == "client" or not person.is_active:
+        # снять с бывшего сотрудника открытые дела, чтобы они вернулись в общую очередь
+        for c in db.scalars(select(Case).where(Case.assigned_to == person.id)):
+            c.assigned_to = None
+    db.commit()
+    audit(db, "admin_staff_updated", user_id=admin.id, detail=f"{person.id}:{role}:{'on' if person.is_active else 'off'}")
+    flash(request, "adm_staff_saved")
+    return RedirectResponse("/admin/staff", status_code=303)
+
+
+@router.get("/audit")
+def audit_page(request: Request, page: int = 1, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    page = max(page, 1)
+    rows = list(db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).offset((page - 1) * 100).limit(100)))
+    ids = {r.user_id for r in rows if r.user_id}
+    actors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
+    return render(request, "admin/audit.html", user=admin, rows=rows, actors=actors, page=page)

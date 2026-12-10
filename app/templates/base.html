@@ -9,23 +9,28 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a class="logo" href="/">Visum<span>center</span></a>
+<body class="{% block body_class %}{% endblock %}">
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="{{ '/admin' if user and user.is_staff else '/' }}"><img src="/static/logo.svg" alt="Visumcenter" width="196" height="38"></a>
     <nav class="nav" aria-label="main">
-      <a href="/#preise">{{ t('nav_prices') }}</a>
-      <a href="/#faq">{{ t('nav_faq') }}</a>
-      <a href="/#kontakt">{{ t('nav_contact') }}</a>
+      {% if user and user.is_staff %}
+        <a href="/admin">{{ t('nav_admin') }}</a>
+        {% if user.is_admin %}<a href="/admin/staff">{{ t('nav_staff') }}</a><a href="/admin/audit">{{ t('nav_audit') }}</a>{% endif %}
+      {% else %}
+        <a href="/#leistungen">{{ t('services_title') }}</a>
+        <a href="/#preise">{{ t('nav_prices') }}</a>
+        <a href="/#faq">{{ t('nav_faq') }}</a>
+        <a href="/#kontakt">{{ t('nav_contact') }}</a>
+      {% endif %}
     </nav>
-    <div class="topbar-right">
-      <a class="phone" href="tel:{{ office.phone|replace(' ', '') }}">{{ office.phone }}</a>
+    <div class="header-right">
       <span class="lang">
         <a href="?lang=ru"{% if lang == 'ru' %} class="on"{% endif %}>RU</a>
         <a href="?lang=de"{% if lang == 'de' %} class="on"{% endif %}>DE</a>
       </span>
       {% if user %}
-        <a class="btn btn-ghost" href="/cabinet">{{ t('nav_cabinet') }}</a>
+        {% if not user.is_staff %}<a class="btn btn-ghost" href="/cabinet">{{ t('nav_cabinet') }}</a>{% endif %}
         <a class="btn btn-ghost" href="/account">{{ t('nav_account') }}</a>
         <form method="post" action="/logout" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf }}">
@@ -37,18 +42,49 @@
       {% endif %}
     </div>
   </div>
+  {% if not (user and user.is_staff) %}
+  <a class="hotline" href="tel:+49{{ office.express|replace(' ', '')|replace('0', '', 1) }}">
+    <span class="wrap hotline-in">
+      <span>☎ {{ t('hotline_label') }}</span>
+      <b>{{ office.express }} <span class="hotline-call">· {{ t('hotline_call') }}</span></b>
+    </span>
+  </a>
+  {% endif %}
 </header>
 
-<main class="wrap">
+<main class="{% block main_class %}wrap{% endblock %}">
   {% if flash %}<div class="flash flash-{{ flash.kind }}" role="status">{{ t(flash.key) }}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
 
+{% if not (user and user.is_staff) %}
+<a class="call-fab" href="tel:{{ office.phone|replace(' ', '') }}">☎ {{ office.phone }}</a>
+{% endif %}
+
 <footer class="footer">
-  <div class="wrap footer-in">
-    <div>© {{ office.name }} · {{ office.address }}</div>
-    <div><a href="/impressum">{{ t('footer_impressum') }}</a> · <a href="/datenschutz">{{ t('footer_privacy') }}</a></div>
+  <div class="wrap footer-cols">
+    <div>
+      <img src="/static/logo.svg" alt="Visumcenter" width="170" height="33">
+      <p>{{ office.address }}<br>Tel. {{ office.phone }}<br>{{ office.email }}<br>{{ loc(office.hours) }}</p>
+    </div>
+    <div>
+      <h4>{{ t('footer_service') }}</h4>
+      <a href="/#leistungen">{{ t('services_title') }}</a>
+      <a href="/#preise">{{ t('nav_prices') }}</a>
+      <a href="/#faq">{{ t('nav_faq') }}</a>
+    </div>
+    <div>
+      <h4>{{ t('footer_company') }}</h4>
+      <a href="/#kontakt">{{ t('nav_contact') }}</a>
+      <a href="/login">{{ t('nav_login') }}</a>
+    </div>
+    <div>
+      <h4>{{ t('footer_legal') }}</h4>
+      <a href="/impressum">{{ t('footer_impressum') }}</a>
+      <a href="/datenschutz">{{ t('footer_privacy') }}</a>
+    </div>
   </div>
+  <div class="wrap footer-bottom">© {{ now_year }} {{ office.name }}. {{ t('footer_rights') }}</div>
 </footer>
 <script src="/static/chat.js" defer></script>
 </body>

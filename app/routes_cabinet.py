@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -14,6 +15,8 @@ router = APIRouter()
 
 @router.get("/cabinet")
 def cabinet(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    if user.is_staff:
+        return RedirectResponse("/admin", status_code=303)
     cases = sorted(user.cases, key=lambda c: c.created_at, reverse=True)
     return render(
         request, "cabinet.html", user=user, cases=cases,
@@ -45,6 +48,7 @@ def _case_page(request: Request, user: User, case: Case, status_code: int = 200,
         editable=case.status in EDITABLE_STATUSES,
         errors=errors or {}, values=values if values is not None else (case.answers or {}),
         messages=case.messages[-50:],
+        staff_notes=[n for n in case.notes if n.to_client],
     )
 
 
@@ -82,9 +86,11 @@ def submit_case(case_id: str, request: Request, user: User = Depends(require_use
     svc = catalog.get_service(case.service_key)
     if case.status in EDITABLE_STATUSES:
         if catalog.progress(svc, case.answers or {}, case.documents)["complete"]:
+            previous = case.status
             case.status = "review"
+            case.submitted_at = datetime.now(timezone.utc)
             db.commit()
-            audit(db, "case_submitted_for_review", user_id=user.id, case_id=case.id)
+            audit(db, "case_submitted_for_review", user_id=user.id, case_id=case.id, detail=f"{previous}->review")
             flash(request, "case_submitted")
         else:
             flash(request, "case_not_ready", "err")

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from . import files, security
 from .db import get_db
 from .models import User
-from .web import audit, client_ip, csrf_guard, current_lang, optional_user, render, require_user
+from .web import audit, client_ip, csrf_guard, current_lang, home_for, optional_user, render, require_user
 
 router = APIRouter()
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
@@ -25,7 +25,7 @@ def _login_session(request: Request, user: User) -> None:
 @router.get("/register")
 def register_form(request: Request, user: User | None = Depends(optional_user)):
     if user:
-        return RedirectResponse("/cabinet", status_code=303)
+        return RedirectResponse(home_for(user), status_code=303)
     return render(request, "register.html", user=None)
 
 
@@ -68,7 +68,7 @@ def register(
 @router.get("/login")
 def login_form(request: Request, user: User | None = Depends(optional_user)):
     if user:
-        return RedirectResponse("/cabinet", status_code=303)
+        return RedirectResponse(home_for(user), status_code=303)
     return render(request, "login.html", user=None)
 
 
@@ -83,11 +83,11 @@ def login(
     if not security.login_limiter.allow(f"{client_ip(request)}|{email}"):
         return render(request, "login.html", status_code=429, error="err_rate")
     user = db.scalar(select(User).where(User.email == email))
-    if not security.verify_password(password[:200], user.password_hash if user else None) or not user:
+    if not security.verify_password(password[:200], user.password_hash if user else None) or not user or not user.is_active:
         return render(request, "login.html", status_code=401, error="err_login", email=email)
     audit(db, "login", user_id=user.id)
     _login_session(request, user)
-    return RedirectResponse("/cabinet", status_code=303)
+    return RedirectResponse(home_for(user), status_code=303)
 
 
 @router.post("/logout", dependencies=[Depends(csrf_guard)])

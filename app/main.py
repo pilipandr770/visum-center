@@ -9,6 +9,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from . import config
 from .db import init_db
+from .routes_admin import router as admin_router
 from .routes_auth import router as auth_router
 from .routes_cabinet import router as cabinet_router
 from .routes_public import router as public_router
@@ -46,7 +47,7 @@ async def security_headers(request: Request, call_next):
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     if config.IS_PROD:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    if request.url.path.startswith(("/cabinet", "/cases", "/account", "/api/")):
+    if request.url.path.startswith(("/cabinet", "/cases", "/account", "/api/", "/admin")):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -79,3 +80,4 @@ app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 app.include_router(public_router)
 app.include_router(auth_router)
 app.include_router(cabinet_router)
+app.include_router(admin_router)
