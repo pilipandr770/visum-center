@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t('visa_title') }} · Visumcenter{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>{{ t('visa_title') }}</h1>
+  <p class="lead">{{ t('visa_lead') }}</p>
+</section>
+<div class="country-grid">
+  {% for c in countries %}{% set mp = min_price(c) %}
+  <a class="country-card" href="/visa/{{ c.key }}">
+    <span class="cc">{{ c.iso }}</span>
+    <span class="country-name">{{ c.name[lang] }}</span>
+    <span class="country-price">{% if mp %}{{ t('visa_from') }} {{ mp }} €{% else %}{{ t('visa_on_request') }}{% endif %}</span>
+  </a>
+  {% endfor %}
+</div>
+<p class="section-link"><a class="link-arrow" href="/consular">{{ t('consular_title') }} →</a></p>
+{% endblock %}

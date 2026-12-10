@@ -3,10 +3,23 @@
 (function () {
   var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
 
+  // Внутренние ссылки вида /visa/india делаем кликабельными. Только пути этого сайта, текст — через textContent.
+  var LINK_RE = /(\/(?:visa|consular|prices|order|cabinet|register)(?:\/[a-z0-9-]+)*(?:\?[a-z]+=[a-z0-9-]+)?)/g;
+
   function addMsg(log, role, text) {
     var div = document.createElement("div");
     div.className = "msg msg-" + role;
-    div.textContent = text;
+    var parts = String(text).split(LINK_RE);
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 1) {
+        var a = document.createElement("a");
+        a.href = parts[i];
+        a.textContent = location.host + parts[i];
+        div.appendChild(a);
+      } else if (parts[i]) {
+        div.appendChild(document.createTextNode(parts[i]));
+      }
+    }
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
   }

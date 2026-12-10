@@ -6,6 +6,11 @@
   <span class="badge badge-{{ case.status }}">{{ t('status_' ~ case.status) }}</span>
 </div>
 
+<p class="case-meta">
+  {% if case.order_ref %}{{ t('case_order') }} <code>{{ case.order_ref }}</code> · {% endif %}
+  {% if case.option_key and opt %}{{ t('case_option') }}: {{ option_label(opt, lang) }} · {% endif %}
+  {{ t('case_price') }}: <b>{{ (case.price_eur ~ ' €') if case.price_eur else t('visa_on_request') }}</b>
+</p>
 <div class="progress" role="progressbar" aria-valuenow="{{ progress.percent }}" aria-valuemin="0" aria-valuemax="100">
   <div class="progress-bar" data-percent="{{ progress.percent }}"></div>
   <span>{{ t('case_progress') }}: {{ progress.percent }}%</span>

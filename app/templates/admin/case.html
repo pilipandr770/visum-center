@@ -18,6 +18,9 @@
         <dt>{{ t('adm_case_created') }}</dt><dd>{{ fmt_dt(case.created_at) }}</dd>
         <dt>{{ t('adm_case_submitted') }}</dt><dd>{{ fmt_dt(case.submitted_at) or '—' }}</dd>
         <dt>{{ t('case_progress') }}</dt><dd>{{ progress.percent }}%</dd>
+        <dt>{{ t('case_order') }}</dt><dd>{{ case.order_ref or '—' }}</dd>
+        <dt>{{ t('case_option') }}</dt><dd>{{ case.option_key or '—' }}</dd>
+        <dt>{{ t('case_price') }}</dt><dd>{{ (case.price_eur ~ ' €') if case.price_eur else t('visa_on_request') }}</dd>
       </dl>
     </section>
 

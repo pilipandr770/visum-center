@@ -5,6 +5,7 @@
   {% if error %}<div class="flash flash-err" role="alert">{{ t(error) }}</div>{% endif %}
   <form method="post" action="/login" class="form">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next or '' }}">
     <label>{{ t('field_email') }}
       <input type="email" name="email" maxlength="254" required autocomplete="email" value="{{ email or '' }}">
     </label>
@@ -13,6 +14,6 @@
     </label>
     <button class="btn btn-lg" type="submit">{{ t('login_submit') }}</button>
   </form>
-  <p>{{ t('login_no') }} <a href="/register">{{ t('nav_register') }}</a></p>
+  <p>{{ t('login_no') }} <a href="/register{% if next %}?next={{ next|urlencode }}{% endif %}">{{ t('nav_register') }}</a></p>
 </section>
 {% endblock %}

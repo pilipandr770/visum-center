@@ -36,22 +36,29 @@
 
 <section class="section section-muted" id="leistungen">
   <div class="wrap">
-    <h2>{{ t('services_title') }}</h2>
-    <div class="grid">
-      {% for s in services %}
-      <article class="card service-card">
-        <h3>{{ loc(s.title) }}</h3>
-        <p>{{ loc(s.summary) }}</p>
-        <a class="link-arrow" href="/services/{{ s.key }}">{{ t('services_more') }} →</a>
-      </article>
+    <h2>{{ t('landing_countries') }}</h2>
+    <div class="country-grid">
+      {% for c in countries %}{% set mp = min_price(c) %}
+      <a class="country-card" href="/visa/{{ c.key }}">
+        <span class="cc">{{ c.iso }}</span>
+        <span class="country-name">{{ c.name[lang] }}</span>
+        <span class="country-price">{% if mp %}{{ t('visa_from') }} {{ mp }} €{% else %}{{ t('visa_on_request') }}{% endif %}</span>
+      </a>
       {% endfor %}
+      <a class="country-card country-card-more" href="/visa"><span class="country-name">{{ t('landing_all_countries') }}</span></a>
     </div>
+    <article class="card service-card consular-teaser">
+      <h3>{{ t('consular_title') }}</h3>
+      <p>{{ t('landing_consular_text') }}</p>
+      <a class="link-arrow" href="/consular">{{ t('services_more') }} →</a>
+    </article>
   </div>
 </section>
 
 <section class="section wrap" id="preise">
   <h2>{{ t('prices_title') }}</h2>
-  <p class="lead">{{ t('prices_text') }}</p>
+  <p class="lead">{{ t('prices_lead') }}</p>
+  <a class="btn btn-ghost" href="/prices">{{ t('prices_page_title') }} →</a>
 </section>
 
 <section class="section wrap" id="faq">

@@ -5,7 +5,7 @@ FastAPI + Jinja2 + SQLAlchemy. Лендинг с публичным чат-бо�
 ## Запуск
     pip install -r requirements.txt
     uvicorn app.main:app --reload      # dev, SQLite в ./data
-    pytest -q                          # 42 теста, в т.ч. изоляция клиентов
+    pytest -q                          # 62 теста, в т.ч. изоляция клиентов
 Прод: `cp .env.example .env`, заполнить, `docker compose up -d`.
 Без ANTHROPIC_API_KEY боты работают на локальных правилах.
 
@@ -33,7 +33,11 @@ FastAPI + Jinja2 + SQLAlchemy. Лендинг с публичным чат-бо�
 - CSRF, CSP без inline-скриптов, Argon2, лимиты запросов, файлы шифруются Fernet, удаление аккаунта (DSGVO).
 
 ## Услуги = данные
-`services/*.yaml` (поля, документы, шаги). Новая услуга — новый файл.
+- `services/_visa_catalog.yaml` — 15 стран, продукты, срочность и цены (как на visumcenter.de/preise).
+- `services/_consular.yaml` — российские консульские услуги с ценами.
+- `services/_forms.yaml` — общие шаблоны анкет; `services/*.yaml` — подробные анкеты отдельных услуг.
+Цену или срок меняют в YAML, без правки кода. Страницы: `/visa`, `/visa/<страна>`, `/consular`, `/prices`, заказ `/order/<код>`.
+Бот на сайте отвечает ценами и сроками из каталога (и без ключа Anthropic, по правилам).
 
 ## TODO
 - Фирменные цвета/шрифты и цены от клиента; тексты Impressum/Datenschutz

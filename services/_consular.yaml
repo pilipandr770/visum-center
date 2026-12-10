@@ -1,0 +1,35 @@
+# Российские консульские и документальные услуги. Источник: www.visumcenter.de/ru/preise (10.12.2026).
+# Заказываются запросом: бот или оператор уточняет объём, затем дело ведётся как обычно.
+groups:
+  - key: apostille
+    name: {ru: Апостиль, de: Apostille}
+    items:
+      - {code: APO-RU, title: {ru: "Апостиль для российских документов", de: "Apostille für russische Dokumente"}, price: 249}
+      - {code: APO-DE, title: {ru: "Апостиль для немецких документов по почте", de: "Apostille für deutsche Dokumente per Post"}, price: 69}
+      - {code: APO-DE-EXPRESS, title: {ru: "Срочный апостиль для немецких документов", de: "Express-Apostille für deutsche Dokumente"}, price: 125}
+  - key: certification
+    name: {ru: Заверение и доверенности, de: Beglaubigung und Vollmachten}
+    items:
+      - {code: POA, title: {ru: "Доверенность — подготовка и организация заверения", de: "Vollmacht – Vorbereitung und Beglaubigung"}, price: 299, service: power-of-attorney}
+      - {code: POA-ASSETS, title: {ru: "Доверенность на распоряжение счетами и имуществом", de: "Vollmacht über Konten und Vermögen"}, price: 299}
+      - {code: CERT-TRANSLATION, title: {ru: "Заверение имеющегося перевода", de: "Beglaubigung einer vorhandenen Übersetzung"}, price: 49}
+      - {code: TRANSLATION, title: {ru: "Заверенный перевод", de: "Beglaubigte Übersetzung"}, price: 50}
+  - key: citizenship
+    name: {ru: Гражданство, de: Staatsangehörigkeit}
+    items:
+      - {code: CIT-EXIT, title: {ru: "Выход из российского гражданства", de: "Austritt aus der russischen Staatsangehörigkeit"}, price: 1405}
+      - {code: CIT-CHECK, title: {ru: "Проверка наличия российского гражданства", de: "Prüfung der russischen Staatsangehörigkeit"}, price: 239}
+  - key: passport
+    name: {ru: Загранпаспорт, de: Reisepass}
+    items:
+      - {code: PASS-ADULT, title: {ru: "Загранпаспорт на 10 лет — взрослый", de: "10-Jahres-Pass – Erwachsene"}, price: 299}
+      - {code: PASS-CHILD, title: {ru: "Загранпаспорт на 10 лет — дети до 14 лет", de: "10-Jahres-Pass – Kinder bis 14 Jahre"}, price: 239}
+  - key: civil
+    name: {ru: Справки, de: Bescheinigungen}
+    items:
+      - {code: MARRIAGE-CERT, title: {ru: "Справка о брачной правоспособности или семейном положении", de: "Ehefähigkeits- oder Familienstandsbescheinigung"}, price: 149}
+      - {code: LIFE-CERT, title: {ru: "Справка о личной явке (пенсионные вопросы)", de: "Lebensbescheinigung (Rentenangelegenheiten)"}, price: 65}
+  - key: resettlement
+    name: {ru: Программа переселения, de: Umsiedlungsprogramm}
+    items:
+      - {code: RESETTLE, title: {ru: "Программа переселения в Россию", de: "Umsiedlungsprogramm nach Russland"}, price: 299}

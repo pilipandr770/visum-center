@@ -32,16 +32,151 @@ def _validate(svc: dict, path) -> None:
             raise ValueError(f"{path}: у select {f['key']} нет choices")
 
 
-def load_catalog() -> dict[str, dict]:
+def _load_yaml(name: str):
+    path = config.SERVICES_DIR / name
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+DEFAULT_STEPS = {
+    "eta": [{"ru": "Заполните анкету и загрузите паспорт", "de": "Fragebogen ausfüllen und Pass hochladen"},
+            {"ru": "Мы проверяем данные", "de": "Wir prüfen die Daten"},
+            {"ru": "Подаём заявление онлайн", "de": "Wir stellen den Antrag online"},
+            {"ru": "Разрешение приходит вам на почту и в кабинет", "de": "Die Genehmigung kommt per E-Mail und in Ihren Bereich"}],
+    "evisa": [{"ru": "Заполните анкету, загрузите паспорт и фото", "de": "Fragebogen ausfüllen, Pass und Foto hochladen"},
+              {"ru": "Мы проверяем данные и фото", "de": "Wir prüfen Daten und Foto"},
+              {"ru": "Подаём заявление на портале", "de": "Wir stellen den Antrag auf dem Portal"},
+              {"ru": "Электронная виза приходит вам на почту и в кабинет", "de": "Das E-Visum kommt per E-Mail und in Ihren Bereich"}],
+    "arrival_card": [{"ru": "Заполните данные поездки", "de": "Reisedaten angeben"},
+                     {"ru": "Мы оформляем карту прибытия", "de": "Wir erstellen die Einreisekarte"},
+                     {"ru": "Подтверждение приходит в кабинет", "de": "Die Bestätigung kommt in Ihren Bereich"}],
+    "consular": [{"ru": "Опишите запрос и загрузите документы", "de": "Anliegen beschreiben und Dokumente hochladen"},
+                 {"ru": "Сотрудник уточняет объём, документы и цену", "de": "Wir klären Umfang, Unterlagen und Preis"},
+                 {"ru": "Подача и сопровождение до результата", "de": "Einreichung und Begleitung bis zum Ergebnis"}],
+}
+
+
+def load_catalog() -> tuple[dict[str, dict], list[dict], list[dict]]:
+    """Вернуть (все заказываемые услуги по ключу, страны с продуктами, группы консульских услуг)."""
     catalog: dict[str, dict] = {}
     for path in sorted(config.SERVICES_DIR.glob("*.yaml")):
+        if path.name.startswith("_"):
+            continue
         svc = yaml.safe_load(path.read_text(encoding="utf-8"))
         _validate(svc, path)
         catalog[svc["key"]] = svc
-    return catalog
+
+    forms = _load_yaml("_forms.yaml") or {}
+
+    def body(src: dict, path: str) -> dict:
+        if src.get("service"):
+            base = catalog.get(src["service"])
+            if base is None:
+                raise ValueError(f"{path}: нет услуги {src['service']}")
+            return {"fields": base["fields"], "documents": base["documents"], "steps": base.get("steps")}
+        form = forms.get(src.get("form", "consular_request"))
+        if form is None:
+            raise ValueError(f"{path}: нет шаблона анкеты {src.get('form')}")
+        return {"fields": form["fields"], "documents": form["documents"], "steps": None}
+
+    countries = (_load_yaml("_visa_catalog.yaml") or {}).get("countries", [])
+    for c in countries:
+        for p in c["products"]:
+            # продукт с подробной анкетой (service:) становится этой же услугой, чтобы не было двух копий
+            key = p["service"] if p.get("service") else p["code"].lower()
+            if key in catalog and not p.get("service"):
+                raise ValueError(f"_visa_catalog.yaml: повтор ключа {key}")
+            b = body(p, f"_visa_catalog.yaml:{p['code']}")
+            entry = {
+                "key": key, "code": p["code"], "kind": p["kind"], "country": c["key"],
+                "title": {lg: f"{c['name'][lg]}: {p['title'][lg]}" for lg in LANGS},
+                "product_title": p["title"], "summary": p.get("details", {}), "details": p.get("details", {}),
+                "options": p.get("options", []), "price_on_request": bool(p.get("price_on_request")) or not p.get("options"),
+                "fields": b["fields"], "documents": b["documents"],
+                "steps": b["steps"] or DEFAULT_STEPS.get(p["kind"], DEFAULT_STEPS["consular"]),
+            }
+            _validate(entry, f"_visa_catalog.yaml:{p['code']}")
+            catalog[key] = entry
+            p["key"] = key
+
+    groups = (_load_yaml("_consular.yaml") or {}).get("groups", [])
+    for g in groups:
+        for it in g["items"]:
+            key = it["service"] if it.get("service") else it["code"].lower()
+            if key in catalog and not it.get("service"):
+                raise ValueError(f"_consular.yaml: повтор ключа {key}")
+            b = body({"service": it.get("service")} if it.get("service") else {"form": "consular_request"}, f"_consular.yaml:{it['code']}")
+            entry = {
+                "key": key, "code": it["code"], "kind": "consular", "country": "russia", "group": g["key"],
+                "title": it["title"], "summary": g["name"], "price": it.get("price"),
+                "options": [{"key": "standard", "price": it["price"]}] if it.get("price") else [],
+                "price_on_request": not it.get("price"),
+                "fields": b["fields"], "documents": b["documents"],
+                "steps": b["steps"] or DEFAULT_STEPS["consular"],
+            }
+            _validate(entry, f"_consular.yaml:{it['code']}")
+            catalog[key] = entry
+            it["key"] = key
+    return catalog, countries, groups
 
 
-CATALOG = load_catalog()
+CATALOG, COUNTRIES, CONSULAR_GROUPS = load_catalog()
+for _c in COUNTRIES:
+    # ISO-код из эмодзи флага: эмодзи флагов не рисуются в Windows, поэтому показываем код
+    _c["iso"] = "".join(chr(ord(ch) - 0x1F1E6 + ord("A")) for ch in _c.get("flag", "") if 0x1F1E6 <= ord(ch) <= 0x1F1FF)
+COUNTRY_BY_KEY = {c["key"]: c for c in COUNTRIES}
+
+
+def get_country(key: str) -> dict | None:
+    return COUNTRY_BY_KEY.get(key)
+
+
+def get_option(svc: dict, option_key: str | None) -> dict | None:
+    for o in svc.get("options", []):
+        if o["key"] == option_key:
+            return o
+    return None
+
+
+def min_price(country: dict) -> int | None:
+    prices = [o["price"] for p in country["products"] for o in p.get("options", []) if o.get("price")]
+    return min(prices) if prices else None
+
+
+def _plural_ru(n: int, one: str, few: str, many: str) -> str:
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
+def option_label(option: dict, lang: str) -> str:
+    """«3 дня» / «1 рабочий день» / «3 Tage» / «1 Werktag»."""
+    days = option.get("days")
+    if not days:
+        return ""
+    work = option.get("unit") == "workdays"
+    if lang == "de":
+        return f"{days} {'Werktag' if days == 1 else 'Werktage'}" if work else f"{days} {'Tag' if days == 1 else 'Tage'}"
+    if work:
+        return f"{days} " + _plural_ru(days, "рабочий день", "рабочих дня", "рабочих дней")
+    return f"{days} " + _plural_ru(days, "день", "дня", "дней")
+
+
+def catalog_digest(lang: str) -> str:
+    """Короткий текст каталога для бота: страна → продукт → срок и цена."""
+    lines = []
+    for c in COUNTRIES:
+        for p in c["products"]:
+            if p.get("options") and not p.get("price_on_request"):
+                variants = ", ".join(f"{option_label(o, lang)} — {o['price']} €" for o in p["options"])
+            else:
+                variants = "цена по запросу" if lang == "ru" else "Preis auf Anfrage"
+            lines.append(f"- {c['name'][lang]}: {p['title'][lang]} ({p.get('details', {}).get(lang, '')}); {variants}; /visa/{c['key']}")
+    for g in CONSULAR_GROUPS:
+        for it in g["items"]:
+            lines.append(f"- {g['name'][lang]}: {it['title'][lang]} — {it['price']} €; /consular")
+    return "\n".join(lines)
 
 
 def get_service(key: str) -> dict | None:

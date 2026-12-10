@@ -48,15 +48,16 @@
 <table class="table">
   <thead><tr>
     <th>{{ t('adm_col_case') }}</th><th>{{ t('adm_col_client') }}</th><th>{{ t('adm_col_service') }}</th>
-    <th>{{ t('adm_col_status') }}</th><th>{{ t('adm_col_progress') }}</th><th>{{ t('adm_col_assignee') }}</th><th>{{ t('adm_col_updated') }}</th>
+    <th>{{ t('adm_col_status') }}</th><th>{{ t('adm_col_price') }}</th><th>{{ t('adm_col_progress') }}</th><th>{{ t('adm_col_assignee') }}</th><th>{{ t('adm_col_updated') }}</th>
   </tr></thead>
   <tbody>
   {% for c in cases %}
     <tr>
       <td><a href="/admin/cases/{{ c.id }}"><code>{{ c.id[:8] }}</code></a></td>
       <td><a href="/admin/cases/{{ c.id }}">{{ c.user.full_name or '—' }}</a><small>{{ c.user.email }}</small></td>
-      <td>{{ loc(services[c.service_key].title) if c.service_key in services else c.service_key }}</td>
+      <td>{{ loc(services[c.service_key].title) if c.service_key in services else c.service_key }}{% if c.order_ref %}<small>{{ t('case_order') }} {{ c.order_ref }}</small>{% endif %}</td>
       <td><span class="badge badge-{{ c.status }}">{{ t('status_' ~ c.status) }}</span></td>
+      <td>{{ (c.price_eur ~ ' €') if c.price_eur else '—' }}</td>
       <td>{{ progress(c).percent }}%</td>
       <td>{{ (c.assignee.full_name or c.assignee.email) if c.assignee else t('adm_nobody') }}</td>
       <td>{{ fmt_dt(c.updated_at) }}</td>

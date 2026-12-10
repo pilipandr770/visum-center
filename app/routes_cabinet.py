@@ -49,6 +49,7 @@ def _case_page(request: Request, user: User, case: Case, status_code: int = 200,
         errors=errors or {}, values=values if values is not None else (case.answers or {}),
         messages=case.messages[-50:],
         staff_notes=[n for n in case.notes if n.to_client],
+        opt=catalog.get_option(svc, case.option_key), option_label=catalog.option_label,
     )
 
 

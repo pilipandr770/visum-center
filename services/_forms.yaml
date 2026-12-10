@@ -1,0 +1,43 @@
+# Шаблоны анкет, общие для многих продуктов каталога (_visa_catalog.yaml, _consular.yaml).
+# Продукт ссылается на шаблон через form: <ключ>. Детальные анкеты отдельных услуг лежат в services/*.yaml.
+travel_basic:
+  fields:
+    - {key: last_name_latin, type: text, required: true, label: {ru: "Фамилия (латиницей, как в паспорте)", de: "Nachname (lateinisch, wie im Pass)"}}
+    - {key: first_name_latin, type: text, required: true, label: {ru: "Имя (латиницей, как в паспорте)", de: "Vorname (lateinisch, wie im Pass)"}}
+    - {key: birth_date, type: date, required: true, label: {ru: "Дата рождения", de: "Geburtsdatum"}}
+    - {key: birth_place, type: text, required: true, label: {ru: "Место рождения (город, страна)", de: "Geburtsort (Stadt, Land)"}}
+    - {key: citizenship, type: text, required: true, label: {ru: "Гражданство по паспорту", de: "Staatsangehörigkeit laut Pass"}}
+    - {key: passport_number, type: text, required: true, sensitive: true, label: {ru: "Номер паспорта", de: "Passnummer"}}
+    - {key: passport_issue_date, type: date, required: true, label: {ru: "Дата выдачи паспорта", de: "Ausstellungsdatum des Passes"}}
+    - {key: passport_expiry_date, type: date, required: true, label: {ru: "Паспорт действителен до", de: "Pass gültig bis"}}
+    - {key: phone, type: text, required: true, label: {ru: "Телефон (лучше с WhatsApp)", de: "Telefon (am besten mit WhatsApp)"}}
+    - {key: home_address, type: textarea, required: true, label: {ru: "Адрес проживания", de: "Wohnanschrift"}}
+    - {key: arrival_date, type: date, required: true, label: {ru: "Планируемая дата въезда", de: "Geplantes Einreisedatum"}}
+    - {key: departure_date, type: date, required: false, label: {ru: "Планируемая дата выезда", de: "Geplantes Ausreisedatum"}}
+    - {key: accommodation, type: textarea, required: false, label: {ru: "Где остановитесь (адрес или отель)", de: "Unterkunft (Adresse oder Hotel)"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Цветной скан страницы паспорта с данными", de: "Farbscan der Datenseite des Passes"}}
+    - {kind: photo, required: true, label: {ru: "Цифровое фото (на светлом фоне)", de: "Digitales Foto (heller Hintergrund)"}}
+arrival_card:
+  fields:
+    - {key: last_name_latin, type: text, required: true, label: {ru: "Фамилия (латиницей, как в паспорте)", de: "Nachname (lateinisch, wie im Pass)"}}
+    - {key: first_name_latin, type: text, required: true, label: {ru: "Имя (латиницей, как в паспорте)", de: "Vorname (lateinisch, wie im Pass)"}}
+    - {key: birth_date, type: date, required: true, label: {ru: "Дата рождения", de: "Geburtsdatum"}}
+    - {key: citizenship, type: text, required: true, label: {ru: "Гражданство по паспорту", de: "Staatsangehörigkeit laut Pass"}}
+    - {key: passport_number, type: text, required: true, sensitive: true, label: {ru: "Номер паспорта", de: "Passnummer"}}
+    - {key: passport_expiry_date, type: date, required: true, label: {ru: "Паспорт действителен до", de: "Pass gültig bis"}}
+    - {key: phone, type: text, required: true, label: {ru: "Телефон (лучше с WhatsApp)", de: "Telefon (am besten mit WhatsApp)"}}
+    - {key: arrival_date, type: date, required: true, label: {ru: "Дата прибытия", de: "Ankunftsdatum"}}
+    - {key: flight_number, type: text, required: true, label: {ru: "Номер рейса или транспорт", de: "Flugnummer oder Verkehrsmittel"}}
+    - {key: accommodation, type: textarea, required: true, label: {ru: "Адрес проживания в стране", de: "Unterkunftsadresse im Land"}}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Скан страницы паспорта с данными", de: "Scan der Datenseite des Passes"}}
+consular_request:
+  fields:
+    - {key: phone, type: text, required: true, label: {ru: "Телефон (лучше с WhatsApp)", de: "Telefon (am besten mit WhatsApp)"}}
+    - {key: request, type: textarea, required: true, label: {ru: "Кратко опишите, что нужно", de: "Beschreiben Sie kurz Ihr Anliegen"}}
+    - {key: preferred_contact, type: select, required: true, label: {ru: "Как с вами связаться", de: "Bevorzugter Kontakt"},
+       choices: [{value: whatsapp, label: {ru: WhatsApp, de: WhatsApp}}, {value: email, label: {ru: "Email", de: "E-Mail"}}, {value: phone, label: {ru: "Телефон", de: "Telefon"}}]}
+  documents:
+    - {kind: passport_scan, required: false, label: {ru: "Скан паспорта (если есть)", de: "Passscan (falls vorhanden)"}}
+    - {kind: other, required: false, label: {ru: "Другой документ по делу", de: "Weiteres Dokument"}}

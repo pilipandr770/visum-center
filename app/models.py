@@ -65,6 +65,11 @@ class Case(Base):
     service_key: Mapped[str] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(20), default="draft")
     answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Выбранный вариант срочности и цена на момент заказа (евро, со сборами); None — цена по запросу.
+    option_key: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    price_eur: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Общий номер заказа для нескольких путешественников одной поездки.
+    order_ref: Mapped[str | None] = mapped_column(String(12), nullable=True, index=True)
     assigned_to: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
