@@ -23,7 +23,7 @@ tar tzf "$DEST/files-$STAMP.tgz.part" > /dev/null
 for f in db-$STAMP.sql.gz files-$STAMP.tgz env-$STAMP; do mv "$DEST/$f.part" "$DEST/$f"; done
 
 # Внешняя копия (Cloudflare R2 или любое S3-хранилище), если есть файл настроек OFFSITE_ENV:
-#   R2_ACCOUNT_ID=..  R2_ACCESS_KEY_ID=..  R2_SECRET_ACCESS_KEY=..  R2_BUCKET=..  [OFFSITE_KEEP_DAYS=30]
+#   R2_ACCOUNT_ID=..  R2_ACCESS_KEY_ID=..  R2_SECRET_ACCESS_KEY=..  R2_BUCKET=..  [R2_ENDPOINT=https://<id>.eu.r2.cloudflarestorage.com для бакета в ЕС]  [OFFSITE_KEEP_DAYS=30]
 # Перед отправкой всё шифруется AES-256 ключом из BACKUP_KEY_FILE. Ключ храните ещё и вне сервера, иначе копию не открыть.
 OFFSITE_ENV=${OFFSITE_ENV:-/root/visum-center-offsite.env}
 BACKUP_KEY_FILE=${BACKUP_KEY_FILE:-/root/visum-center-backup.key}
@@ -35,7 +35,7 @@ if [ -f "$OFFSITE_ENV" ]; then
     | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass file:"$BACKUP_KEY_FILE" > "$BUNDLE"
   RC="docker run --rm -v $DEST:/b:ro -e RCLONE_CONFIG_R2_TYPE=s3 -e RCLONE_CONFIG_R2_PROVIDER=Cloudflare
       -e RCLONE_CONFIG_R2_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY
-      -e RCLONE_CONFIG_R2_ENDPOINT=https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true rclone/rclone:1.68"
+      -e RCLONE_CONFIG_R2_ENDPOINT=${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com} -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true rclone/rclone:1.68"
   $RC copyto "/b/visum-$STAMP.tar.enc" "r2:$R2_BUCKET/visum-$STAMP.tar.enc"
   $RC delete --min-age "${OFFSITE_KEEP_DAYS:-30}d" "r2:$R2_BUCKET" --include "visum-*.tar.enc"
   rm -f "$BUNDLE"
