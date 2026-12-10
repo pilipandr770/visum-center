@@ -99,3 +99,29 @@ security_basic:
     - {key: q_deported, type: select, choices: yes_no, required: true,
        label: {ru: "Вам когда-либо отказывали во въезде, депортировали или высылали из какой-либо страны?", de: "Wurde Ihnen je die Einreise verweigert oder wurden Sie aus einem Land ausgewiesen/abgeschoben?", en: "Have you ever been refused entry to, deported or removed from any country?"}}
     - {key: q_deported_details, type: text, required: true, show_if: {field: q_deported, in: ["yes"]}, label: {ru: "Страна, год, причина", de: "Land, Jahr, Grund", en: "Country, year, reason"}}
+# --- консульские услуги для граждан России ---
+ru_citizen:
+  fields:
+    - {key: name_cyrillic, type: text, required: true, section: {ru: "Личные данные", de: "Persönliche Angaben", en: "Personal details"},
+       label: {ru: "Фамилия, имя, отчество (кириллицей)", de: "Nachname, Vorname, Vatersname (kyrillisch)", en: "Surname, first name, patronymic (Cyrillic)"}}
+    - {key: name_latin, type: text, required: true, label: {ru: "ФИО латиницей (как в загранпаспорте или немецких документах)", de: "Name in lateinischer Schrift (wie im Pass)", en: "Name in Latin letters (as in passport)"}}
+    - {key: previous_names, type: text, required: false, label: {ru: "Прежние ФИО (если меняли): какие, когда, где", de: "Frühere Namen (falls geändert): welche, wann, wo", en: "Previous names (if changed): which, when, where"}}
+    - {key: sex, type: select, required: true, label: {ru: "Пол", de: "Geschlecht", en: "Sex"},
+       choices: [{value: m, label: {ru: "Мужской", de: "Männlich", en: "Male"}}, {value: f, label: {ru: "Женский", de: "Weiblich", en: "Female"}}]}
+    - {key: birth_date, type: date, required: true, label: {ru: "Дата рождения", de: "Geburtsdatum", en: "Date of birth"}}
+    - {key: birth_place, type: text, required: true, label: {ru: "Место рождения (как в паспорте)", de: "Geburtsort (wie im Pass)", en: "Place of birth (as in passport)"}}
+    - {key: ru_internal_passport, type: text, required: false, sensitive: true, label: {ru: "Внутренний паспорт РФ: серия, номер, дата, кем выдан (если есть)", de: "Russischer Inlandspass: Serie, Nummer, Datum, Behörde (falls vorhanden)", en: "Russian internal passport: series, number, date, authority (if any)"}}
+    - {key: ru_foreign_passport, type: text, required: false, sensitive: true, label: {ru: "Загранпаспорт РФ: номер, дата выдачи, кем выдан (если есть)", de: "Russischer Reisepass: Nummer, Datum, Behörde (falls vorhanden)", en: "Russian international passport: number, date, authority (if any)"}}
+    - {key: other_citizenship, type: select, choices: yes_no, required: true, label: {ru: "Есть ли другое гражданство (кроме российского)?", de: "Haben Sie eine weitere Staatsangehörigkeit?", en: "Do you have another citizenship?"}}
+    - {key: other_citizenship_details, type: text, required: true, show_if: {field: other_citizenship, in: ["yes"]}, label: {ru: "Какое и с какого года", de: "Welche und seit wann", en: "Which and since when"}}
+    - {key: ru_last_address, type: textarea, required: false, label: {ru: "Последний адрес регистрации в России (если был)", de: "Letzte Meldeadresse in Russland (falls vorhanden)", en: "Last registered address in Russia (if any)"}}
+    - {key: phone, type: text, required: true, section: {ru: "Контакты в Германии", de: "Kontakt in Deutschland", en: "Contact in Germany"}, label: {ru: "Телефон (лучше с WhatsApp)", de: "Telefon (am besten mit WhatsApp)", en: "Phone (ideally with WhatsApp)"}}
+    - {key: home_address, type: textarea, required: true, label: {ru: "Адрес проживания в Германии", de: "Wohnanschrift in Deutschland", en: "Home address in Germany"}}
+    - {key: de_status, type: select, required: true, label: {ru: "Статус в Германии", de: "Aufenthaltsstatus in Deutschland", en: "Status in Germany"},
+       choices: [{value: citizen, label: {ru: "Гражданство Германии", de: "Deutsche Staatsangehörigkeit", en: "German citizen"}}, {value: permanent, label: {ru: "ПМЖ (Niederlassungserlaubnis)", de: "Niederlassungserlaubnis", en: "Permanent residence"}},
+                 {value: temporary, label: {ru: "ВНЖ (Aufenthaltserlaubnis)", de: "Aufenthaltserlaubnis", en: "Temporary residence"}}, {value: other, label: {ru: "Другое", de: "Sonstiges", en: "Other"}}]}
+request_note:
+  fields:
+    - {key: request, type: textarea, required: false, section: {ru: "Дополнительно", de: "Sonstiges", en: "Other"}, label: {ru: "Что ещё важно знать сотруднику", de: "Was sollen wir noch wissen", en: "Anything else we should know"}}
+    - {key: preferred_contact, type: select, required: true, label: {ru: "Как с вами связаться", de: "Bevorzugter Kontakt", en: "Preferred contact"},
+       choices: [{value: whatsapp, label: {ru: WhatsApp, de: WhatsApp, en: "WhatsApp"}}, {value: email, label: {ru: "Email", de: "E-Mail", en: "Email"}}, {value: phone, label: {ru: "Телефон", de: "Telefon", en: "Phone"}}]}

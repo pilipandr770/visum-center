@@ -397,3 +397,165 @@ consular_visa:
     - {kind: photo, required: true, label: {ru: "Фото 3,5×4,5 на светлом фоне", de: "Foto 3,5×4,5, heller Hintergrund", en: "Photo 3.5×4.5, light background"}}
     - {kind: invitation, required: false, label: {ru: "Приглашение (если есть)", de: "Einladung (falls vorhanden)", en: "Invitation (if any)"}}
     - {kind: insurance, required: true, label: {ru: "Медицинская страховка на поездку", de: "Reisekrankenversicherung", en: "Travel medical insurance"}}
+
+# ---------- Консульские услуги (Генконсульство РФ). Поля по бланкам заявлений консульства ----------
+ru_passport_adult:
+  fields:
+    - {use: ru_citizen}
+    - {key: pass_reason, type: select, required: true, section: {ru: "Загранпаспорт", de: "Reisepass", en: "Passport"}, label: {ru: "Причина оформления", de: "Grund", en: "Reason"},
+       choices: [{value: first, label: {ru: "Первый загранпаспорт", de: "Erster Reisepass", en: "First passport"}}, {value: expired, label: {ru: "Истекает или истёк срок", de: "Ablauf", en: "Expiry"}},
+                 {value: lost, label: {ru: "Утрата или кража", de: "Verlust oder Diebstahl", en: "Lost or stolen"}}, {value: name_change, label: {ru: "Смена ФИО", de: "Namensänderung", en: "Name change"}},
+                 {value: second, label: {ru: "Второй паспорт", de: "Zweiter Pass", en: "Second passport"}}, {value: other, label: {ru: "Другое", de: "Sonstiges", en: "Other"}}]}
+    - {key: lost_details, type: textarea, required: true, show_if: {field: pass_reason, in: [lost]}, label: {ru: "Когда и где утрачен, есть ли справка из полиции", de: "Wann und wo verloren, Polizeibescheinigung vorhanden?", en: "When and where lost, police report available?"}}
+    - {key: work_history, type: textarea, required: true, label: {ru: "Работа и учёба за последние 10 лет: месяц/год начала и окончания, организация, должность, адрес", de: "Arbeit und Ausbildung der letzten 10 Jahre: Monat/Jahr von–bis, Organisation, Position, Adresse", en: "Work and studies in the last 10 years: month/year from–to, organisation, position, address"},
+       help: {ru: "Включая учёбу и периоды без работы. Это обязательная часть заявления.", de: "Einschließlich Ausbildung und Zeiten ohne Arbeit. Pflichtteil des Antrags.", en: "Including studies and periods without work. Mandatory part of the application."}}
+    - {key: secret_access, type: select, choices: yes_no, required: true, label: {ru: "Был ли у вас допуск к государственной тайне?", de: "Hatten Sie Zugang zu Staatsgeheimnissen?", en: "Have you had access to state secrets?"}}
+    - {key: military_obligation, type: select, choices: yes_no, required: true, label: {ru: "Есть ли обязательства по военной службе (призыв, альтернативная служба)?", de: "Bestehen Wehrdienstpflichten?", en: "Do you have military service obligations?"}}
+    - {key: criminal_case, type: select, choices: yes_no, required: true, label: {ru: "Есть ли судимость, уголовное преследование или долг по решению суда (алименты, взыскания)?", de: "Gibt es Vorstrafen, Strafverfahren oder gerichtliche Zahlungspflichten?", en: "Any criminal record, prosecution or court-ordered obligations?"}}
+    - {key: criminal_details, type: textarea, required: true, show_if: {field: criminal_case, in: ["yes"]}, label: {ru: "Подробности", de: "Einzelheiten", en: "Details"}}
+    - {use: request_note}
+  documents:
+    - {kind: ru_passport_scan, required: true, label: {ru: "Скан действующего или прежнего загранпаспорта РФ", de: "Scan des bisherigen russischen Reisepasses", en: "Scan of the current or previous Russian passport"}}
+    - {kind: ru_internal_scan, required: false, label: {ru: "Скан внутреннего паспорта РФ (если есть)", de: "Scan des Inlandspasses (falls vorhanden)", en: "Scan of the internal passport (if any)"}}
+    - {kind: residence_proof, required: true, label: {ru: "Вид на жительство или немецкий паспорт", de: "Aufenthaltstitel oder deutscher Pass", en: "Residence permit or German passport"}}
+ru_passport_child:
+  fields:
+    - {key: child_name_cyrillic, type: text, required: true, section: {ru: "Ребёнок", de: "Kind", en: "Child"}, label: {ru: "ФИО ребёнка (кириллицей)", de: "Name des Kindes (kyrillisch)", en: "Child's full name (Cyrillic)"}}
+    - {key: child_name_latin, type: text, required: true, label: {ru: "ФИО ребёнка латиницей", de: "Name des Kindes (lateinisch)", en: "Child's name (Latin letters)"}}
+    - {key: child_sex, type: select, required: true, label: {ru: "Пол ребёнка", de: "Geschlecht des Kindes", en: "Child's sex"},
+       choices: [{value: m, label: {ru: "Мужской", de: "Männlich", en: "Male"}}, {value: f, label: {ru: "Женский", de: "Weiblich", en: "Female"}}]}
+    - {key: child_birth_date, type: date, required: true, label: {ru: "Дата рождения ребёнка", de: "Geburtsdatum des Kindes", en: "Child's date of birth"}}
+    - {key: child_birth_place, type: text, required: true, label: {ru: "Место рождения ребёнка", de: "Geburtsort des Kindes", en: "Child's place of birth"}}
+    - {key: child_citizenship_proof, type: select, required: true, label: {ru: "Как подтверждено российское гражданство ребёнка", de: "Nachweis der russischen Staatsangehörigkeit des Kindes", en: "Proof of the child's Russian citizenship"},
+       choices: [{value: stamp, label: {ru: "Штамп/вкладыш в свидетельстве о рождении", de: "Vermerk in der Geburtsurkunde", en: "Stamp in the birth certificate"}}, {value: passport, label: {ru: "Был загранпаспорт РФ", de: "Bisheriger russischer Pass", en: "Previous Russian passport"}},
+                 {value: none, label: {ru: "Ещё не оформлено", de: "Noch nicht vorhanden", en: "Not yet"}}]}
+    - {key: child_other_citizenship, type: text, required: false, label: {ru: "Другое гражданство ребёнка (если есть)", de: "Weitere Staatsangehörigkeit des Kindes", en: "Child's other citizenship"}}
+    - {key: parent_role, type: select, required: true, section: {ru: "Законный представитель", de: "Gesetzlicher Vertreter", en: "Legal representative"}, label: {ru: "Кто подаёт", de: "Antragsteller", en: "Applicant"},
+       choices: [{value: mother, label: {ru: "Мать", de: "Mutter", en: "Mother"}}, {value: father, label: {ru: "Отец", de: "Vater", en: "Father"}}, {value: guardian, label: {ru: "Опекун", de: "Vormund", en: "Guardian"}}]}
+    - {key: name_cyrillic, type: text, required: true, label: {ru: "Ваши ФИО (кириллицей)", de: "Ihr Name (kyrillisch)", en: "Your full name (Cyrillic)"}}
+    - {key: birth_date, type: date, required: true, label: {ru: "Ваша дата рождения", de: "Ihr Geburtsdatum", en: "Your date of birth"}}
+    - {key: ru_foreign_passport, type: text, required: true, sensitive: true, label: {ru: "Ваш паспорт РФ: номер, дата, кем выдан", de: "Ihr russischer Pass: Nummer, Datum, Behörde", en: "Your Russian passport: number, date, authority"}}
+    - {key: phone, type: text, required: true, label: {ru: "Телефон", de: "Telefon", en: "Phone"}}
+    - {key: home_address, type: textarea, required: true, label: {ru: "Адрес проживания в Германии", de: "Wohnanschrift in Deutschland", en: "Home address in Germany"}}
+    - {use: request_note}
+  documents:
+    - {kind: birth_certificate, required: true, label: {ru: "Свидетельство о рождении ребёнка (с переводом, если немецкое)", de: "Geburtsurkunde des Kindes (mit Übersetzung, falls deutsch)", en: "Child's birth certificate (with translation if German)"}}
+    - {kind: ru_passport_scan, required: true, label: {ru: "Ваш паспорт РФ", de: "Ihr russischer Pass", en: "Your Russian passport"}}
+    - {kind: residence_proof, required: true, label: {ru: "Вид на жительство ребёнка или немецкий паспорт", de: "Aufenthaltstitel oder deutscher Pass des Kindes", en: "Child's residence permit or German passport"}}
+citizenship_exit:
+  fields:
+    - {use: ru_citizen}
+    - {use: marital}
+    - {key: father_name, type: text, required: true, section: {ru: "Семья", de: "Familie", en: "Family"}, label: {ru: "Отец: ФИО, год рождения, гражданство", de: "Vater: Name, Geburtsjahr, Staatsangehörigkeit", en: "Father: name, year of birth, citizenship"}}
+    - {key: mother_name, type: text, required: true, label: {ru: "Мать: ФИО, год рождения, гражданство", de: "Mutter: Name, Geburtsjahr, Staatsangehörigkeit", en: "Mother: name, year of birth, citizenship"}}
+    - {key: children, type: textarea, required: false, label: {ru: "Дети: ФИО, дата рождения, гражданство", de: "Kinder: Name, Geburtsdatum, Staatsangehörigkeit", en: "Children: name, date of birth, citizenship"}}
+    - {key: abroad_since, type: text, required: true, section: {ru: "Основания", de: "Gründe", en: "Grounds"}, label: {ru: "С какого года живёте за границей", de: "Seit wann im Ausland", en: "Living abroad since (year)"}}
+    - {key: exit_reason, type: textarea, required: true, label: {ru: "Причина выхода из гражданства", de: "Grund für den Austritt", en: "Reason for renunciation"}}
+    - {key: military_obligation, type: select, choices: yes_no, required: true, label: {ru: "Есть ли обязательства по военной службе?", de: "Bestehen Wehrdienstpflichten?", en: "Any military service obligations?"}}
+    - {key: tax_debts, type: select, choices: yes_no, required: true, label: {ru: "Есть ли долги перед государством РФ (налоги, штрафы, суд)?", de: "Bestehen Schulden gegenüber dem russischen Staat?", en: "Any debts to the Russian state (taxes, fines, court)?"}}
+    - {use: request_note}
+  documents:
+    - {kind: ru_passport_scan, required: true, label: {ru: "Загранпаспорт и внутренний паспорт РФ", de: "Russischer Reise- und Inlandspass", en: "Russian international and internal passports"}}
+    - {kind: residence_proof, required: true, label: {ru: "Вид на жительство или подтверждение другого гражданства", de: "Aufenthaltstitel oder Nachweis anderer Staatsangehörigkeit", en: "Residence permit or proof of other citizenship"}}
+    - {kind: birth_certificate, required: false, label: {ru: "Свидетельство о рождении", de: "Geburtsurkunde", en: "Birth certificate"}}
+citizenship_check:
+  fields:
+    - {use: ru_citizen}
+    - {key: father_name, type: text, required: true, section: {ru: "Родители", de: "Eltern", en: "Parents"}, label: {ru: "Отец: ФИО, дата рождения, гражданство на момент вашего рождения", de: "Vater: Name, Geburtsdatum, Staatsangehörigkeit bei Ihrer Geburt", en: "Father: name, date of birth, citizenship at your birth"}}
+    - {key: mother_name, type: text, required: true, label: {ru: "Мать: ФИО, дата рождения, гражданство на момент вашего рождения", de: "Mutter: Name, Geburtsdatum, Staatsangehörigkeit bei Ihrer Geburt", en: "Mother: name, date of birth, citizenship at your birth"}}
+    - {key: residence_1992, type: textarea, required: true, section: {ru: "Проживание", de: "Wohnsitz", en: "Residence"}, label: {ru: "Где вы жили на 6 февраля 1992 года (если родились раньше) и когда выехали из России", de: "Wohnort am 6. Februar 1992 (falls vorher geboren) und Ausreise aus Russland", en: "Where you lived on 6 February 1992 (if born before) and when you left Russia"}}
+    - {key: check_purpose, type: text, required: true, label: {ru: "Для чего нужна проверка", de: "Wofür wird die Prüfung benötigt", en: "Purpose of the check"}}
+    - {use: request_note}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Паспорт (любой имеющийся)", de: "Pass (jeder vorhandene)", en: "Passport (any you have)"}}
+    - {kind: birth_certificate, required: true, label: {ru: "Свидетельство о рождении", de: "Geburtsurkunde", en: "Birth certificate"}}
+    - {kind: other, required: false, label: {ru: "Старые советские/российские документы (если есть)", de: "Alte sowjetische/russische Dokumente (falls vorhanden)", en: "Old Soviet/Russian documents (if any)"}}
+marriage_cert:
+  fields:
+    - {use: ru_citizen}
+    - {use: marital}
+    - {key: fiance_name, type: text, required: false, section: {ru: "Будущий брак", de: "Geplante Ehe", en: "Planned marriage"}, label: {ru: "Будущий супруг(а): ФИО, дата рождения, гражданство", de: "Künftiger Ehepartner: Name, Geburtsdatum, Staatsangehörigkeit", en: "Future spouse: name, date of birth, citizenship"}}
+    - {key: certificate_for, type: text, required: true, label: {ru: "Для какого ведомства нужна справка (Standesamt какого города)", de: "Für welche Behörde (Standesamt welcher Stadt)", en: "For which authority (registry office of which city)"}}
+    - {use: request_note}
+  documents:
+    - {kind: ru_passport_scan, required: true, label: {ru: "Паспорт РФ", de: "Russischer Pass", en: "Russian passport"}}
+    - {kind: other, required: false, label: {ru: "Свидетельство о разводе или смерти супруга (если были в браке)", de: "Scheidungs- oder Sterbeurkunde (falls verheiratet gewesen)", en: "Divorce or death certificate (if previously married)"}}
+life_cert:
+  fields:
+    - {use: ru_citizen}
+    - {key: pension_office, type: text, required: true, section: {ru: "Пенсия", de: "Rente", en: "Pension"}, label: {ru: "Какой орган платит пенсию (отделение Социального фонда, регион)", de: "Rentenstelle (Sozialfonds-Abteilung, Region)", en: "Pension authority (Social Fund branch, region)"}}
+    - {key: snils, type: text, required: false, sensitive: true, label: {ru: "СНИЛС (если есть)", de: "SNILS-Nummer (falls vorhanden)", en: "SNILS number (if any)"}}
+    - {use: request_note}
+  documents:
+    - {kind: ru_passport_scan, required: true, label: {ru: "Паспорт РФ", de: "Russischer Pass", en: "Russian passport"}}
+    - {kind: other, required: false, label: {ru: "Пенсионное удостоверение или письмо из Соцфонда", de: "Rentenausweis oder Schreiben des Sozialfonds", en: "Pension certificate or letter from the Social Fund"}}
+poa_assets:
+  fields:
+    - {use: ru_citizen}
+    - {key: attorney_name, type: text, required: true, section: {ru: "Доверенное лицо", de: "Bevollmächtigter", en: "Attorney"}, label: {ru: "ФИО доверенного лица (кириллицей)", de: "Name des Bevollmächtigten (kyrillisch)", en: "Attorney's full name (Cyrillic)"}}
+    - {key: attorney_birth_date, type: date, required: true, label: {ru: "Дата рождения доверенного лица", de: "Geburtsdatum des Bevollmächtigten", en: "Attorney's date of birth"}}
+    - {key: attorney_passport, type: text, required: true, sensitive: true, label: {ru: "Паспорт доверенного лица: серия, номер, дата, кем выдан", de: "Pass des Bevollmächtigten: Serie, Nummer, Datum, Behörde", en: "Attorney's passport: series, number, date, authority"}}
+    - {key: attorney_address, type: textarea, required: true, label: {ru: "Адрес регистрации доверенного лица", de: "Meldeadresse des Bevollmächtigten", en: "Attorney's registered address"}}
+    - {key: assets, type: textarea, required: true, section: {ru: "Что поручаете", de: "Umfang", en: "Scope"}, label: {ru: "Какие счета и имущество (банк, адрес квартиры, автомобиль) и что можно делать", de: "Welche Konten und Vermögen (Bank, Wohnung, Auto) und welche Befugnisse", en: "Which accounts and assets (bank, flat, car) and what powers"}}
+    - {key: validity, type: select, required: true, label: {ru: "Срок действия", de: "Gültigkeit", en: "Validity"},
+       choices: [{value: "1y", label: {ru: "1 год", de: "1 Jahr", en: "1 year"}}, {value: "3y", label: {ru: "3 года", de: "3 Jahre", en: "3 years"}}, {value: "5y", label: {ru: "5 лет", de: "5 Jahre", en: "5 years"}}, {value: "other", label: {ru: "Другой", de: "Andere", en: "Other"}}]}
+    - {use: request_note}
+  documents:
+    - {kind: ru_passport_scan, required: true, label: {ru: "Ваш паспорт РФ", de: "Ihr russischer Pass", en: "Your Russian passport"}}
+    - {kind: other, required: false, label: {ru: "Документы на имущество (если есть)", de: "Vermögensnachweise (falls vorhanden)", en: "Asset documents (if any)"}}
+apostille_ru:
+  fields:
+    - {key: name_cyrillic, type: text, required: true, section: {ru: "Документы", de: "Dokumente", en: "Documents"}, label: {ru: "ФИО владельца документа (кириллицей)", de: "Name des Dokumentinhabers (kyrillisch)", en: "Document holder's name (Cyrillic)"}}
+    - {key: doc_types, type: textarea, required: true, label: {ru: "Какие документы (свидетельство о рождении, браке, диплом и т. п.) и сколько", de: "Welche Dokumente (Geburts-, Heiratsurkunde, Diplom usw.) und wie viele", en: "Which documents (birth, marriage certificate, diploma etc.) and how many"}}
+    - {key: doc_region, type: text, required: true, label: {ru: "Где выдан каждый документ (регион, ЗАГС или учебное заведение)", de: "Wo ausgestellt (Region, Standesamt oder Hochschule)", en: "Where issued (region, registry office or university)"}}
+    - {key: doc_year, type: text, required: true, label: {ru: "Год выдачи", de: "Ausstellungsjahr", en: "Year of issue"}}
+    - {key: duplicate_needed, type: select, choices: yes_no, required: true, label: {ru: "Нужно ли сначала получить повторный документ (оригинал утерян или старый)?", de: "Muss zuerst ein Duplikat beschafft werden?", en: "Do we first need to obtain a duplicate?"}}
+    - {key: phone, type: text, required: true, label: {ru: "Телефон", de: "Telefon", en: "Phone"}}
+    - {use: request_note}
+  documents:
+    - {kind: other, required: true, label: {ru: "Скан документов, на которые нужен апостиль", de: "Scan der Dokumente für die Apostille", en: "Scan of the documents to apostille"}}
+    - {kind: passport_scan, required: true, label: {ru: "Паспорт", de: "Pass", en: "Passport"}}
+apostille_de:
+  fields:
+    - {key: doc_types, type: textarea, required: true, section: {ru: "Документы", de: "Dokumente", en: "Documents"}, label: {ru: "Какие документы и сколько", de: "Welche Dokumente und wie viele", en: "Which documents and how many"}}
+    - {key: doc_region, type: text, required: true, label: {ru: "Какое ведомство и в какой земле выдало (Standesamt, суд, университет)", de: "Ausstellende Behörde und Bundesland (Standesamt, Gericht, Hochschule)", en: "Issuing authority and federal state"}}
+    - {key: doc_country_use, type: text, required: true, label: {ru: "Для какой страны нужен апостиль", de: "Für welches Land", en: "Country of use"}}
+    - {key: translation_needed, type: select, choices: yes_no, required: true, label: {ru: "Нужен ли ещё заверенный перевод?", de: "Wird zusätzlich eine beglaubigte Übersetzung benötigt?", en: "Do you also need a certified translation?"}}
+    - {key: return_address, type: textarea, required: true, label: {ru: "Адрес для отправки документов обратно", de: "Rücksendeadresse", en: "Return address"}}
+    - {key: phone, type: text, required: true, label: {ru: "Телефон", de: "Telefon", en: "Phone"}}
+    - {use: request_note}
+  documents:
+    - {kind: other, required: true, label: {ru: "Скан документов", de: "Scan der Dokumente", en: "Scan of the documents"}}
+translation:
+  fields:
+    - {key: doc_types, type: textarea, required: true, section: {ru: "Перевод", de: "Übersetzung", en: "Translation"}, label: {ru: "Какие документы и сколько страниц", de: "Welche Dokumente und wie viele Seiten", en: "Which documents and how many pages"}}
+    - {key: lang_pair, type: select, required: true, label: {ru: "Направление перевода", de: "Sprachrichtung", en: "Language pair"},
+       choices: [{value: ru_de, label: {ru: "С русского на немецкий", de: "Russisch → Deutsch", en: "Russian → German"}}, {value: de_ru, label: {ru: "С немецкого на русский", de: "Deutsch → Russisch", en: "German → Russian"}}, {value: other, label: {ru: "Другое", de: "Sonstiges", en: "Other"}}]}
+    - {key: translation_for, type: text, required: true, label: {ru: "Для какого ведомства (Standesamt, консульство, суд)", de: "Für welche Behörde", en: "For which authority"}}
+    - {key: names_spelling, type: text, required: false, label: {ru: "Как писать ФИО латиницей (как в паспорте)", de: "Schreibweise der Namen (wie im Pass)", en: "Spelling of names (as in passport)"}}
+    - {key: phone, type: text, required: true, label: {ru: "Телефон", de: "Telefon", en: "Phone"}}
+    - {use: request_note}
+  documents:
+    - {kind: other, required: true, label: {ru: "Скан документов для перевода", de: "Scan der zu übersetzenden Dokumente", en: "Scan of the documents to translate"}}
+    - {kind: passport_scan, required: false, label: {ru: "Паспорт (для написания имён)", de: "Pass (für die Schreibweise der Namen)", en: "Passport (for name spelling)"}}
+translation_cert:
+  fields:
+    - {key: doc_types, type: textarea, required: true, section: {ru: "Перевод", de: "Übersetzung", en: "Translation"}, label: {ru: "Какой документ переведён и сколько страниц", de: "Welches Dokument und wie viele Seiten", en: "Which document and how many pages"}}
+    - {key: translator, type: text, required: false, label: {ru: "Кто делал перевод (если известно)", de: "Wer hat übersetzt (falls bekannt)", en: "Who translated it (if known)"}}
+    - {key: phone, type: text, required: true, label: {ru: "Телефон", de: "Telefon", en: "Phone"}}
+    - {use: request_note}
+  documents:
+    - {kind: other, required: true, label: {ru: "Оригинал и перевод (сканы)", de: "Original und Übersetzung (Scans)", en: "Original and translation (scans)"}}
+resettlement:
+  fields:
+    - {use: ru_citizen}
+    - {use: marital}
+    - {key: family_members, type: textarea, required: false, section: {ru: "Переселение", de: "Umsiedlung", en: "Resettlement"}, label: {ru: "Члены семьи, которые переезжают: ФИО, дата рождения, гражданство", de: "Mitumziehende Familienmitglieder: Name, Geburtsdatum, Staatsangehörigkeit", en: "Family members moving: name, date of birth, citizenship"}}
+    - {key: education_profession, type: textarea, required: true, label: {ru: "Образование и профессия", de: "Ausbildung und Beruf", en: "Education and profession"}}
+    - {key: target_region, type: text, required: true, label: {ru: "Регион переселения", de: "Zielregion", en: "Target region"}}
+    - {key: russian_level, type: select, required: true, label: {ru: "Владение русским языком", de: "Russischkenntnisse", en: "Russian language level"},
+       choices: [{value: native, label: {ru: "Родной", de: "Muttersprache", en: "Native"}}, {value: fluent, label: {ru: "Свободно", de: "Fließend", en: "Fluent"}}, {value: basic, label: {ru: "Базовый", de: "Grundkenntnisse", en: "Basic"}}]}
+    - {use: request_note}
+  documents:
+    - {kind: passport_scan, required: true, label: {ru: "Паспорт", de: "Pass", en: "Passport"}}
+    - {kind: other, required: false, label: {ru: "Дипломы и документы об образовании", de: "Zeugnisse und Diplome", en: "Diplomas and certificates"}}

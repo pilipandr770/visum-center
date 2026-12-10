@@ -143,7 +143,8 @@ def load_catalog() -> tuple[dict[str, dict], list[dict], list[dict]]:
             key = it["service"] if it.get("service") else it["code"].lower()
             if key in catalog and not it.get("service"):
                 raise ValueError(f"_consular.yaml: повтор ключа {key}")
-            b = body({"service": it.get("service")} if it.get("service") else {"form": "consular_request"}, f"_consular.yaml:{it['code']}")
+            b = body({"service": it.get("service")} if it.get("service") else {"form": it.get("form", "consular_request")},
+                     f"_consular.yaml:{it['code']}")
             entry = {
                 "key": key, "code": it["code"], "kind": "consular", "country": "russia", "group": g["key"],
                 "title": it["title"], "summary": g["name"], "price": it.get("price"),
