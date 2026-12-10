@@ -2,34 +2,34 @@
 # Заказываются запросом: бот или оператор уточняет объём, затем дело ведётся как обычно.
 groups:
   - key: apostille
-    name: {ru: Апостиль, de: Apostille}
+    name: {ru: Апостиль, de: Apostille, en: "Apostille"}
     items:
-      - {code: APO-RU, title: {ru: "Апостиль для российских документов", de: "Apostille für russische Dokumente"}, price: 249}
-      - {code: APO-DE, title: {ru: "Апостиль для немецких документов по почте", de: "Apostille für deutsche Dokumente per Post"}, price: 69}
-      - {code: APO-DE-EXPRESS, title: {ru: "Срочный апостиль для немецких документов", de: "Express-Apostille für deutsche Dokumente"}, price: 125}
+      - {code: APO-RU, title: {ru: "Апостиль для российских документов", de: "Apostille für russische Dokumente", en: "Apostille for Russian documents"}, price: 249}
+      - {code: APO-DE, title: {ru: "Апостиль для немецких документов по почте", de: "Apostille für deutsche Dokumente per Post", en: "Apostille for German documents by post"}, price: 69}
+      - {code: APO-DE-EXPRESS, title: {ru: "Срочный апостиль для немецких документов", de: "Express-Apostille für deutsche Dokumente", en: "Express apostille for German documents"}, price: 125}
   - key: certification
-    name: {ru: Заверение и доверенности, de: Beglaubigung und Vollmachten}
+    name: {ru: Заверение и доверенности, de: Beglaubigung und Vollmachten, en: "Certification and powers of attorney"}
     items:
-      - {code: POA, title: {ru: "Доверенность — подготовка и организация заверения", de: "Vollmacht – Vorbereitung und Beglaubigung"}, price: 299, service: power-of-attorney}
-      - {code: POA-ASSETS, title: {ru: "Доверенность на распоряжение счетами и имуществом", de: "Vollmacht über Konten und Vermögen"}, price: 299}
-      - {code: CERT-TRANSLATION, title: {ru: "Заверение имеющегося перевода", de: "Beglaubigung einer vorhandenen Übersetzung"}, price: 49}
-      - {code: TRANSLATION, title: {ru: "Заверенный перевод", de: "Beglaubigte Übersetzung"}, price: 50}
+      - {code: POA, title: {ru: "Доверенность — подготовка и организация заверения", de: "Vollmacht – Vorbereitung und Beglaubigung", en: "Power of attorney – preparation and certification"}, price: 299, service: power-of-attorney}
+      - {code: POA-ASSETS, title: {ru: "Доверенность на распоряжение счетами и имуществом", de: "Vollmacht über Konten und Vermögen", en: "Power of attorney for accounts and assets"}, price: 299}
+      - {code: CERT-TRANSLATION, title: {ru: "Заверение имеющегося перевода", de: "Beglaubigung einer vorhandenen Übersetzung", en: "Certification of an existing translation"}, price: 49}
+      - {code: TRANSLATION, title: {ru: "Заверенный перевод", de: "Beglaubigte Übersetzung", en: "Certified translation"}, price: 50}
   - key: citizenship
-    name: {ru: Гражданство, de: Staatsangehörigkeit}
+    name: {ru: Гражданство, de: Staatsangehörigkeit, en: "Citizenship"}
     items:
-      - {code: CIT-EXIT, title: {ru: "Выход из российского гражданства", de: "Austritt aus der russischen Staatsangehörigkeit"}, price: 1405}
-      - {code: CIT-CHECK, title: {ru: "Проверка наличия российского гражданства", de: "Prüfung der russischen Staatsangehörigkeit"}, price: 239}
+      - {code: CIT-EXIT, title: {ru: "Выход из российского гражданства", de: "Austritt aus der russischen Staatsangehörigkeit", en: "Renunciation of Russian citizenship"}, price: 1405}
+      - {code: CIT-CHECK, title: {ru: "Проверка наличия российского гражданства", de: "Prüfung der russischen Staatsangehörigkeit", en: "Verification of Russian citizenship"}, price: 239}
   - key: passport
-    name: {ru: Загранпаспорт, de: Reisepass}
+    name: {ru: Загранпаспорт, de: Reisepass, en: "Passport"}
     items:
-      - {code: PASS-ADULT, title: {ru: "Загранпаспорт на 10 лет — взрослый", de: "10-Jahres-Pass – Erwachsene"}, price: 299}
-      - {code: PASS-CHILD, title: {ru: "Загранпаспорт на 10 лет — дети до 14 лет", de: "10-Jahres-Pass – Kinder bis 14 Jahre"}, price: 239}
+      - {code: PASS-ADULT, title: {ru: "Загранпаспорт на 10 лет — взрослый", de: "10-Jahres-Pass – Erwachsene", en: "10-year passport – adults"}, price: 299}
+      - {code: PASS-CHILD, title: {ru: "Загранпаспорт на 10 лет — дети до 14 лет", de: "10-Jahres-Pass – Kinder bis 14 Jahre", en: "10-year passport – children under 14"}, price: 239}
   - key: civil
-    name: {ru: Справки, de: Bescheinigungen}
+    name: {ru: Справки, de: Bescheinigungen, en: "Certificates"}
     items:
-      - {code: MARRIAGE-CERT, title: {ru: "Справка о брачной правоспособности или семейном положении", de: "Ehefähigkeits- oder Familienstandsbescheinigung"}, price: 149}
-      - {code: LIFE-CERT, title: {ru: "Справка о личной явке (пенсионные вопросы)", de: "Lebensbescheinigung (Rentenangelegenheiten)"}, price: 65}
+      - {code: MARRIAGE-CERT, title: {ru: "Справка о брачной правоспособности или семейном положении", de: "Ehefähigkeits- oder Familienstandsbescheinigung", en: "Certificate of no impediment or marital status"}, price: 149}
+      - {code: LIFE-CERT, title: {ru: "Справка о личной явке (пенсионные вопросы)", de: "Lebensbescheinigung (Rentenangelegenheiten)", en: "Life certificate (pension matters)"}, price: 65}
   - key: resettlement
-    name: {ru: Программа переселения, de: Umsiedlungsprogramm}
+    name: {ru: Программа переселения, de: Umsiedlungsprogramm, en: "Resettlement programme"}
     items:
-      - {code: RESETTLE, title: {ru: "Программа переселения в Россию", de: "Umsiedlungsprogramm nach Russland"}, price: 299}
+      - {code: RESETTLE, title: {ru: "Программа переселения в Россию", de: "Umsiedlungsprogramm nach Russland", en: "Resettlement programme to Russia"}, price: 299}

@@ -111,3 +111,13 @@ def test_bot_knows_prices_without_llm():
     # короткие сокращения не срабатывают внутри слов
     assert chat.find_country("Ich plane für die Zukunft") is None
     assert chat.find_country("летим в UK в мае")["key"] == "uk"
+
+
+def test_english_catalog_has_titles(make_session):
+    """Английская версия не должна терять названия: раньше на /consular были видны только цены."""
+    c = make_session().c
+    r = c.get("/consular?lang=en")
+    assert "Apostille for Russian documents" in r.text and "Certified translation" in r.text
+    assert "30-day e-tourist visa" in c.get("/visa/india").text
+    assert "Egypt" in c.get("/prices").text
+    assert "Apostille für russische" in c.get("/consular?lang=de").text

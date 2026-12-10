@@ -8,15 +8,15 @@
 <h2>{{ t('prices_visa') }}</h2>
 {% for c in countries %}
 <section class="card price-group">
-  <h3><a href="/visa/{{ c.key }}"><span class="cc cc-sm">{{ c.iso }}</span> {{ c.name[lang] }}</a></h3>
+  <h3><a href="/visa/{{ c.key }}"><span class="cc cc-sm">{{ c.iso }}</span> {{ loc(c.name) }}</a></h3>
   {% for p in c.products %}{% set svc = services[p.key] %}
     {% if svc.options and not svc.price_on_request %}
       {% for o in svc.options %}
-      <div class="price-row"><span>{{ p.title[lang] }} · {{ option_label(o, lang) }}</span><b>{{ o.price }} €</b>
+      <div class="price-row"><span>{{ loc(p.title) }} · {{ option_label(o, lang) }}</span><b>{{ o.price }} €</b>
         <a class="btn btn-sm" href="/order/{{ p.key }}?option={{ o.key }}">{{ t('visa_order') }}</a></div>
       {% endfor %}
     {% else %}
-      <div class="price-row"><span>{{ p.title[lang] }}</span><b>{{ t('visa_on_request') }}</b>
+      <div class="price-row"><span>{{ loc(p.title) }}</span><b>{{ t('visa_on_request') }}</b>
         <a class="btn btn-sm btn-ghost" href="/order/{{ p.key }}">{{ t('visa_request') }}</a></div>
     {% endif %}
   {% endfor %}
@@ -25,8 +25,8 @@
 <h2>{{ t('prices_consular') }}</h2>
 {% for g in groups %}
 <section class="card price-group">
-  <h3>{{ g.name[lang] }}</h3>
-  {% for it in g['items'] %}<div class="price-row"><span>{{ it.title[lang] }}</span><b>{{ it.price }} €</b>
+  <h3>{{ loc(g.name) }}</h3>
+  {% for it in g['items'] %}<div class="price-row"><span>{{ loc(it.title) }}</span><b>{{ it.price }} €</b>
     <a class="btn btn-sm" href="/order/{{ it.key }}">{{ t('visa_request') }}</a></div>{% endfor %}
 </section>
 {% endfor %}

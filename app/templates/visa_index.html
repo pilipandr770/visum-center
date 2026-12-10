@@ -9,7 +9,7 @@
   {% for c in countries %}{% set mp = min_price(c) %}
   <a class="country-card" href="/visa/{{ c.key }}">
     <span class="cc">{{ c.iso }}</span>
-    <span class="country-name">{{ c.name[lang] }}</span>
+    <span class="country-name">{{ loc(c.name) }}</span>
     <span class="country-price">{% if mp %}{{ t('visa_from') }} {{ mp }} €{% else %}{{ t('visa_on_request') }}{% endif %}</span>
   </a>
   {% endfor %}

@@ -9,8 +9,8 @@ countries:
     products:
       - code: US-ESTA
         kind: eta
-        title: {ru: "ESTA для туристических и деловых поездок", de: "ESTA für Urlaubs- und Geschäftsreisen"}
-        details: {ru: "Действие 2 года · многократный въезд · до 90 дней за визит", de: "Gültig 2 Jahre · mehrfache Einreise · bis 90 Tage pro Aufenthalt"}
+        title: {ru: "ESTA для туристических и деловых поездок", de: "ESTA für Urlaubs- und Geschäftsreisen", en: "ESTA for holiday and business trips"}
+        details: {ru: "Действие 2 года · многократный въезд · до 90 дней за визит", de: "Gültig 2 Jahre · mehrfache Einreise · bis 90 Tage pro Aufenthalt", en: "Valid 2 years · multiple entry · up to 90 days per stay"}
         options: [{key: standard, days: 3, price: 79}, {key: express, days: 1, price: 89}]
         form: travel_basic
   - key: uk
@@ -19,8 +19,8 @@ countries:
     products:
       - code: UK-ETA
         kind: eta
-        title: {ru: "ETA для туристических и деловых поездок", de: "ETA für Urlaubs- und Geschäftsreisen"}
-        details: {ru: "Действие 2 года (или до конца паспорта) · многократный въезд · до 6 месяцев за визит", de: "Gültig 2 Jahre (oder bis Passablauf) · mehrfache Einreise · bis 6 Monate pro Aufenthalt"}
+        title: {ru: "ETA для туристических и деловых поездок", de: "ETA für Urlaubs- und Geschäftsreisen", en: "ETA for holiday and business trips"}
+        details: {ru: "Действие 2 года (или до конца паспорта) · многократный въезд · до 6 месяцев за визит", de: "Gültig 2 Jahre (oder bis Passablauf) · mehrfache Einreise · bis 6 Monate pro Aufenthalt", en: "Valid 2 years (or until passport expiry) · multiple entry · up to 6 months per stay"}
         options: [{key: standard, days: 3, price: 59}, {key: express, days: 1, price: 69}]
         form: travel_basic
   - key: india
@@ -29,20 +29,20 @@ countries:
     products:
       - code: IN-E-TOURIST-30
         kind: evisa
-        title: {ru: "Туристическая e-виза на 30 дней", de: "E-Touristenvisum 30 Tage"}
-        details: {ru: "30 дней с первого въезда · многократный въезд · подача за 120–4 дня до въезда", de: "30 Tage ab Ersteinreise · mehrfache Einreise · Antrag 120 bis 4 Tage vor Einreise"}
+        title: {ru: "Туристическая e-виза на 30 дней", de: "E-Touristenvisum 30 Tage", en: "30-day e-tourist visa"}
+        details: {ru: "30 дней с первого въезда · многократный въезд · подача за 120–4 дня до въезда", de: "30 Tage ab Ersteinreise · mehrfache Einreise · Antrag 120 bis 4 Tage vor Einreise", en: "30 days from first entry · multiple entry · apply 120 to 4 days before entry"}
         options: [{key: standard, days: 7, price: 99}, {key: express, days: 3, price: 139}]
         form: travel_basic
       - code: IN-E-TOURIST-1Y
         kind: evisa
-        title: {ru: "Туристическая e-виза на 1 год", de: "E-Touristenvisum 1 Jahr"}
-        details: {ru: "Действие 1 год · многократный въезд", de: "Gültig 1 Jahr · mehrfache Einreise"}
+        title: {ru: "Туристическая e-виза на 1 год", de: "E-Touristenvisum 1 Jahr", en: "1-year e-tourist visa"}
+        details: {ru: "Действие 1 год · многократный въезд", de: "Gültig 1 Jahr · mehrfache Einreise", en: "Valid 1 year · multiple entry"}
         options: [{key: standard, days: 7, price: 119}, {key: express, days: 3, price: 149}]
         form: travel_basic
       - code: IN-E-BUSINESS
         kind: evisa
-        title: {ru: "Деловая e-виза", de: "E-Geschäftsvisum"}
-        details: {ru: "Для деловых поездок, нужна визитка и приглашение", de: "Für Geschäftsreisen, Visitenkarte und Einladung nötig"}
+        title: {ru: "Деловая e-виза", de: "E-Geschäftsvisum", en: "E-business visa"}
+        details: {ru: "Для деловых поездок, нужна визитка и приглашение", de: "Für Geschäftsreisen, Visitenkarte und Einladung nötig", en: "For business trips, business card and invitation required"}
         price_on_request: true
         form: travel_basic
   - key: russia
@@ -51,14 +51,14 @@ countries:
     products:
       - code: RU-EVISA
         kind: evisa
-        title: {ru: "Электронная виза для туристических и деловых поездок", de: "E-Visum für Urlaubs- und Geschäftsreisen"}
-        details: {ru: "Действие 120 дней · однократный въезд · до 30 дней пребывания", de: "Gültig 120 Tage · einmalige Einreise · bis 30 Tage Aufenthalt"}
+        title: {ru: "Электронная виза для туристических и деловых поездок", de: "E-Visum für Urlaubs- und Geschäftsreisen", en: "E-visa for holiday and business trips"}
+        details: {ru: "Действие 120 дней · однократный въезд · до 30 дней пребывания", de: "Gültig 120 Tage · einmalige Einreise · bis 30 Tage Aufenthalt", en: "Valid 120 days · single entry · up to 30 days stay"}
         options: [{key: standard, days: 5, price: 159}]
         service: ru-evisa
       - code: RU-CONSULAR
         kind: consular
-        title: {ru: "Обычная виза (туристическая, деловая, частная)", de: "Reguläres Visum (Tourismus, Geschäft, privat)"}
-        details: {ru: "Подача в посольство России в Берлине, полная стоимость по запросу", de: "Antrag bei der russischen Botschaft in Berlin, Gesamtpreis auf Anfrage"}
+        title: {ru: "Обычная виза (туристическая, деловая, частная)", de: "Reguläres Visum (Tourismus, Geschäft, privat)", en: "Regular visa (tourism, business, private)"}
+        details: {ru: "Подача в посольство России в Берлине, полная стоимость по запросу", de: "Antrag bei der russischen Botschaft in Berlin, Gesamtpreis auf Anfrage", en: "Application at the Russian Embassy in Berlin, full price on request"}
         price_on_request: true
         service: ru-consular-visa
   - key: china
@@ -67,8 +67,8 @@ countries:
     products:
       - code: CN-ARRIVAL-CARD
         kind: arrival_card
-        title: {ru: "Карта прибытия", de: "Einreisekarte"}
-        details: {ru: "Для указанного въезда · не даёт права на пребывание · подаётся до въезда", de: "Für die angegebene Einreise · kein eigenes Aufenthaltsrecht · vor Einreise"}
+        title: {ru: "Карта прибытия", de: "Einreisekarte", en: "Arrival card"}
+        details: {ru: "Для указанного въезда · не даёт права на пребывание · подаётся до въезда", de: "Für die angegebene Einreise · kein eigenes Aufenthaltsrecht · vor Einreise", en: "For the stated entry · no right of residence by itself · before entry"}
         options: [{key: standard, days: 3, unit: workdays, price: 29}, {key: express, days: 1, unit: workdays, price: 39}]
         form: arrival_card
   - key: saudi-arabia
@@ -77,8 +77,8 @@ countries:
     products:
       - code: SA-EVISA
         kind: evisa
-        title: {ru: "Туристическая e-виза с обязательной страховкой", de: "E-Touristenvisum mit Pflichtversicherung"}
-        details: {ru: "Действие 1 год · многократный въезд · всего до 90 дней", de: "Gültig 1 Jahr · mehrfache Einreise · insgesamt bis 90 Tage"}
+        title: {ru: "Туристическая e-виза с обязательной страховкой", de: "E-Touristenvisum mit Pflichtversicherung", en: "E-tourist visa with mandatory insurance"}
+        details: {ru: "Действие 1 год · многократный въезд · всего до 90 дней", de: "Gültig 1 Jahr · mehrfache Einreise · insgesamt bis 90 Tage", en: "Valid 1 year · multiple entry · up to 90 days in total"}
         options: [{key: standard, days: 10, price: 170}, {key: express, days: 3, price: 215}]
         form: travel_basic
   - key: vietnam
@@ -87,14 +87,14 @@ countries:
     products:
       - code: VN-EVISA-SINGLE
         kind: evisa
-        title: {ru: "E-виза, однократный въезд", de: "E-Visum, einmalige Einreise"}
-        details: {ru: "До 90 дней · однократный въезд", de: "Bis 90 Tage · einmalige Einreise"}
+        title: {ru: "E-виза, однократный въезд", de: "E-Visum, einmalige Einreise", en: "E-visa, single entry"}
+        details: {ru: "До 90 дней · однократный въезд", de: "Bis 90 Tage · einmalige Einreise", en: "Up to 90 days · single entry"}
         options: [{key: standard, days: 10, price: 79}, {key: express, days: 7, price: 99}]
         form: travel_basic
       - code: VN-EVISA-MULTI
         kind: evisa
-        title: {ru: "E-виза, многократный въезд", de: "E-Visum, mehrfache Einreise"}
-        details: {ru: "До 90 дней · многократный въезд · туризм или бизнес", de: "Bis 90 Tage · mehrfache Einreise · Tourismus oder Geschäft"}
+        title: {ru: "E-виза, многократный въезд", de: "E-Visum, mehrfache Einreise", en: "E-visa, multiple entry"}
+        details: {ru: "До 90 дней · многократный въезд · туризм или бизнес", de: "Bis 90 Tage · mehrfache Einreise · Tourismus oder Geschäft", en: "Up to 90 days · multiple entry · tourism or business"}
         options: [{key: standard, days: 10, price: 109}]
         form: travel_basic
   - key: thailand
@@ -103,20 +103,20 @@ countries:
     products:
       - code: TH-EVISA-TR
         kind: evisa
-        title: {ru: "Туристическая e-виза (TR)", de: "E-Touristenvisum (TR)"}
-        details: {ru: "Действие 3 месяца · однократный въезд · 60 дней пребывания", de: "Gültig 3 Monate · einmalige Einreise · 60 Tage Aufenthalt"}
+        title: {ru: "Туристическая e-виза (TR)", de: "E-Touristenvisum (TR)", en: "E-tourist visa (TR)"}
+        details: {ru: "Действие 3 месяца · однократный въезд · 60 дней пребывания", de: "Gültig 3 Monate · einmalige Einreise · 60 Tage Aufenthalt", en: "Valid 3 months · single entry · 60 days stay"}
         options: [{key: standard, days: 14, price: 99}]
         form: travel_basic
       - code: TH-NON-O
         kind: evisa
-        title: {ru: "Пенсионная виза (Non-Immigrant O)", de: "Rentnervisum (Non-Immigrant O)"}
-        details: {ru: "Действие 3 месяца · однократный въезд · 90 дней пребывания", de: "Gültig 3 Monate · einmalige Einreise · 90 Tage Aufenthalt"}
+        title: {ru: "Пенсионная виза (Non-Immigrant O)", de: "Rentnervisum (Non-Immigrant O)", en: "Retirement visa (Non-Immigrant O)"}
+        details: {ru: "Действие 3 месяца · однократный въезд · 90 дней пребывания", de: "Gültig 3 Monate · einmalige Einreise · 90 Tage Aufenthalt", en: "Valid 3 months · single entry · 90 days stay"}
         options: [{key: standard, days: 14, price: 139}]
         form: travel_basic
       - code: TH-TDAC
         kind: arrival_card
-        title: {ru: "Цифровая карта прибытия (TDAC)", de: "Digitale Einreisekarte (TDAC)"}
-        details: {ru: "Подаётся в течение 3 дней до прибытия", de: "Innerhalb von 3 Tagen vor Ankunft"}
+        title: {ru: "Цифровая карта прибытия (TDAC)", de: "Digitale Einreisekarte (TDAC)", en: "Digital arrival card (TDAC)"}
+        details: {ru: "Подаётся в течение 3 дней до прибытия", de: "Innerhalb von 3 Tagen vor Ankunft", en: "Within 3 days before arrival"}
         options: [{key: standard, days: 3, unit: workdays, price: 25}]
         form: arrival_card
   - key: egypt
@@ -125,14 +125,14 @@ countries:
     products:
       - code: EG-EVISA-SINGLE
         kind: evisa
-        title: {ru: "Туристическая e-виза, однократный въезд", de: "E-Touristenvisum, einmalige Einreise"}
-        details: {ru: "Действие 90 дней · до 30 дней за въезд · подача минимум за 7 дней", de: "Gültig 90 Tage · bis 30 Tage pro Einreise · Antrag mind. 7 Tage vorher"}
+        title: {ru: "Туристическая e-виза, однократный въезд", de: "E-Touristenvisum, einmalige Einreise", en: "E-tourist visa, single entry"}
+        details: {ru: "Действие 90 дней · до 30 дней за въезд · подача минимум за 7 дней", de: "Gültig 90 Tage · bis 30 Tage pro Einreise · Antrag mind. 7 Tage vorher", en: "Valid 90 days · up to 30 days per entry · apply at least 7 days ahead"}
         options: [{key: standard, days: 7, price: 99}, {key: express, days: 3, price: 139}]
         form: travel_basic
       - code: EG-EVISA-MULTI
         kind: evisa
-        title: {ru: "Туристическая e-виза, многократный въезд", de: "E-Touristenvisum, mehrfache Einreise"}
-        details: {ru: "Действие 180 дней · до 30 дней за въезд", de: "Gültig 180 Tage · bis 30 Tage pro Einreise"}
+        title: {ru: "Туристическая e-виза, многократный въезд", de: "E-Touristenvisum, mehrfache Einreise", en: "E-tourist visa, multiple entry"}
+        details: {ru: "Действие 180 дней · до 30 дней за въезд", de: "Gültig 180 Tage · bis 30 Tage pro Einreise", en: "Valid 180 days · up to 30 days per entry"}
         options: [{key: standard, days: 7, price: 159}]
         form: travel_basic
   - key: kenya
@@ -141,20 +141,20 @@ countries:
     products:
       - code: KE-ETA-TOURIST
         kind: eta
-        title: {ru: "eTA туристическая, однократный въезд", de: "eTA Tourismus, einmalige Einreise"}
-        details: {ru: "90 дней · с обязательной страховкой · подача минимум за 2 недели", de: "90 Tage · mit Pflichtversicherung · Antrag mind. 2 Wochen vorher"}
+        title: {ru: "eTA туристическая, однократный въезд", de: "eTA Tourismus, einmalige Einreise", en: "eTA tourism, single entry"}
+        details: {ru: "90 дней · с обязательной страховкой · подача минимум за 2 недели", de: "90 Tage · mit Pflichtversicherung · Antrag mind. 2 Wochen vorher", en: "90 days · with mandatory insurance · apply at least 2 weeks ahead"}
         options: [{key: standard, days: 3, unit: workdays, price: 139}]
         form: travel_basic
       - code: KE-ETA-MULTI
         kind: eta
-        title: {ru: "eTA на 1 год, многократный въезд", de: "eTA 1 Jahr, mehrfache Einreise"}
-        details: {ru: "Туризм или бизнес · до 1 года", de: "Tourismus oder Geschäft · bis 1 Jahr"}
+        title: {ru: "eTA на 1 год, многократный въезд", de: "eTA 1 Jahr, mehrfache Einreise", en: "eTA 1 year, multiple entry"}
+        details: {ru: "Туризм или бизнес · до 1 года", de: "Tourismus oder Geschäft · bis 1 Jahr", en: "Tourism or business · up to 1 year"}
         options: [{key: standard, days: 3, unit: workdays, price: 380}]
         form: travel_basic
       - code: KE-ETA-BUSINESS
         kind: eta
-        title: {ru: "eTA деловая, однократный въезд", de: "eTA Geschäftsreise, einmalige Einreise"}
-        details: {ru: "90 дней", de: "90 Tage"}
+        title: {ru: "eTA деловая, однократный въезд", de: "eTA Geschäftsreise, einmalige Einreise", en: "eTA business trip, single entry"}
+        details: {ru: "90 дней", de: "90 Tage", en: "90 days"}
         options: [{key: standard, days: 3, unit: workdays, price: 159}]
         form: travel_basic
   - key: cambodia
@@ -163,14 +163,14 @@ countries:
     products:
       - code: KH-EVISA-T
         kind: evisa
-        title: {ru: "Туристическая e-виза", de: "E-Touristenvisum"}
-        details: {ru: "Действие 3 месяца · однократный въезд · до 1 месяца", de: "Gültig 3 Monate · einmalige Einreise · bis 1 Monat"}
+        title: {ru: "Туристическая e-виза", de: "E-Touristenvisum", en: "E-tourist visa"}
+        details: {ru: "Действие 3 месяца · однократный въезд · до 1 месяца", de: "Gültig 3 Monate · einmalige Einreise · bis 1 Monat", en: "Valid 3 months · single entry · up to 1 month"}
         options: [{key: standard, days: 7, price: 69}, {key: express, days: 3, price: 99}]
         form: travel_basic
       - code: KH-EVISA-E
         kind: evisa
-        title: {ru: "Деловая e-виза", de: "E-Geschäftsvisum"}
-        details: {ru: "Действие 3 месяца · однократный въезд · до 1 месяца", de: "Gültig 3 Monate · einmalige Einreise · bis 1 Monat"}
+        title: {ru: "Деловая e-виза", de: "E-Geschäftsvisum", en: "E-business visa"}
+        details: {ru: "Действие 3 месяца · однократный въезд · до 1 месяца", de: "Gültig 3 Monate · einmalige Einreise · bis 1 Monat", en: "Valid 3 months · single entry · up to 1 month"}
         options: [{key: standard, days: 7, price: 79}]
         form: travel_basic
   - key: australia
@@ -179,8 +179,8 @@ countries:
     products:
       - code: AU-EVISITOR-651
         kind: eta
-        title: {ru: "eVisitor (651)", de: "eVisitor (651)"}
-        details: {ru: "Действие 1 год · многократный въезд · 3 месяца за въезд", de: "Gültig 1 Jahr · mehrfache Einreise · 3 Monate pro Einreise"}
+        title: {ru: "eVisitor (651)", de: "eVisitor (651)", en: "eVisitor (651)"}
+        details: {ru: "Действие 1 год · многократный въезд · 3 месяца за въезд", de: "Gültig 1 Jahr · mehrfache Einreise · 3 Monate pro Einreise", en: "Valid 1 year · multiple entry · 3 months per entry"}
         options: [{key: standard, days: 3, price: 29}, {key: express, days: 1, price: 39}]
         form: travel_basic
   - key: new-zealand
@@ -189,8 +189,8 @@ countries:
     products:
       - code: NZ-ETA
         kind: eta
-        title: {ru: "NZeTA для туристических и деловых поездок", de: "NZeTA für Urlaubs- und Geschäftsreisen"}
-        details: {ru: "Действие 2 года · многократный въезд · до 3 месяцев за визит", de: "Gültig 2 Jahre · mehrfache Einreise · bis 3 Monate pro Aufenthalt"}
+        title: {ru: "NZeTA для туристических и деловых поездок", de: "NZeTA für Urlaubs- und Geschäftsreisen", en: "NZeTA for holiday and business trips"}
+        details: {ru: "Действие 2 года · многократный въезд · до 3 месяцев за визит", de: "Gültig 2 Jahre · mehrfache Einreise · bis 3 Monate pro Aufenthalt", en: "Valid 2 years · multiple entry · up to 3 months per stay"}
         options: [{key: standard, days: 3, unit: workdays, price: 154}, {key: express, days: 1, unit: workdays, price: 174}]
         form: travel_basic
   - key: uzbekistan
@@ -199,8 +199,8 @@ countries:
     products:
       - code: UZ-VISA
         kind: consular
-        title: {ru: "Обычная виза", de: "Reguläres Visum"}
-        details: {ru: "Полная стоимость по запросу", de: "Gesamtpreis auf Anfrage"}
+        title: {ru: "Обычная виза", de: "Reguläres Visum", en: "Regular visa"}
+        details: {ru: "Полная стоимость по запросу", de: "Gesamtpreis auf Anfrage", en: "Full price on request"}
         price_on_request: true
         form: travel_basic
   - key: belarus
@@ -209,7 +209,7 @@ countries:
     products:
       - code: BY-VISA
         kind: consular
-        title: {ru: "Обычная виза", de: "Reguläres Visum"}
-        details: {ru: "Полная стоимость по запросу", de: "Gesamtpreis auf Anfrage"}
+        title: {ru: "Обычная виза", de: "Reguläres Visum", en: "Regular visa"}
+        details: {ru: "Полная стоимость по запросу", de: "Gesamtpreis auf Anfrage", en: "Full price on request"}
         price_on_request: true
         form: travel_basic

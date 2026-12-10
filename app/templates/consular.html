@@ -7,10 +7,10 @@
 </section>
 {% for g in groups %}
 <section class="card price-group">
-  <h2>{{ g.name[lang] }}</h2>
+  <h2>{{ loc(g.name) }}</h2>
   {% for it in g['items'] %}
   <div class="price-row">
-    <span>{{ it.title[lang] }}</span>
+    <span>{{ loc(it.title) }}</span>
     <b>{{ it.price }} €</b>
     <a class="btn btn-sm" href="/order/{{ it.key }}">{{ t('visa_request') }}</a>
   </div>

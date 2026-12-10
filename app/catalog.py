@@ -39,20 +39,20 @@ def _load_yaml(name: str):
 
 
 DEFAULT_STEPS = {
-    "eta": [{"ru": "Заполните анкету и загрузите паспорт", "de": "Fragebogen ausfüllen und Pass hochladen"},
-            {"ru": "Мы проверяем данные", "de": "Wir prüfen die Daten"},
-            {"ru": "Подаём заявление онлайн", "de": "Wir stellen den Antrag online"},
-            {"ru": "Разрешение приходит вам на почту и в кабинет", "de": "Die Genehmigung kommt per E-Mail und in Ihren Bereich"}],
-    "evisa": [{"ru": "Заполните анкету, загрузите паспорт и фото", "de": "Fragebogen ausfüllen, Pass und Foto hochladen"},
-              {"ru": "Мы проверяем данные и фото", "de": "Wir prüfen Daten und Foto"},
-              {"ru": "Подаём заявление на портале", "de": "Wir stellen den Antrag auf dem Portal"},
-              {"ru": "Электронная виза приходит вам на почту и в кабинет", "de": "Das E-Visum kommt per E-Mail und in Ihren Bereich"}],
-    "arrival_card": [{"ru": "Заполните данные поездки", "de": "Reisedaten angeben"},
-                     {"ru": "Мы оформляем карту прибытия", "de": "Wir erstellen die Einreisekarte"},
-                     {"ru": "Подтверждение приходит в кабинет", "de": "Die Bestätigung kommt in Ihren Bereich"}],
-    "consular": [{"ru": "Опишите запрос и загрузите документы", "de": "Anliegen beschreiben und Dokumente hochladen"},
-                 {"ru": "Сотрудник уточняет объём, документы и цену", "de": "Wir klären Umfang, Unterlagen und Preis"},
-                 {"ru": "Подача и сопровождение до результата", "de": "Einreichung und Begleitung bis zum Ergebnis"}],
+    "eta": [{"ru": "Заполните анкету и загрузите паспорт", "de": "Fragebogen ausfüllen und Pass hochladen", "en": "Fill in the questionnaire and upload your passport"},
+            {"ru": "Мы проверяем данные", "de": "Wir prüfen die Daten", "en": "We check the data"},
+            {"ru": "Подаём заявление онлайн", "de": "Wir stellen den Antrag online", "en": "We submit the application online"},
+            {"ru": "Разрешение приходит вам на почту и в кабинет", "de": "Die Genehmigung kommt per E-Mail und in Ihren Bereich", "en": "The authorisation arrives by email and in your area"}],
+    "evisa": [{"ru": "Заполните анкету, загрузите паспорт и фото", "de": "Fragebogen ausfüllen, Pass und Foto hochladen", "en": "Fill in the questionnaire, upload passport and photo"},
+              {"ru": "Мы проверяем данные и фото", "de": "Wir prüfen Daten und Foto", "en": "We check the data and photo"},
+              {"ru": "Подаём заявление на портале", "de": "Wir stellen den Antrag auf dem Portal", "en": "We submit the application on the portal"},
+              {"ru": "Электронная виза приходит вам на почту и в кабинет", "de": "Das E-Visum kommt per E-Mail und in Ihren Bereich", "en": "The e-visa arrives by email and in your area"}],
+    "arrival_card": [{"ru": "Заполните данные поездки", "de": "Reisedaten angeben", "en": "Enter your travel details"},
+                     {"ru": "Мы оформляем карту прибытия", "de": "Wir erstellen die Einreisekarte", "en": "We create the arrival card"},
+                     {"ru": "Подтверждение приходит в кабинет", "de": "Die Bestätigung kommt in Ihren Bereich", "en": "The confirmation arrives in your area"}],
+    "consular": [{"ru": "Опишите запрос и загрузите документы", "de": "Anliegen beschreiben und Dokumente hochladen", "en": "Describe your request and upload documents"},
+                 {"ru": "Сотрудник уточняет объём, документы и цену", "de": "Wir klären Umfang, Unterlagen und Preis", "en": "We clarify scope, documents and price"},
+                 {"ru": "Подача и сопровождение до результата", "de": "Einreichung und Begleitung bis zum Ergebnis", "en": "Submission and support until the result"}],
 }
 
 

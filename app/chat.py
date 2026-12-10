@@ -129,7 +129,7 @@ def country_answer(country: dict, lang: str) -> str:
         else:
             variants = "цена по запросу" if ru else "Preis auf Anfrage"
         lines.append(f"• {loc(svc['product_title'], lang)}: {variants}")
-    name = country["name"][lang]
+    name = loc(country["name"], lang)
     head = (f"{name} — что мы оформляем (цена на человека, все сборы включены):" if ru
             else f"{name} — was wir anbieten (Preis pro Person, alle Gebühren inklusive):")
     tail = (f"Оформить можно здесь: /visa/{country['key']} — заполните анкету и загрузите паспорт, дальше мы всё проверим и подадим."
