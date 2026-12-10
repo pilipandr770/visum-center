@@ -98,6 +98,7 @@ EN = {
     "chat_file_error": "Upload failed. Use PDF, JPG or PNG up to 10 MB.", "chat_file_sending": "Uploading file…",
     "doc_chat_files": "Files from the chat", "doc_accepted": "accepted", "doc_rejected": "please replace",
     "doc_ai_pending": "being checked…", "doc_ai_ok": "checked by AI", "doc_ai_warn": "please note",
+    "case_sub": "Submission", "case_sub_ref": "Application number", "case_sub_on": "Submitted on", "case_sub_decision": "Decision expected by", "case_sub_appt": "Appointment",
     "nav_menu": "Menu", "nav_insurance": "Insurance", "ins_title": "Insurance for your trip", "ins_ad": "Partner link",
     "ins_lead_outbound": "Many countries require travel health insurance for the visa. You can buy it directly from the insurer.",
     "ins_lead_incoming": "Invited guests to Germany? For the Schengen visa they need travel health insurance.",

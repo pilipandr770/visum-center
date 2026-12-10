@@ -78,6 +78,59 @@
       {% endfor %}
     </section>
 
+    {% if sub_on %}
+    <section class="card" id="submission">
+      <h2>{{ t('adm_sub') }}</h2>
+      {% if sub_guide.name %}
+      <p class="sub-portal"><b>{{ sub_guide.name }}</b>
+        {% if sub_guide.url %} · <a href="{{ sub_guide.url }}" target="_blank" rel="noopener noreferrer">{{ t('adm_sub_open') }} ↗</a>{% endif %}</p>
+      <ol class="steps sub-steps">{% for s in sub_guide.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+      {% endif %}
+      <p class="muted"><small>{{ t('adm_sub_manual') }}</small></p>
+
+      <h3>{{ t('adm_sub_data') }}</h3>
+      <div class="copy-list">
+        {% for f in sub_fields %}
+        <div class="copy-row">
+          <span class="copy-label">{{ f.label }}</span>
+          <code class="copy-value">{{ f.value or '—' }}</code>
+          {% if f.value %}<button class="btn btn-ghost btn-sm" type="button" data-copy="{{ f.value }}" data-done="{{ t('adm_copied') }}">{{ t('adm_copy') }}</button>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <p><a class="btn btn-ghost" href="/admin/cases/{{ case.id }}/package.zip">⬇ {{ t('adm_sub_zip') }}</a></p>
+
+      <h3>{{ t('adm_sub_track') }}</h3>
+      <form method="post" action="/admin/cases/{{ case.id }}/submission" class="form sub-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label>{{ t('adm_sub_ref') }}<input type="text" name="app_ref" maxlength="64" value="{{ sub.app_ref }}"></label>
+        <label class="check"><input type="checkbox" name="fee_paid" value="1" {% if sub.fee_paid %}checked{% endif %}> {{ t('adm_sub_fee') }}</label>
+        <div class="sub-grid">
+          <label>{{ t('adm_sub_on') }}<input type="date" name="submitted_on" value="{{ sub.submitted_on or today }}"></label>
+          <label>{{ t('adm_sub_decision') }}<input type="date" name="decision_on" value="{{ sub.decision_on or sub_default_decision }}"></label>
+          <label>{{ t('adm_sub_followup') }}<input type="date" name="followup_on" value="{{ sub.followup_on }}"></label>
+        </div>
+        {% if sub_guide.appointment or sub.appt_at %}
+        <div class="sub-grid">
+          <label>{{ t('adm_sub_appt') }}<input type="datetime-local" name="appt_at" value="{{ sub.appt_at }}"></label>
+          <label>{{ t('adm_sub_place') }}<input type="text" name="appt_place" maxlength="200" value="{{ sub.appt_place }}"></label>
+        </div>
+        {% endif %}
+        <label class="check"><input type="checkbox" name="notify" value="1" checked> {{ t('adm_sub_notify') }}</label>
+        <button class="btn" type="submit">{{ t('adm_sub_save') }}</button>
+      </form>
+
+      <h3>{{ t('adm_sub_result') }}</h3>
+      {% for d in deliverables %}<p class="doc-file">✓ <a href="/admin/cases/{{ case.id }}/documents/{{ d.id }}">{{ d.original_name }}</a> <small>{{ fmt_dt(d.created_at) }}</small></p>{% endfor %}
+      <form method="post" action="/admin/cases/{{ case.id }}/result" enctype="multipart/form-data" class="upload">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+        <button class="btn" type="submit">{{ t('adm_sub_result_btn') }}</button>
+      </form>
+      <small class="muted">{{ t('adm_sub_result_hint') }}</small>
+    </section>
+    {% endif %}
+
     {% if is_doc %}
     <section class="card" id="draft">
       <h2>{{ t('adm_draft') }}</h2>

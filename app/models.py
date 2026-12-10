@@ -79,6 +79,8 @@ class Case(Base):
     chat_with_staff: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     client_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     staff_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Подача в организацию: номер заявки, сбор, даты подачи/решения/напоминания, запись на приём (см. app/submission.py)
+    submission: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now

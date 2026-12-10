@@ -52,3 +52,17 @@
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (reply.value.trim()) reply.form.submit(); }
   });
 })();
+
+// Экран «Подача»: копирование значения поля в буфер обмена
+(function () {
+  "use strict";
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var label = b.textContent;
+      navigator.clipboard.writeText(b.dataset.copy).then(function () {
+        b.textContent = b.dataset.done || "✓";
+        setTimeout(function () { b.textContent = label; }, 1200);
+      });
+    });
+  });
+})();

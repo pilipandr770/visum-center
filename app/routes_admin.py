@@ -1,14 +1,14 @@
 """Панель сотрудников: операторы обрабатывают дела, суперадмин дополнительно управляет сотрудниками
 и видит журнал. Клиентам панель не видна (404), каждое действие с делом пишется в журнал."""
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from . import casechat, catalog, docgen, files, finplan, insurance, security
+from . import casechat, config, catalog, docgen, files, finplan, insurance, security, submission
 from .db import SessionLocal, get_db
 from .models import (
     CHAT_KIND, DELIVERABLE_KIND, EDITABLE_STATUSES, InsuranceClick, OPERATOR_STATUSES, QUEUE_STATUSES, ROLES, STAFF_ROLES, STATUSES,
@@ -83,8 +83,11 @@ def dashboard(
     unassigned = db.scalar(
         select(func.count()).select_from(Case).where(Case.assigned_to.is_(None), Case.status == "review")
     )
+    # напоминания «проверить статус заявки»: поданные дела, у которых подошла дата проверки
+    followups = [c for c in db.scalars(select(Case).options(selectinload(Case.user)).where(Case.status == "submitted"))
+                 if submission.followup_due(c)]
     return render(
-        request, "admin/dashboard.html", user=staff, cases=cases, total=total, page=page,
+        request, "admin/dashboard.html", user=staff, cases=cases, total=total, page=page, followups=followups,
         pages=max(1, -(-total // PAGE_SIZE)), counts=counts, mine_open=mine_open, unassigned=unassigned,
         f={"status": status, "service": service, "who": who, "q": q},
         statuses=STATUSES, services=catalog.CATALOG,
@@ -113,6 +116,9 @@ def case_detail(case_id: str, request: Request, staff: User = Depends(require_st
         staff_list=_staff(db), operator_statuses=OPERATOR_STATUSES,
         history=history, actors=actors, messages=msgs, last_id=msgs[-1]["id"] if msgs else 0,
         chat_files=[d for d in case.documents if d.kind == CHAT_KIND], waiting=casechat.waiting_for_staff(case),
+        sub_on=submission.applies(svc), sub_guide=submission.guide(svc), sub=submission.state(case),
+        sub_fields=submission.portal_fields(svc, case.answers or {}),
+        sub_default_decision=submission.default_decision(svc), today=date.today().isoformat(),
         is_doc=docgen.is_document_service(svc), deliverables=[d for d in case.documents if d.kind == DELIVERABLE_KIND],
         fin=finplan.compute(case.answers or {}) if docgen.is_document_service(svc) else None, finplan=finplan,
     )
@@ -494,3 +500,87 @@ def review_document(case_id: str, doc_id: str, request: Request, decision: str =
     db.commit()
     audit(db, "staff_document_review", user_id=staff.id, case_id=case.id, detail=decision)
     return RedirectResponse(f"/admin/cases/{case.id}#docs", status_code=303)
+
+
+
+# ---------- подача в организацию ----------
+
+def _date(v: str) -> str:
+    try:
+        return date.fromisoformat(v.strip()[:10]).isoformat()
+    except ValueError:
+        return ""
+
+
+@router.get("/cases/{case_id}/package.zip")
+def package_zip(case_id: str, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    case = _case(db, case_id)
+    svc = catalog.get_service(case.service_key)
+    data = submission.build_zip(case, svc)
+    audit(db, "staff_package_downloaded", user_id=staff.id, case_id=case.id)
+    name = f"{case.id[:8]}_{case.service_key}.zip"
+    return Response(data, media_type="application/zip", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+
+@router.post("/cases/{case_id}/submission", dependencies=[Depends(csrf_guard)])
+def save_submission(case_id: str, request: Request, app_ref: str = Form(""), fee_paid: str = Form(""),
+                    submitted_on: str = Form(""), decision_on: str = Form(""), followup_on: str = Form(""),
+                    appt_at: str = Form(""), appt_place: str = Form(""), notify: str = Form(""),
+                    staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Учёт подачи. Первый номер заявки переводит дело в «Подано»; клиент узнаёт об этом в чате."""
+    case = _case(db, case_id)
+    svc = catalog.get_service(case.service_key)
+    old = submission.state(case)
+    new = {
+        "app_ref": app_ref.strip()[:64], "fee_paid": bool(fee_paid),
+        "submitted_on": _date(submitted_on) or (date.today().isoformat() if app_ref.strip() else ""),
+        "decision_on": _date(decision_on), "followup_on": _date(followup_on),
+        "appt_at": appt_at.strip()[:16] if len(appt_at.strip()) >= 16 else "", "appt_place": appt_place.strip()[:200],
+    }
+    if new["app_ref"] and not new["decision_on"]:
+        new["decision_on"] = submission.default_decision(svc, date.fromisoformat(new["submitted_on"]))
+    if new["app_ref"] and not new["followup_on"]:
+        new["followup_on"] = new["decision_on"]
+    case.submission = new
+    lang = casechat.client_lang(case)
+    tell = bool(notify)
+    if new["app_ref"] and new["app_ref"] != old["app_ref"]:
+        if case.status not in ("submitted", "done", "cancelled"):
+            case.status = "submitted"
+        if tell:
+            eta = casechat.text("eta", lang, d=date.fromisoformat(new["decision_on"]).strftime("%d.%m.%Y")) if new["decision_on"] else ""
+            casechat.notify(db, case, "submitted", ref=new["app_ref"], eta=eta)
+    if new["appt_at"] and (new["appt_at"], new["appt_place"]) != (old["appt_at"], old["appt_place"]) and tell:
+        when = datetime.fromisoformat(new["appt_at"]).strftime("%d.%m.%Y %H:%M")
+        casechat.notify(db, case, "appointment", when=when, place=new["appt_place"] or "—")
+    if case.assigned_to is None:
+        case.assigned_to = staff.id
+    db.commit()
+    audit(db, "staff_submission_saved", user_id=staff.id, case_id=case.id)
+    flash(request, "adm_sub_saved")
+    return RedirectResponse(f"/admin/cases/{case.id}#submission", status_code=303)
+
+
+@router.post("/cases/{case_id}/result", dependencies=[Depends(csrf_guard)])
+def upload_result(case_id: str, request: Request, file: UploadFile = File(...),
+                  staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Результат от организации (PDF визы, подтверждение, QR-код): клиенту в чат и в «Готовый документ», дело — «Готово»."""
+    case = _case(db, case_id)
+    data = file.file.read(config.MAX_UPLOAD_MB * 1024 * 1024 + 1)
+    try:
+        meta = files.save_encrypted(case.id, file.filename or "", data)
+    except files.UploadError as e:
+        flash(request, f"upload_{e.code}", "err")
+        return RedirectResponse(f"/admin/cases/{case.id}#submission", status_code=303)
+    doc = Document(case_id=case.id, kind=DELIVERABLE_KIND, original_name=(file.filename or "result")[:255], **meta)
+    db.add(doc)
+    db.flush()
+    case.status = "done"
+    if case.assigned_to is None:
+        case.assigned_to = staff.id
+    casechat.notify(db, case, "result", doc_id=doc.id, doc=doc.original_name)
+    db.commit()
+    audit(db, "staff_result_uploaded", user_id=staff.id, case_id=case.id)
+    flash(request, "adm_result_saved")
+    return RedirectResponse(f"/admin/cases/{case.id}#submission", status_code=303)

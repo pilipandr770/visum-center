@@ -12,6 +12,13 @@
   <a class="kpi" href="/admin?status=submitted"><b>{{ counts.get('submitted', 0) }}</b><span>{{ t('adm_kpi_submitted') }}</span></a>
 </div>
 
+{% if followups %}
+<section class="card followups">
+  <h2>{{ t('adm_followups') }}</h2>
+  <ul>{% for c in followups %}<li><a href="/admin/cases/{{ c.id }}#submission"><code>{{ c.id[:8] }}</code> {{ c.user.full_name or c.user.email }}</a>
+    · {{ loc(services[c.service_key].title) if c.service_key in services else c.service_key }} · {{ t('adm_sub_ref') }}: <b>{{ c.submission.app_ref or '—' }}</b></li>{% endfor %}</ul>
+</section>
+{% endif %}
 <form class="filters card" method="get" action="/admin">
   <label>{{ t('adm_filter_status') }}
     <select name="status">
